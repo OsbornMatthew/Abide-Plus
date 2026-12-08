@@ -9,6 +9,7 @@ import {
   FlatList,
 } from 'react-native';
 import { useApp } from '../../context/AppContext';
+import { GlassBackdrop } from '../common/GlassBackdrop';
 import { THOUSAND_PRAISES, PraiseItem } from '../../data/thousandPraises';
 import { X, Search, Flame } from 'lucide-react-native';
 import { spacing, borderRadius } from '../../theme/spacing';
@@ -92,9 +93,9 @@ export const ThousandPraisesModal: React.FC<ThousandPraisesModalProps> = ({ visi
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <GlassBackdrop>
         {/* TOP HEADER */}
-        <View style={[styles.headerBar, { borderBottomColor: theme.cardBorder, backgroundColor: theme.card }]}>
+        <View style={[styles.headerBar, { borderBottomColor: theme.glassBorder, backgroundColor: theme.glassTabBar }]}>
           <View style={styles.headerTitleCol}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Flame size={20} color="#F59E0B" />
@@ -191,7 +192,7 @@ export const ThousandPraisesModal: React.FC<ThousandPraisesModalProps> = ({ visi
             </View>
           }
         />
-      </View>
+      </GlassBackdrop>
     </Modal>
   );
 };

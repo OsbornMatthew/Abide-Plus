@@ -10,6 +10,8 @@ import {
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { Header } from '../components/common/Header';
+import { GlassBackdrop } from '../components/common/GlassBackdrop';
+import { GlassCard } from '../components/common/GlassCard';
 import { ProgressRing } from '../components/common/ProgressRing';
 import { PreviousVersesModal } from '../components/modals/PreviousVersesModal';
 import { AddTransactionModal } from '../components/modals/AddTransactionModal';
@@ -116,23 +118,18 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
     : '';
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <GlassBackdrop>
       <Header />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollBody} removeClippedSubviews={Platform.OS === 'android'}>
         {/* ACTIVE LIVE PRAYER TIMER BANNER */}
         {(prayerTimer.isRunning || (prayerTimer.secondsLeft < prayerTimer.totalSeconds && prayerTimer.secondsLeft > 0)) && (
-          <TouchableOpacity
-            style={[
-              styles.activeTimerBanner,
-              {
-                backgroundColor: prayerTimer.isRunning ? '#8B5CF622' : theme.cardAlt,
-                borderColor: prayerTimer.isRunning ? '#8B5CF6' : theme.cardBorder,
-              },
-              theme.cardShadow,
-            ]}
+          <GlassCard
             onPress={() => setShowPrayerTimerModal(true)}
-            activeOpacity={0.85}
+            accentColor={prayerTimer.isRunning ? '#8B5CF6' : undefined}
+            radius={borderRadius.lg}
+            style={{ marginBottom: spacing.md }}
+            contentStyle={styles.activeTimerBannerContent}
           >
             <View style={[styles.timerPulseCircle, { backgroundColor: prayerTimer.isRunning ? '#8B5CF6' : theme.textMuted }]}>
               <Clock size={16} color="#FFF" />
@@ -148,19 +145,17 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
               </Text>
             </View>
             <ChevronRight size={18} color={prayerTimer.isRunning ? '#A78BFA' : theme.textMuted} />
-          </TouchableOpacity>
+          </GlassCard>
         )}
 
         {/* ACTIVE FASTING BANNER */}
         {activeFast && (
-          <TouchableOpacity
-            style={[
-              styles.fastingBanner,
-              { backgroundColor: theme.primary + '18', borderColor: theme.primary },
-              theme.cardShadow,
-            ]}
+          <GlassCard
             onPress={() => navigation.navigate('More')}
-            activeOpacity={0.85}
+            accentColor={theme.primary}
+            radius={borderRadius.lg}
+            style={{ marginBottom: spacing.md }}
+            contentStyle={styles.fastingBannerContent}
           >
             <Clock size={16} color={theme.primary} />
             <View style={{ flex: 1 }}>
@@ -172,18 +167,17 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
               </Text>
             </View>
             <ChevronRight size={16} color={theme.primary} />
-          </TouchableOpacity>
+          </GlassCard>
         )}
 
-        {/* ULTRA-ELEGANT CLEAN VERSE OF THE DAY CARD */}
-        <TouchableOpacity
-          style={[
-            styles.elegantVodCard,
-            { backgroundColor: theme.card, borderColor: theme.cardBorder },
-            theme.cardShadow,
-          ]}
+        {/* ULTRA-ELEGANT GLASS VERSE OF THE DAY CARD */}
+        <GlassCard
+          elevated
+          accentColor={theme.primary}
           onPress={() => setShowPreviousVersesModal(true)}
           activeOpacity={0.88}
+          style={{ marginBottom: spacing.md }}
+          contentStyle={{ padding: spacing.md + 4 }}
         >
           {/* Top Bar with Date Badge & History Button */}
           <View style={styles.vodTopBar}>
@@ -252,7 +246,7 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
             </View>
 
             {/* Short Devotional Thought */}
-            <View style={[styles.reflectionPill, { backgroundColor: theme.cardAlt }]}>
+            <View style={[styles.reflectionPill, { backgroundColor: theme.glassInner }]}>
               <Text
                 style={[
                   styles.reflectionPillText,
@@ -267,9 +261,9 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
               </Text>
             </View>
           </View>
-        </TouchableOpacity>
+        </GlassCard>
 
-        {/* 3 DISCIPLINE RINGS - DISTINCT VIBRANT COLORS */}
+        {/* 3 DISCIPLINE RINGS - GLASS PULSE CARDS */}
         <View style={styles.sectionHeaderRow}>
           <Text style={[styles.sectionTitle, { color: theme.text }]}>
             {isTamil ? 'அன்றாட ஆவிக்குரிய நிலவரம்' : 'Daily Progress Pulse'}
@@ -277,177 +271,169 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
         </View>
 
         <View style={styles.ringsContainer}>
-          {/* Bible Reading: Amber Gold */}
-          <TouchableOpacity
-            style={[
-              styles.ringCard,
-              { backgroundColor: theme.card, borderColor: theme.cardBorder },
-              theme.cardShadow,
-            ]}
-            onPress={() => navigation.navigate('Bible')}
-          >
-            <ProgressRing
-              size={58}
-              strokeWidth={5}
-              progress={bibleProgress.totalPercentage}
-              color={theme.primary}
-              bgColor={theme.ringBg}
-            />
-            <Text style={[styles.ringTitle, { color: theme.text }]}>
-              {isTamil ? 'வேதம்' : 'Bible'}
-            </Text>
-            <Text style={[styles.ringSub, { color: theme.textMuted }]}>
-              {bibleProgress.readChaptersCount} {isTamil ? 'அதி.' : 'chs'}
-            </Text>
-          </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <GlassCard
+              radius={borderRadius.lg}
+              accentColor={theme.primary}
+              onPress={() => navigation.navigate('Bible')}
+              contentStyle={styles.ringCardContent}
+            >
+              <ProgressRing
+                size={58}
+                strokeWidth={5}
+                progress={bibleProgress.totalPercentage}
+                color={theme.primary}
+                bgColor={theme.ringBg}
+              />
+              <Text style={[styles.ringTitle, { color: theme.text }]}>
+                {isTamil ? 'வேதம்' : 'Bible'}
+              </Text>
+              <Text style={[styles.ringSub, { color: theme.textMuted }]}>
+                {bibleProgress.readChaptersCount} {isTamil ? 'அதி.' : 'chs'}
+              </Text>
+            </GlassCard>
+          </View>
 
-          {/* Habits: Electric Royal Violet */}
-          <TouchableOpacity
-            style={[
-              styles.ringCard,
-              { backgroundColor: theme.card, borderColor: theme.cardBorder },
-              theme.cardShadow,
-            ]}
-            onPress={() => navigation.navigate('Habits')}
-          >
-            <ProgressRing
-              size={58}
-              strokeWidth={5}
-              progress={habitStats.completionRatio}
-              color="#8B5CF6"
-              bgColor={theme.ringBg}
-              centerText={habitStats.overallBestStreak > 0 ? `🔥${habitStats.overallBestStreak}` : undefined}
-            />
-            <Text style={[styles.ringTitle, { color: theme.text }]}>
-              {isTamil ? 'பழக்கம்' : 'Habits'}
-            </Text>
-            <Text style={[styles.ringSub, { color: theme.textMuted }]}>
-              {habitStats.completedToday}/{habitStats.totalHabits}
-            </Text>
-          </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <GlassCard
+              radius={borderRadius.lg}
+              accentColor="#8B5CF6"
+              onPress={() => navigation.navigate('Habits')}
+              contentStyle={styles.ringCardContent}
+            >
+              <ProgressRing
+                size={58}
+                strokeWidth={5}
+                progress={habitStats.completionRatio}
+                color="#8B5CF6"
+                bgColor={theme.ringBg}
+                centerText={habitStats.overallBestStreak > 0 ? `🔥${habitStats.overallBestStreak}` : undefined}
+              />
+              <Text style={[styles.ringTitle, { color: theme.text }]}>
+                {isTamil ? 'பழக்கம்' : 'Habits'}
+              </Text>
+              <Text style={[styles.ringSub, { color: theme.textMuted }]}>
+                {habitStats.completedToday}/{habitStats.totalHabits}
+              </Text>
+            </GlassCard>
+          </View>
 
-          {/* Tasks: Radiant Sky Blue (Distinct from Tithe) */}
-          <TouchableOpacity
-            style={[
-              styles.ringCard,
-              { backgroundColor: theme.card, borderColor: theme.cardBorder },
-              theme.cardShadow,
-            ]}
-            onPress={() => navigation.navigate('More')}
-          >
-            <ProgressRing
-              size={58}
-              strokeWidth={5}
-              progress={dailyTaskStats.completionRatio}
-              color={theme.taskColor}
-              bgColor={theme.ringBg}
-              showPercent={false}
-              centerText={`${dailyTaskStats.completedToday}/${dailyTaskStats.totalToday}`}
-            />
-            <Text style={[styles.ringTitle, { color: theme.text }]}>
-              {isTamil ? 'பணிகள்' : 'Tasks'}
-            </Text>
-            <Text style={[styles.ringSub, { color: theme.textMuted }]}>
-              {dailyTaskStats.completedToday}/{dailyTaskStats.totalToday}
-            </Text>
-          </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <GlassCard
+              radius={borderRadius.lg}
+              accentColor={theme.taskColor}
+              onPress={() => navigation.navigate('More')}
+              contentStyle={styles.ringCardContent}
+            >
+              <ProgressRing
+                size={58}
+                strokeWidth={5}
+                progress={dailyTaskStats.completionRatio}
+                color={theme.taskColor}
+                bgColor={theme.ringBg}
+                showPercent={false}
+                centerText={`${dailyTaskStats.completedToday}/${dailyTaskStats.totalToday}`}
+              />
+              <Text style={[styles.ringTitle, { color: theme.text }]}>
+                {isTamil ? 'பணிகள்' : 'Tasks'}
+              </Text>
+              <Text style={[styles.ringSub, { color: theme.textMuted }]}>
+                {dailyTaskStats.completedToday}/{dailyTaskStats.totalToday}
+              </Text>
+            </GlassCard>
+          </View>
 
-          {/* Tithe: Neon Emerald Green (Distinct from Tasks) */}
-          <TouchableOpacity
-            style={[
-              styles.ringCard,
-              { backgroundColor: theme.card, borderColor: theme.cardBorder },
-              theme.cardShadow,
-            ]}
-            onPress={() => navigation.navigate('Finance')}
-          >
-            <ProgressRing
-              size={58}
-              strokeWidth={5}
-              progress={financialSummary.givingRatio > 0 ? Math.min(100, (financialSummary.monthlyTithes / (financialSummary.expectedTithe || 1)) * 100) : 0}
-              color={theme.titheColor}
-              bgColor={theme.ringBg}
-              showPercent={false}
-              centerText="10%"
-            />
-            <Text style={[styles.ringTitle, { color: theme.text }]}>
-              {isTamil ? 'தசமபாகம்' : 'Tithe'}
-            </Text>
-            <Text style={[styles.ringSub, { color: theme.textMuted }]}>
-              {currencySym}{financialSummary.monthlyTithes.toLocaleString()}
-            </Text>
-          </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <GlassCard
+              radius={borderRadius.lg}
+              accentColor={theme.titheColor}
+              onPress={() => navigation.navigate('Finance')}
+              contentStyle={styles.ringCardContent}
+            >
+              <ProgressRing
+                size={58}
+                strokeWidth={5}
+                progress={financialSummary.givingRatio > 0 ? Math.min(100, (financialSummary.monthlyTithes / (financialSummary.expectedTithe || 1)) * 100) : 0}
+                color={theme.titheColor}
+                bgColor={theme.ringBg}
+                showPercent={false}
+                centerText="10%"
+              />
+              <Text style={[styles.ringTitle, { color: theme.text }]}>
+                {isTamil ? 'தசமபாகம்' : 'Tithe'}
+              </Text>
+              <Text style={[styles.ringSub, { color: theme.textMuted }]}>
+                {currencySym}{financialSummary.monthlyTithes.toLocaleString()}
+              </Text>
+            </GlassCard>
+          </View>
         </View>
 
-        {/* 4 CLEAN ACTION TILES (Income | Expense | Tithe | Savings) */}
+        {/* 4 CLEAN GLASS ACTION TILES (Income | Expense | Tithe | Savings) */}
         <View style={styles.quickActionsGrid}>
-          {/* Income (Arrow Down / Inflow) */}
-          <TouchableOpacity
-            style={[
-              styles.quickTile,
-              { backgroundColor: theme.card, borderColor: theme.cardBorder },
-              theme.cardShadow,
-            ]}
-            onPress={() => openFinanceModal('income')}
-          >
-            <View style={[styles.quickIconCircle, { backgroundColor: theme.incomeColor + '20' }]}>
-              <ArrowDown size={18} color={theme.incomeColor} />
-            </View>
-            <Text style={[styles.quickTileLabel, { color: theme.text }]}>
-              {isTamil ? 'வருமானம்' : 'Income'}
-            </Text>
-          </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <GlassCard
+              radius={borderRadius.md}
+              accentColor={theme.incomeColor}
+              onPress={() => openFinanceModal('income')}
+              contentStyle={styles.quickTileContent}
+            >
+              <View style={[styles.quickIconCircle, { backgroundColor: theme.incomeColor + '22' }]}>
+                <ArrowDown size={18} color={theme.incomeColor} />
+              </View>
+              <Text style={[styles.quickTileLabel, { color: theme.text }]}>
+                {isTamil ? 'வருமானம்' : 'Income'}
+              </Text>
+            </GlassCard>
+          </View>
 
-          {/* Expense (Arrow Up / Outflow) */}
-          <TouchableOpacity
-            style={[
-              styles.quickTile,
-              { backgroundColor: theme.card, borderColor: theme.cardBorder },
-              theme.cardShadow,
-            ]}
-            onPress={() => openFinanceModal('expense')}
-          >
-            <View style={[styles.quickIconCircle, { backgroundColor: theme.expenseColor + '20' }]}>
-              <ArrowUp size={18} color={theme.expenseColor} />
-            </View>
-            <Text style={[styles.quickTileLabel, { color: theme.text }]}>
-              {isTamil ? 'செலவு' : 'Expense'}
-            </Text>
-          </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <GlassCard
+              radius={borderRadius.md}
+              accentColor={theme.expenseColor}
+              onPress={() => openFinanceModal('expense')}
+              contentStyle={styles.quickTileContent}
+            >
+              <View style={[styles.quickIconCircle, { backgroundColor: theme.expenseColor + '22' }]}>
+                <ArrowUp size={18} color={theme.expenseColor} />
+              </View>
+              <Text style={[styles.quickTileLabel, { color: theme.text }]}>
+                {isTamil ? 'செலவு' : 'Expense'}
+              </Text>
+            </GlassCard>
+          </View>
 
-          {/* Tithe */}
-          <TouchableOpacity
-            style={[
-              styles.quickTile,
-              { backgroundColor: theme.card, borderColor: theme.cardBorder },
-              theme.cardShadow,
-            ]}
-            onPress={() => openFinanceModal('tithe')}
-          >
-            <View style={[styles.quickIconCircle, { backgroundColor: theme.titheColor + '20' }]}>
-              <Heart size={17} color={theme.titheColor} />
-            </View>
-            <Text style={[styles.quickTileLabel, { color: theme.text }]}>
-              {isTamil ? 'தசமபாகம்' : 'Tithe'}
-            </Text>
-          </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <GlassCard
+              radius={borderRadius.md}
+              accentColor={theme.titheColor}
+              onPress={() => openFinanceModal('tithe')}
+              contentStyle={styles.quickTileContent}
+            >
+              <View style={[styles.quickIconCircle, { backgroundColor: theme.titheColor + '22' }]}>
+                <Heart size={17} color={theme.titheColor} />
+              </View>
+              <Text style={[styles.quickTileLabel, { color: theme.text }]}>
+                {isTamil ? 'தசமபாகம்' : 'Tithe'}
+              </Text>
+            </GlassCard>
+          </View>
 
-          {/* Savings (Coins Icon) */}
-          <TouchableOpacity
-            style={[
-              styles.quickTile,
-              { backgroundColor: theme.card, borderColor: theme.cardBorder },
-              theme.cardShadow,
-            ]}
-            onPress={() => openFinanceModal('savings')}
-          >
-            <View style={[styles.quickIconCircle, { backgroundColor: theme.balanceColor + '20' }]}>
-              <Coins size={17} color={theme.balanceColor} />
-            </View>
-            <Text style={[styles.quickTileLabel, { color: theme.text }]}>
-              {isTamil ? 'சேமிப்பு' : 'Savings'}
-            </Text>
-          </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <GlassCard
+              radius={borderRadius.md}
+              accentColor={theme.balanceColor}
+              onPress={() => openFinanceModal('savings')}
+              contentStyle={styles.quickTileContent}
+            >
+              <View style={[styles.quickIconCircle, { backgroundColor: theme.balanceColor + '22' }]}>
+                <Coins size={17} color={theme.balanceColor} />
+              </View>
+              <Text style={[styles.quickTileLabel, { color: theme.text }]}>
+                {isTamil ? 'சேமிப்பு' : 'Savings'}
+              </Text>
+            </GlassCard>
+          </View>
         </View>
 
         {/* DAILY HABITS & SPIRITUAL DISCIPLINES WIDGET */}
@@ -465,9 +451,14 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
           </TouchableOpacity>
         </View>
 
-        <View style={[styles.tasksCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+        <GlassCard
+          radius={borderRadius.lg}
+          accentColor="#8B5CF6"
+          style={{ marginBottom: spacing.md }}
+          contentStyle={{ paddingHorizontal: spacing.md, paddingVertical: spacing.xs }}
+        >
           {/* Vibrant Donut Chart Summary Banner */}
-          <View style={[styles.habitDashboardChartRow, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder }]}>
+          <View style={[styles.habitDashboardChartRow, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder }]}>
             <ProgressRing
               size={60}
               strokeWidth={6}
@@ -580,7 +571,7 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
               );
             })
           )}
-        </View>
+        </GlassCard>
 
         {/* TODAY'S TASKS */}
         <View style={styles.sectionHeaderRow}>
@@ -594,7 +585,11 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
           </TouchableOpacity>
         </View>
 
-        <View style={[styles.tasksCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+        <GlassCard
+          radius={borderRadius.lg}
+          style={{ marginBottom: spacing.md }}
+          contentStyle={{ paddingHorizontal: spacing.md, paddingVertical: spacing.xs }}
+        >
           {todayTodos.length > 0 ? (
             todayTodos.map((todo) => (
               <TouchableOpacity
@@ -677,10 +672,14 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
               </Text>
             </View>
           )}
-        </View>
+        </GlassCard>
 
         {/* FINANCIAL SUMMARY STRIP (GIVING HIGHLIGHT) */}
-        <View style={[styles.financeQuickCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+        <GlassCard
+          radius={borderRadius.lg}
+          accentColor={theme.titheColor}
+          contentStyle={{ padding: spacing.md }}
+        >
           <View style={styles.financeQuickHeader}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Wallet size={15} color={theme.titheColor} />
@@ -732,7 +731,7 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
               </Text>
             </View>
           </View>
-        </View>
+        </GlassCard>
       </ScrollView>
 
       {/* Modals */}
@@ -754,7 +753,7 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
         habit={selectedHabitForHistory}
         onClose={() => setShowHabitHistoryModal(false)}
       />
-    </View>
+    </GlassBackdrop>
   );
 });
 
@@ -765,7 +764,29 @@ const styles = StyleSheet.create({
   scrollBody: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    paddingBottom: spacing.hero + 40,
+    paddingBottom: 112,
+  },
+  fastingBannerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.md,
+  },
+  activeTimerBannerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.md,
+  },
+  ringCardContent: {
+    alignItems: 'center',
+    paddingVertical: spacing.md,
+    paddingHorizontal: 4,
+  },
+  quickTileContent: {
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 4,
   },
   fastingBanner: {
     flexDirection: 'row',

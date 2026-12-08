@@ -9,9 +9,12 @@ import {
   Modal,
   Alert,
   Platform,
+  Switch,
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { Header } from '../components/common/Header';
+import { GlassBackdrop } from '../components/common/GlassBackdrop';
+import { GlassCard } from '../components/common/GlassCard';
 import { AuthScreen } from './AuthScreen';
 import { TodoSection } from '../components/todo/TodoSection';
 import { FastingRecord, SermonNote, ScriptureMemoryCard } from '../types/spiritual';
@@ -47,9 +50,13 @@ import {
   Shield,
   User,
   Heart,
+  Bell,
+  BellRing,
+  Minus,
 } from 'lucide-react-native';
 import { spacing, borderRadius } from '../theme/spacing';
 import { typography } from '../theme/typography';
+import { formatReminderTime12h, parseReminderTime } from '../services/notifications';
 
 export const MoreScreen: React.FC = React.memo(() => {
   const {
@@ -77,6 +84,9 @@ export const MoreScreen: React.FC = React.memo(() => {
     exportBackupData,
     importBackupData,
     restoreAllUserData,
+    notificationPermission,
+    enableDailyNotification,
+    sendTestNotification,
   } = useApp();
 
   const isTamil = settings.displayLanguage === 'ta';
@@ -121,6 +131,63 @@ export const MoreScreen: React.FC = React.memo(() => {
   // Auth modal
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [restoring, setRestoring] = useState(false);
+  const [testingNotification, setTestingNotification] = useState(false);
+
+  const PRESET_REMINDER_TIMES = ['05:30', '06:00', '06:30', '07:00', '08:00', '20:00', '21:00'];
+
+  const handleToggleDailyReminder = async (nextValue: boolean) => {
+    const ok = await enableDailyNotification(nextValue);
+    if (nextValue && Platform.OS === 'android' && !ok) {
+      Alert.alert(
+        isTamil ? 'அறிவிப்பு அனுமதி தேவை' : 'Notification Permission Needed',
+        isTamil
+          ? 'தினசரி வேத வசனம் மற்றும் ஜெப நேர அறிவிப்புகளைப் பெற Android அமைப்புகளில் அறிவிப்பு அனுமதியை இயக்கவும்.'
+          : 'Please allow notifications in Android settings to receive your Daily Verse & Quiet Time reminder.'
+      );
+    }
+  };
+
+  const handleShiftReminderTime = async (deltaMinutes: number) => {
+    const { hour, minute } = parseReminderTime(settings.dailyReminderTime);
+    const total = ((hour * 60 + minute + deltaMinutes) % 1440 + 1440) % 1440;
+    const nextH = String(Math.floor(total / 60)).padStart(2, '0');
+    const nextM = String(total % 60).padStart(2, '0');
+    await updateSettings({ dailyReminderTime: `${nextH}:${nextM}` });
+  };
+
+  const handleSendTestNotification = async () => {
+    if (Platform.OS !== 'android') {
+      Alert.alert(
+        isTamil ? 'Android-க்கு மட்டும்' : 'Android Native Notifications',
+        isTamil
+          ? 'இந்த அறிவிப்பு வசதி Android மொபைல் செயலிக்காக (APK) உருவாக்கப்பட்டுள்ளது.'
+          : 'Native local notifications run on Android builds. Your reminder time preference is saved and synced!'
+      );
+      return;
+    }
+
+    setTestingNotification(true);
+    try {
+      const ok = await sendTestNotification();
+      if (ok) {
+        Alert.alert(
+          isTamil ? 'சோதனை அறிவிப்பு அனுப்பப்பட்டது 🔔' : 'Test Notification Scheduled 🔔',
+          isTamil
+            ? '2 வினாடிகளில் உங்கள் Android திரையில் இன்றைய வசன அறிவிப்பு தோன்றும்.'
+            : 'Your Daily Verse & Quiet Time preview will arrive on this Android device in ~2 seconds!'
+        );
+      } else {
+        Alert.alert(
+          isTamil ? 'அனுமதி மறுக்கப்பட்டது' : 'Permission Denied',
+          isTamil
+            ? 'Android அமைப்புகளில் Abide+ அறிவிப்பு அனுமதியை இயக்கவும்.'
+            : 'Please grant notification permission in Android Settings to test notifications.'
+        );
+      }
+    } finally {
+      setTestingNotification(false);
+    }
+  };
 
   const handleRestoreUserData = async () => {
     setRestoring(true);
@@ -387,7 +454,7 @@ export const MoreScreen: React.FC = React.memo(() => {
     : '';
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <GlassBackdrop>
       <Header
         title={isTamil ? 'ஆவிக்குரிய கருவிகள்' : 'Spiritual Tools'}
         subtitle={
@@ -420,8 +487,8 @@ export const MoreScreen: React.FC = React.memo(() => {
                 style={[
                   styles.sectionTabPill,
                   {
-                    backgroundColor: isSelected ? theme.primary : theme.cardAlt,
-                    borderColor: isSelected ? theme.primary : theme.cardBorder,
+                    backgroundColor: isSelected ? theme.primary : theme.glassSurface,
+                    borderColor: isSelected ? theme.primary : theme.glassBorder,
                   },
                 ]}
                 onPress={() => setActiveSection(tab.key as any)}
@@ -458,7 +525,7 @@ export const MoreScreen: React.FC = React.memo(() => {
         {activeSection === 'fasting' && (
           <View style={styles.sectionContainer}>
             {activeFast ? (
-              <View style={[styles.activeFastBox, { backgroundColor: theme.card, borderColor: theme.primary }, theme.cardShadow]}>
+              <GlassCard elevated accentColor={theme.primary} contentStyle={{ padding: spacing.md }}>
                 <View style={styles.activeFastHeader}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <Flame size={22} color={theme.primary} />
@@ -514,7 +581,7 @@ export const MoreScreen: React.FC = React.memo(() => {
                 </View>
 
                 {activeFast.prayerIntention ? (
-                  <View style={[styles.intentionBox, { backgroundColor: theme.cardAlt }]}>
+                  <View style={[styles.intentionBox, { backgroundColor: theme.glassInner }]}>
                     <Text style={[styles.intentionLabel, { color: theme.textMuted }]}>
                       🙏 {isTamil ? 'ஜெப நோக்கம்:' : 'Prayer Intention:'}
                     </Text>
@@ -523,9 +590,9 @@ export const MoreScreen: React.FC = React.memo(() => {
                     </Text>
                   </View>
                 ) : null}
-              </View>
+              </GlassCard>
             ) : (
-              <View style={[styles.startFastPrompt, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+              <GlassCard elevated accentColor={theme.primary} contentStyle={{ padding: spacing.xl, alignItems: 'center', gap: 10 }}>
                 <Flame size={32} color={theme.primary} />
                 <Text style={[styles.promptTitle, { color: theme.text }]}>
                   {isTamil ? 'ஆவிக்குரிய உபவாசம்' : 'Spiritual Fasting'}
@@ -544,7 +611,7 @@ export const MoreScreen: React.FC = React.memo(() => {
                     {isTamil ? 'உபவாசம் தொடங்க' : 'Begin Fasting'}
                   </Text>
                 </TouchableOpacity>
-              </View>
+              </GlassCard>
             )}
 
             {/* Fasting History */}
@@ -560,9 +627,10 @@ export const MoreScreen: React.FC = React.memo(() => {
                     year: 'numeric',
                   });
                   return (
-                    <View
+                    <GlassCard
                       key={fast.id}
-                      style={[styles.historyCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}
+                      radius={borderRadius.lg}
+                      contentStyle={{ padding: spacing.md }}
                     >
                       <View style={styles.historyTop}>
                         <Text style={[styles.historyType, { color: theme.primary }]}>
@@ -590,7 +658,7 @@ export const MoreScreen: React.FC = React.memo(() => {
                           {sDate}
                         </Text>
                       </View>
-                    </View>
+                    </GlassCard>
                   );
                 })
               ) : (
@@ -634,9 +702,10 @@ export const MoreScreen: React.FC = React.memo(() => {
 
             <View style={styles.sermonsList}>
               {sermons.map((sermon) => (
-                <View
+                <GlassCard
                   key={sermon.id}
-                  style={[styles.sermonCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}
+                  radius={borderRadius.lg}
+                  contentStyle={{ padding: spacing.md }}
                 >
                   <View style={styles.sermonHeader}>
                     <View style={{ flex: 1 }}>
@@ -659,7 +728,7 @@ export const MoreScreen: React.FC = React.memo(() => {
                   <Text style={[styles.sermonBody, { color: theme.text }]}>{sermon.notes}</Text>
 
                   {sermon.keyTakeaways?.length > 0 && (
-                    <View style={[styles.takeawayBox, { backgroundColor: theme.cardAlt }]}>
+                    <View style={[styles.takeawayBox, { backgroundColor: theme.glassInner }]}>
                       <Text style={[styles.takeawayHeading, { color: theme.primary }]}>
                         💡 {isTamil ? 'முக்கிய போதனைகள்:' : 'Key Takeaways:'}
                       </Text>
@@ -670,7 +739,7 @@ export const MoreScreen: React.FC = React.memo(() => {
                       ))}
                     </View>
                   )}
-                </View>
+                </GlassCard>
               ))}
             </View>
           </View>
@@ -691,16 +760,11 @@ export const MoreScreen: React.FC = React.memo(() => {
 
             <View style={styles.memoryGrid}>
               {memoryVerses.map((card) => (
-                <View
+                <GlassCard
                   key={card.id}
-                  style={[
-                    styles.memoryCard,
-                    {
-                      backgroundColor: theme.card,
-                      borderColor: card.isMemorized ? theme.success : theme.cardBorder,
-                    },
-                    theme.cardShadow,
-                  ]}
+                  radius={borderRadius.lg}
+                  accentColor={card.isMemorized ? theme.success : undefined}
+                  contentStyle={{ padding: spacing.md }}
                 >
                   <View style={styles.memoryHeader}>
                     <View style={{ flex: 1 }}>
@@ -754,7 +818,7 @@ export const MoreScreen: React.FC = React.memo(() => {
                         : 'Mark as Memorized'}
                     </Text>
                   </TouchableOpacity>
-                </View>
+                </GlassCard>
               ))}
             </View>
           </View>
@@ -763,8 +827,122 @@ export const MoreScreen: React.FC = React.memo(() => {
         {/* SETTINGS */}
         {activeSection === 'settings' && (
           <View style={styles.sectionContainer}>
+            {/* DAILY VERSE & QUIET TIME NOTIFICATION (ANDROID) */}
+            <GlassCard
+              elevated
+              accentColor={theme.primary}
+              radius={borderRadius.lg}
+              contentStyle={{ padding: spacing.md }}
+            >
+              <View style={styles.notifHeaderRow}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+                  <View style={[styles.notifIconCircle, { backgroundColor: theme.primary + '24' }]}>
+                    <BellRing size={17} color={theme.primary} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.settingLabel, { color: theme.text }]}>
+                      {isTamil ? 'தினசரி வசனம் & ஜெப நினைவூட்டல்' : 'Daily Verse & Quiet Time Reminder'}
+                    </Text>
+                    <Text style={{ fontSize: 11, color: theme.textMuted, marginTop: 1 }}>
+                      {Platform.OS === 'android'
+                        ? notificationPermission === 'granted'
+                          ? isTamil
+                            ? 'Android அறிவிப்புகள் தயார் நிலையில் உள்ளன'
+                            : 'Android native daily notifications active'
+                          : isTamil
+                          ? 'அறிவிப்பு அனுமதி தேவை'
+                          : 'Tap switch to grant Android notification permission'
+                        : isTamil
+                        ? 'Android APK-ல் தினசரி அறிவிப்பு இயங்கும்'
+                        : 'Scheduled natively on Android builds'}
+                    </Text>
+                  </View>
+                </View>
+
+                <Switch
+                  value={settings.dailyReminderEnabled}
+                  onValueChange={handleToggleDailyReminder}
+                  trackColor={{ false: theme.glassInner, true: theme.primary + '70' }}
+                  thumbColor={settings.dailyReminderEnabled ? theme.primary : theme.textMuted}
+                />
+              </View>
+
+              {settings.dailyReminderEnabled && (
+                <View style={[styles.notifControlsBox, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder }]}>
+                  <View style={styles.notifTimeDisplayRow}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <Clock size={14} color={theme.primary} />
+                      <Text style={{ fontSize: 12, fontWeight: '700', color: theme.textMuted }}>
+                        {isTamil ? 'நினைவூட்டல் நேரம்' : 'Reminder Time'}
+                      </Text>
+                    </View>
+
+                    <View style={styles.stepperGroup}>
+                      <TouchableOpacity
+                        style={[styles.stepBtn, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
+                        onPress={() => handleShiftReminderTime(-15)}
+                      >
+                        <Minus size={13} color={theme.text} />
+                      </TouchableOpacity>
+                      <View style={[styles.timeBadge, { backgroundColor: theme.primary + '22', borderColor: theme.primary + '55' }]}>
+                        <Text style={[styles.timeBadgeText, { color: theme.primary }]}>
+                          {formatReminderTime12h(settings.dailyReminderTime)}
+                        </Text>
+                      </View>
+                      <TouchableOpacity
+                        style={[styles.stepBtn, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
+                        onPress={() => handleShiftReminderTime(15)}
+                      >
+                        <Plus size={13} color={theme.text} />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, marginTop: 10 }}>
+                    {PRESET_REMINDER_TIMES.map((preset) => {
+                      const isSel = settings.dailyReminderTime === preset;
+                      return (
+                        <TouchableOpacity
+                          key={preset}
+                          style={[
+                            styles.currPill,
+                            {
+                              backgroundColor: isSel ? theme.primary : theme.glassSurface,
+                              borderColor: isSel ? theme.primary : theme.glassBorder,
+                            },
+                          ]}
+                          onPress={() => updateSettings({ dailyReminderTime: preset })}
+                        >
+                          <Text style={[styles.currPillText, { color: isSel ? '#000' : theme.text }]}>
+                            {formatReminderTime12h(preset)}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </ScrollView>
+
+                  <TouchableOpacity
+                    style={[styles.testNotifBtn, { backgroundColor: theme.primary + '20', borderColor: theme.primary + '55' }]}
+                    onPress={handleSendTestNotification}
+                    disabled={testingNotification}
+                  >
+                    <Bell size={14} color={theme.primary} />
+                    <Text style={[styles.testNotifBtnText, { color: theme.primary }]}>
+                      {testingNotification
+                        ? isTamil
+                          ? 'அனுப்பப்படுகிறது...'
+                          : 'Scheduling Preview...'
+                        : isTamil
+                        ? 'சோதனை அறிவிப்பை அனுப்பவும்'
+                        : 'Send Test Notification'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+            </GlassCard>
+
             {/* Bible Translation */}
-            <View style={[styles.settingBlock, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+            <GlassCard radius={borderRadius.lg} contentStyle={{ padding: spacing.md }}>
               <Text style={[styles.settingLabel, { color: theme.text }]}>
                 📖 {isTamil ? 'வேதாகம மொழிபெயர்ப்பு' : 'Bible Translation'}
               </Text>
@@ -803,10 +981,10 @@ export const MoreScreen: React.FC = React.memo(() => {
                   </Text>
                 </TouchableOpacity>
               </View>
-            </View>
+            </GlassCard>
 
             {/* Currency */}
-            <View style={[styles.settingBlock, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+            <GlassCard radius={borderRadius.lg} contentStyle={{ padding: spacing.md }}>
               <Text style={[styles.settingLabel, { color: theme.text }]}>
                 💰 {isTamil ? 'நாணயம்' : 'Currency Symbol'}
               </Text>
@@ -832,24 +1010,25 @@ export const MoreScreen: React.FC = React.memo(() => {
                   );
                 })}
               </ScrollView>
-            </View>
+            </GlassCard>
 
             {/* Theme Toggle */}
-            <TouchableOpacity
-              style={[styles.settingRowBlock, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}
+            <GlassCard
+              radius={borderRadius.lg}
               onPress={toggleTheme}
+              contentStyle={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: spacing.md }}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 {settings.isDarkMode ? <Moon size={16} color={theme.primary} /> : <Sun size={16} color={theme.primary} />}
                 <Text style={[styles.settingLabel, { color: theme.text }]}>
-                  {settings.isDarkMode ? 'Dark Mode (Active)' : 'Light Mode (Active)'}
+                  {settings.isDarkMode ? 'Dark Glass UI (Active)' : 'Light Glass UI (Active)'}
                 </Text>
               </View>
               <ChevronRight size={15} color={theme.textMuted} />
-            </TouchableOpacity>
+            </GlassCard>
 
             {/* Cloud Account & Realtime Sync */}
-            <View style={[styles.settingBlock, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+            <GlassCard radius={borderRadius.lg} contentStyle={{ padding: spacing.md }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                 <Text style={[styles.settingLabel, { color: theme.text }]}>
                   ☁️ {isTamil ? 'கிளவுட் கணக்கு & நிகழ்நேர ஒத்திசைவு' : 'Account & Realtime Cloud Sync'}
@@ -907,10 +1086,10 @@ export const MoreScreen: React.FC = React.memo(() => {
                   </Text>
                 </TouchableOpacity>
               )}
-            </View>
+            </GlassCard>
 
             {/* 1-Click Emergency Data Restore */}
-            <View style={[styles.settingBlock, { backgroundColor: theme.card, borderColor: '#10B981', borderWidth: 1.5 }, theme.cardShadow]}>
+            <GlassCard radius={borderRadius.lg} accentColor="#10B981" contentStyle={{ padding: spacing.md }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <Shield size={16} color="#10B981" />
@@ -943,10 +1122,10 @@ export const MoreScreen: React.FC = React.memo(() => {
                     : 'Restore All My Data Now'}
                 </Text>
               </TouchableOpacity>
-            </View>
+            </GlassCard>
 
             {/* Offline JSON Backup */}
-            <View style={[styles.settingBlock, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+            <GlassCard radius={borderRadius.lg} contentStyle={{ padding: spacing.md }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                 <Text style={[styles.settingLabel, { color: theme.text }]}>
                   🔒 {isTamil ? 'ஆஃப்லைன் காப்புப்பிரதி (JSON)' : 'Offline Backup (JSON)'}
@@ -979,10 +1158,10 @@ export const MoreScreen: React.FC = React.memo(() => {
                   </Text>
                 </TouchableOpacity>
               </View>
-            </View>
+            </GlassCard>
 
             {/* About & Developer Attribution */}
-            <View style={[styles.aboutCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+            <GlassCard radius={borderRadius.lg} contentStyle={{ padding: spacing.md }}>
               <View style={styles.aboutHeader}>
                 <AbideLogo fontSize={17} showIconImage={true} iconSize={26} />
                 <View style={[styles.versionBadge, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder }]}>
@@ -1001,15 +1180,15 @@ export const MoreScreen: React.FC = React.memo(() => {
                   </Text>
                 </Text>
               </View>
-            </View>
+            </GlassCard>
           </View>
         )}
       </ScrollView>
 
       {/* Start Fast Modal with Date Display */}
       <Modal visible={showStartFastModal} animationType="slide" transparent onRequestClose={() => setShowStartFastModal(false)}>
-        <View style={styles.modalBackdrop}>
-          <View style={[styles.modalCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+        <View style={[styles.modalBackdrop, { backgroundColor: theme.modalBackdrop }]}>
+          <View style={[styles.modalCard, { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder }]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.text }]}>
                 {isTamil ? 'உபவாசம் தொடங்குதல்' : 'Begin Fasting'}
@@ -1082,8 +1261,8 @@ export const MoreScreen: React.FC = React.memo(() => {
           setEditingSermon(null);
         }}
       >
-        <View style={styles.modalBackdrop}>
-          <View style={[styles.modalCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+        <View style={[styles.modalBackdrop, { backgroundColor: theme.modalBackdrop }]}>
+          <View style={[styles.modalCard, { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder }]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.text }]}>
                 {editingSermon
@@ -1168,8 +1347,8 @@ export const MoreScreen: React.FC = React.memo(() => {
           setEditingMemory(null);
         }}
       >
-        <View style={styles.modalBackdrop}>
-          <View style={[styles.modalCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+        <View style={[styles.modalBackdrop, { backgroundColor: theme.modalBackdrop }]}>
+          <View style={[styles.modalCard, { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder }]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.text }]}>
                 {editingMemory
@@ -1239,8 +1418,8 @@ export const MoreScreen: React.FC = React.memo(() => {
 
       {/* Backup Modal */}
       <Modal visible={showBackupModal} animationType="slide" transparent onRequestClose={() => setShowBackupModal(false)}>
-        <View style={styles.modalBackdrop}>
-          <View style={[styles.modalCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+        <View style={[styles.modalBackdrop, { backgroundColor: theme.modalBackdrop }]}>
+          <View style={[styles.modalCard, { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder }]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.text }]}>
                 {isTamil ? 'காப்புப்பிரதி' : 'Backup JSON'}
@@ -1294,7 +1473,7 @@ export const MoreScreen: React.FC = React.memo(() => {
       <Modal visible={showAuthModal} animationType="slide" onRequestClose={() => setShowAuthModal(false)}>
         <AuthScreen onClose={() => setShowAuthModal(false)} />
       </Modal>
-    </View>
+    </GlassBackdrop>
   );
 });
 
@@ -1338,7 +1517,68 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    paddingBottom: spacing.hero + 40,
+    paddingBottom: 112,
+  },
+  notifHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  notifIconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  notifControlsBox: {
+    marginTop: 12,
+    padding: 12,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+  },
+  notifTimeDisplayRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  stepperGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  stepBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 9,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  timeBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: borderRadius.pill,
+    borderWidth: 1,
+  },
+  timeBadgeText: {
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  testNotifBtn: {
+    marginTop: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 9,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+  },
+  testNotifBtnText: {
+    fontSize: 12,
+    fontWeight: '800',
   },
   sectionContainer: {
     gap: spacing.md,

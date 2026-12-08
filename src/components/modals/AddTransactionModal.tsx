@@ -245,11 +245,11 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <KeyboardAvoidingView
-        style={styles.modalOverlay}
+        style={[styles.modalOverlay, { backgroundColor: theme.modalBackdrop }]}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <TouchableOpacity style={styles.backdropDismiss} activeOpacity={1} onPress={onClose} />
-        <View style={[styles.modalCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+        <View style={[styles.modalCard, { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder }, theme.cardShadow]}>
           {/* Top Sheet Drag Handle */}
           <View style={styles.sheetHandleBar}>
             <View style={[styles.sheetHandle, { backgroundColor: theme.textMuted + '35' }]} />

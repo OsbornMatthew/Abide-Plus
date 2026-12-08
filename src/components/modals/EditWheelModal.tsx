@@ -115,10 +115,10 @@ export const EditWheelModal: React.FC<EditWheelModalProps> = ({
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.backdrop}
+        style={[styles.backdrop, { backgroundColor: theme.modalBackdrop }]}
       >
         <TouchableOpacity style={styles.backdropDismiss} activeOpacity={1} onPress={onClose} />
-        <View style={[styles.modalCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+        <View style={[styles.modalCard, { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder }, theme.cardShadow]}>
           {/* Sheet Handle */}
           <View style={styles.sheetHandleBar}>
             <View style={[styles.sheetHandle, { backgroundColor: theme.textMuted + '35' }]} />

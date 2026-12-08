@@ -10,6 +10,8 @@ import {
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { Header } from '../components/common/Header';
+import { GlassBackdrop } from '../components/common/GlassBackdrop';
+import { GlassCard } from '../components/common/GlassCard';
 import { AddPrayerModal } from '../components/modals/AddPrayerModal';
 import { PrayerTimerModal } from '../components/modals/PrayerTimerModal';
 import { ThousandPraisesModal } from '../components/modals/ThousandPraisesModal';
@@ -90,7 +92,7 @@ export const PrayerScreen: React.FC = React.memo(() => {
   ];
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <GlassBackdrop>
       <Header
         title={isTamil ? 'ஜெப அறை' : 'Prayer War Room'}
         subtitle={
@@ -102,7 +104,7 @@ export const PrayerScreen: React.FC = React.memo(() => {
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {/* ACTS PRAYER MODEL & SECRET PLACE TIMER CARD */}
-        <View style={[styles.heroBanner, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+        <GlassCard elevated accentColor={theme.primary} style={{ marginBottom: spacing.sm }} contentStyle={{ padding: spacing.md }}>
           <View style={styles.heroBannerTop}>
             <View>
               <Text style={[styles.heroBannerTitle, { color: theme.text }]}>
@@ -152,13 +154,15 @@ export const PrayerScreen: React.FC = React.memo(() => {
               </View>
             ))}
           </View>
-        </View>
+        </GlassCard>
 
         {/* 1000 PRAISES DEVOTIONAL CARD */}
-        <TouchableOpacity
-          style={[styles.praisesBanner, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}
+        <GlassCard
+          accentColor="#F59E0B"
           onPress={() => setShowThousandPraisesModal(true)}
           activeOpacity={0.85}
+          style={{ marginBottom: spacing.md }}
+          contentStyle={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: spacing.md }}
         >
           <View style={[styles.praisesIconCircle, { backgroundColor: '#F59E0B20', borderColor: '#F59E0B50' }]}>
             <Flame size={20} color="#F59E0B" />
@@ -179,10 +183,10 @@ export const PrayerScreen: React.FC = React.memo(() => {
             </Text>
           </View>
           <ChevronRight size={16} color={theme.textMuted} />
-        </TouchableOpacity>
+        </GlassCard>
 
         {/* STATUS TABS */}
-        <View style={[styles.tabBar, { backgroundColor: theme.cardAlt }]}>
+        <View style={[styles.tabBar, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder, borderWidth: 1 }]}>
           {(['all', 'active', 'answered'] as const).map((tabKey) => {
             const isSelected = activeTab === tabKey;
             return (
@@ -218,7 +222,7 @@ export const PrayerScreen: React.FC = React.memo(() => {
         </View>
 
         {/* SEARCH BAR */}
-        <View style={[styles.searchBar, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+        <View style={[styles.searchBar, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }, theme.cardShadow]}>
           <Search size={15} color={theme.textMuted} />
           <TextInput
             style={[styles.searchInput, { color: theme.text }]}
@@ -263,21 +267,17 @@ export const PrayerScreen: React.FC = React.memo(() => {
                 : '';
 
               return (
-                <View
+                <GlassCard
                   key={prayer.id}
-                  style={[
-                    styles.prayerCard,
-                    {
-                      backgroundColor: theme.card,
-                      borderColor:
-                        prayer.status === 'answered'
-                          ? theme.success
-                          : prayer.priority === 'Urgent'
-                          ? theme.danger
-                          : theme.cardBorder,
-                    },
-                    theme.cardShadow,
-                  ]}
+                  radius={borderRadius.lg}
+                  accentColor={
+                    prayer.status === 'answered'
+                      ? theme.success
+                      : prayer.priority === 'Urgent'
+                      ? theme.danger
+                      : undefined
+                  }
+                  contentStyle={{ padding: spacing.md }}
                 >
                   <View style={styles.prayerCardHeader}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -365,7 +365,7 @@ export const PrayerScreen: React.FC = React.memo(() => {
                       </Text>
                     </TouchableOpacity>
                   )}
-                </View>
+                </GlassCard>
               );
             })
           ) : (
@@ -381,8 +381,8 @@ export const PrayerScreen: React.FC = React.memo(() => {
 
       {/* Testimony Modal */}
       <Modal visible={!!answeringPrayerId} animationType="fade" transparent onRequestClose={() => setAnsweringPrayerId(null)}>
-        <View style={styles.modalBackdrop}>
-          <View style={[styles.modalBox, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+        <View style={[styles.modalBackdrop, { backgroundColor: theme.modalBackdrop }]}>
+          <View style={[styles.modalBox, { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder }]}>
             <View style={styles.modalHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Sparkles size={18} color={theme.success} />
@@ -426,7 +426,7 @@ export const PrayerScreen: React.FC = React.memo(() => {
       />
       <PrayerTimerModal visible={showPrayerTimerModal} onClose={() => setShowPrayerTimerModal(false)} />
       <ThousandPraisesModal visible={showThousandPraisesModal} onClose={() => setShowThousandPraisesModal(false)} />
-    </View>
+    </GlassBackdrop>
   );
 });
 
@@ -437,7 +437,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    paddingBottom: spacing.hero + 40,
+    paddingBottom: 112,
   },
   heroBanner: {
     padding: spacing.md,

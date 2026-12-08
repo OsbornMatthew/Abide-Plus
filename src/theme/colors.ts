@@ -1,5 +1,20 @@
 export interface ColorPalette {
+  isDark: boolean;
   background: string;
+  backgroundGradient: [string, string, string];
+  orbPrimary: string;
+  orbSecondary: string;
+  orbTertiary: string;
+  glassSurface: string;
+  glassSurfaceStrong: string;
+  glassInner: string;
+  glassBorder: string;
+  glassBorderTop: string;
+  glassSheenStart: string;
+  glassSheenEnd: string;
+  glassTabBar: string;
+  glassTabBarBorder: string;
+  modalBackdrop: string;
   card: string;
   cardBorder: string;
   cardAlt: string;
@@ -38,53 +53,83 @@ export interface ColorPalette {
 }
 
 export const darkTheme: ColorPalette = {
-  background: '#070B14',      // Ultra deep dark OLED slate
-  card: '#0F172A',            // Rich obsidian navy
-  cardBorder: 'rgba(245, 158, 11, 0.22)', // Radiant gold shimmer
-  cardAlt: '#1E293B',         // Elevated dark surface
-  text: '#F8FAFC',            // Crisp modern white
-  textMuted: '#94A3B8',       // Sleek muted slate
+  isDark: true,
+  background: '#050814',
+  backgroundGradient: ['#050814', '#0B1228', '#090D1F'],
+  orbPrimary: 'rgba(245, 158, 11, 0.16)',
+  orbSecondary: 'rgba(139, 92, 246, 0.17)',
+  orbTertiary: 'rgba(6, 182, 212, 0.13)',
+  glassSurface: 'rgba(15, 23, 42, 0.56)',
+  glassSurfaceStrong: 'rgba(18, 28, 52, 0.80)',
+  glassInner: 'rgba(255, 255, 255, 0.055)',
+  glassBorder: 'rgba(255, 255, 255, 0.14)',
+  glassBorderTop: 'rgba(255, 255, 255, 0.24)',
+  glassSheenStart: 'rgba(255, 255, 255, 0.09)',
+  glassSheenEnd: 'rgba(255, 255, 255, 0.015)',
+  glassTabBar: 'rgba(11, 17, 34, 0.88)',
+  glassTabBarBorder: 'rgba(255, 255, 255, 0.15)',
+  modalBackdrop: 'rgba(2, 6, 18, 0.76)',
+  card: 'rgba(15, 23, 42, 0.62)',
+  cardBorder: 'rgba(255, 255, 255, 0.14)',
+  cardAlt: 'rgba(255, 255, 255, 0.06)',
+  text: '#F8FAFC',
+  textMuted: '#94A3B8',
   textLight: '#CBD5E1',
-  primary: '#F59E0B',         // Vibrant Electric Gold / Amber
+  primary: '#F59E0B',
   primaryLight: '#FCD34D',
   primaryDark: '#D97706',
   accent: '#F59E0B',
   accentGold: '#FFB800',
-  accentSage: '#10B981',      // Holy Peace Emerald
-  accentPurple: '#8B5CF6',    // Electric Royal Violet
-  accentCyan: '#06B6D4',      // Living Water Cyan
-  taskColor: '#38BDF8',       // Radiant Crystal Sky Blue for Tasks
-  titheColor: '#8B5CF6',      // Consecrated Royal Violet for Tithe (Distinct from Income)
-  offeringColor: '#F59E0B',   // Vibrant Amber
-  expenseColor: '#FF3366',    // Vibrant Electric Coral / Rose
-  incomeColor: '#00E676',     // Neon Emerald Green
-  balanceColor: '#38BDF8',    // Crystal Sky Blue / Savings
+  accentSage: '#10B981',
+  accentPurple: '#8B5CF6',
+  accentCyan: '#06B6D4',
+  taskColor: '#38BDF8',
+  titheColor: '#A78BFA',
+  offeringColor: '#F59E0B',
+  expenseColor: '#FF3366',
+  incomeColor: '#00E676',
+  balanceColor: '#38BDF8',
   success: '#10B981',
   warning: '#F59E0B',
   danger: '#EF4444',
-  tabBar: '#0B1120',
-  tabBarBorder: 'rgba(255, 255, 255, 0.08)',
+  tabBar: 'rgba(11, 17, 34, 0.88)',
+  tabBarBorder: 'rgba(255, 255, 255, 0.14)',
   tabBarActive: '#F59E0B',
   tabBarInactive: '#64748B',
-  ringBg: '#1E293B',
+  ringBg: 'rgba(255, 255, 255, 0.09)',
   cardShadow: {
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 4,
+    shadowRadius: 16,
+    elevation: 6,
   },
 };
 
 export const lightTheme: ColorPalette = {
-  background: '#F8FAFC',      // Soft, clean porcelain slate (calm & modern)
-  card: '#FFFFFF',            // Crisp pure white card surface
-  cardBorder: '#E2E8F0',      // Soft slate-200 border for clean structure
-  cardAlt: '#F1F5F9',         // Subtle cool slate-100 container
-  text: '#0F172A',            // Deep slate-900 typography
-  textMuted: '#64748B',       // Balanced slate-500 secondary text
-  textLight: '#334155',       // Slate-700 readable body text
-  primary: '#D97706',         // Warm Polished Amber Gold (non-glaring)
+  isDark: false,
+  background: '#EEF4FF',
+  backgroundGradient: ['#EEF4FF', '#F7F8FC', '#FEF6EC'],
+  orbPrimary: 'rgba(245, 158, 11, 0.18)',
+  orbSecondary: 'rgba(139, 92, 246, 0.13)',
+  orbTertiary: 'rgba(14, 165, 233, 0.14)',
+  glassSurface: 'rgba(255, 255, 255, 0.68)',
+  glassSurfaceStrong: 'rgba(255, 255, 255, 0.88)',
+  glassInner: 'rgba(15, 23, 42, 0.045)',
+  glassBorder: 'rgba(255, 255, 255, 0.90)',
+  glassBorderTop: 'rgba(255, 255, 255, 0.98)',
+  glassSheenStart: 'rgba(255, 255, 255, 0.90)',
+  glassSheenEnd: 'rgba(255, 255, 255, 0.45)',
+  glassTabBar: 'rgba(255, 255, 255, 0.88)',
+  glassTabBarBorder: 'rgba(203, 213, 225, 0.85)',
+  modalBackdrop: 'rgba(15, 23, 42, 0.38)',
+  card: 'rgba(255, 255, 255, 0.72)',
+  cardBorder: 'rgba(203, 213, 225, 0.78)',
+  cardAlt: 'rgba(241, 245, 249, 0.78)',
+  text: '#0F172A',
+  textMuted: '#64748B',
+  textLight: '#334155',
+  primary: '#D97706',
   primaryLight: '#F59E0B',
   primaryDark: '#B45309',
   accent: '#D97706',
@@ -92,25 +137,25 @@ export const lightTheme: ColorPalette = {
   accentSage: '#059669',
   accentPurple: '#7C3AED',
   accentCyan: '#0284C7',
-  taskColor: '#0284C7',       // Crisp Sky Blue for Tasks
-  titheColor: '#7C3AED',      // Rich Royal Violet for Tithes (Distinct from Income)
+  taskColor: '#0284C7',
+  titheColor: '#7C3AED',
   offeringColor: '#D97706',
-  expenseColor: '#E11D48',    // Sophisticated Rose for Expenses
-  incomeColor: '#16A34A',     // Harmonious Green for Income
-  balanceColor: '#0284C7',    // Sky Blue for Net Balance & Savings
+  expenseColor: '#E11D48',
+  incomeColor: '#16A34A',
+  balanceColor: '#0284C7',
   success: '#059669',
   warning: '#D97706',
   danger: '#DC2626',
-  tabBar: '#FFFFFF',
-  tabBarBorder: '#E2E8F0',
+  tabBar: 'rgba(255, 255, 255, 0.88)',
+  tabBarBorder: 'rgba(203, 213, 225, 0.85)',
   tabBarActive: '#D97706',
-  tabBarInactive: '#94A3B8',
-  ringBg: '#E2E8F0',
+  tabBarInactive: '#64748B',
+  ringBg: 'rgba(15, 23, 42, 0.08)',
   cardShadow: {
     shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    elevation: 3,
   },
 };

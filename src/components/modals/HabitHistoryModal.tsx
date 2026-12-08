@@ -108,8 +108,8 @@ export const HabitHistoryModal: React.FC<HabitHistoryModalProps> = ({ habit, vis
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View style={[styles.containerCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+      <View style={[styles.backdrop, { backgroundColor: theme.modalBackdrop }]}>
+        <View style={[styles.containerCard, { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder }, theme.cardShadow]}>
           {/* Header */}
           <View style={styles.header}>
             <View style={{ flex: 1 }}>

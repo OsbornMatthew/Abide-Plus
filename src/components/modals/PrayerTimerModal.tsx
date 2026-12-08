@@ -8,6 +8,7 @@ import {
   SafeAreaView,
 } from 'react-native';
 import { useApp } from '../../context/AppContext';
+import { GlassBackdrop } from '../common/GlassBackdrop';
 import { X, Play, Pause, RotateCcw, Volume2, Sparkles, Heart } from 'lucide-react-native';
 import { spacing, borderRadius } from '../../theme/spacing';
 
@@ -80,7 +81,8 @@ export const PrayerTimerModal: React.FC<PrayerTimerModalProps> = ({ visible, onC
 
   return (
     <Modal visible={visible} animationType="fade" onRequestClose={onClose}>
-      <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <GlassBackdrop>
+        <SafeAreaView style={styles.container}>
         {/* Header */}
         <View style={styles.header}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -188,13 +190,14 @@ export const PrayerTimerModal: React.FC<PrayerTimerModalProps> = ({ visible, onC
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.controlBtnSecondary, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}
+            style={[styles.controlBtnSecondary, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
             onPress={() => setPromptIndex((prev) => (prev + 1) % PRAYER_PROMPTS.length)}
           >
             <Sparkles size={22} color={theme.primary} />
           </TouchableOpacity>
         </View>
-      </SafeAreaView>
+        </SafeAreaView>
+      </GlassBackdrop>
     </Modal>
   );
 };

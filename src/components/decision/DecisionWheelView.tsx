@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import Svg, { G, Path, Text as SvgText, Circle } from 'react-native-svg';
 import { useApp } from '../../context/AppContext';
+import { GlassCard } from '../common/GlassCard';
 import { DecisionWheel, WheelOption } from '../../types/decision';
 import {
   RotateCw,
@@ -207,7 +208,7 @@ export const DecisionWheelView: React.FC<DecisionWheelViewProps> = ({
       </View>
 
       {decisionWheels.length === 0 ? (
-        <View style={[styles.emptyWheelCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+        <GlassCard elevated accentColor={theme.primary} contentStyle={{ padding: spacing.xl, alignItems: 'center', justifyContent: 'center', gap: 10 }}>
           <Sparkles size={36} color={theme.primary} />
           <Text style={[styles.emptyWheelTitle, { color: theme.text }]}>
             {isTamil ? 'தீர்மானச் சக்கரங்கள் எதுவும் இல்லை' : 'No Decision Wheels Yet'}
@@ -227,7 +228,7 @@ export const DecisionWheelView: React.FC<DecisionWheelViewProps> = ({
               {isTamil ? 'புதிய சக்கரத்தை உருவாக்கு' : 'Create Decision Wheel'}
             </Text>
           </TouchableOpacity>
-        </View>
+        </GlassCard>
       ) : (
         <>
           {/* Wheel Pills Horizontal Carousel */}
@@ -380,7 +381,7 @@ export const DecisionWheelView: React.FC<DecisionWheelViewProps> = ({
           </View>
 
           {/* OPTIONS LIST & EDIT PROMPT */}
-          <View style={[styles.optionsCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+          <GlassCard radius={borderRadius.lg} contentStyle={{ padding: spacing.md }}>
             <View style={styles.optionsCardHeader}>
               <Text style={[styles.optionsTitle, { color: theme.text }]}>
                 🎯 {isTamil ? 'சக்கரத்தின் தேர்வுகள்' : 'Current Wheel Choices'} ({options.length})
@@ -405,13 +406,13 @@ export const DecisionWheelView: React.FC<DecisionWheelViewProps> = ({
                 </View>
               ))}
             </View>
-          </View>
+          </GlassCard>
         </>
       )}
 
       {/* WINNER RESULT POPUP BANNER */}
       {showWinnerModal && winnerResult && (
-        <View style={[styles.winnerBanner, { backgroundColor: theme.card, borderColor: theme.primary }, theme.cardShadow]}>
+        <GlassCard elevated accentColor={theme.primary} style={{ marginTop: spacing.md }} contentStyle={{ padding: spacing.lg, alignItems: 'center' }}>
           <View style={[styles.winnerIconBadge, { backgroundColor: theme.primary + '25' }]}>
             <Sparkles size={24} color={theme.primary} />
           </View>
@@ -446,7 +447,7 @@ export const DecisionWheelView: React.FC<DecisionWheelViewProps> = ({
               </Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </GlassCard>
       )}
     </View>
   );

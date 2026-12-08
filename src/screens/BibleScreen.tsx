@@ -10,6 +10,8 @@ import {
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { Header } from '../components/common/Header';
+import { GlassBackdrop } from '../components/common/GlassBackdrop';
+import { GlassCard } from '../components/common/GlassCard';
 import { ProgressRing } from '../components/common/ProgressRing';
 import { BibleReaderModal } from '../components/modals/BibleReaderModal';
 import { BibleBook, ReadingPlan, VerseNote } from '../types/spiritual';
@@ -171,7 +173,7 @@ export const BibleScreen: React.FC = React.memo(() => {
     : null;
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <GlassBackdrop>
       <Header
         title={isTamil ? 'பரிசுத்த வேதாகமம்' : 'Holy Scripture'}
         subtitle={
@@ -182,8 +184,8 @@ export const BibleScreen: React.FC = React.memo(() => {
       />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        {/* Total Bible Progress Hero Card */}
-        <View style={[styles.heroCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+        {/* Total Bible Progress Hero Glass Card */}
+        <GlassCard elevated accentColor={theme.primary} style={{ marginBottom: spacing.md }} contentStyle={{ flexDirection: 'row', alignItems: 'center', padding: spacing.md + 2 }}>
           <View style={styles.heroLeft}>
             <Text style={[styles.heroTitle, { color: theme.text }]}>
               {isTamil ? 'வேதாகம வாசிப்பு' : 'Scripture Progress'}
@@ -213,12 +215,12 @@ export const BibleScreen: React.FC = React.memo(() => {
             strokeWidth={6}
             progress={bibleProgress?.totalPercentage || 0}
             color={theme.primary}
-            bgColor={theme.cardAlt}
+            bgColor={theme.ringBg}
           />
-        </View>
+        </GlassCard>
 
         {/* 4 Tabs: OT | NT | Plans | Notes */}
-        <View style={[styles.tabBar, { backgroundColor: theme.cardAlt }]}>
+        <View style={[styles.tabBar, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder, borderWidth: 1 }]}>
           <TouchableOpacity
             style={[styles.tabBtn, activeTab === 'OT' && { backgroundColor: theme.primary }]}
             onPress={() => setActiveTab('OT')}
@@ -257,7 +259,7 @@ export const BibleScreen: React.FC = React.memo(() => {
         </View>
 
         {/* Search Bar */}
-        <View style={[styles.searchBar, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+        <View style={[styles.searchBar, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }, theme.cardShadow]}>
           <Search size={15} color={theme.textMuted} />
           <TextInput
             style={[styles.searchInput, { color: theme.text }]}
@@ -285,18 +287,13 @@ export const BibleScreen: React.FC = React.memo(() => {
               const percent = Math.round((readCount / book.totalChapters) * 100);
 
               return (
-                <TouchableOpacity
+                <GlassCard
                   key={book.id}
-                  style={[
-                    styles.bookCard,
-                    {
-                      backgroundColor: theme.card,
-                      borderColor: isCompleted ? theme.success : theme.cardBorder,
-                    },
-                    theme.cardShadow,
-                  ]}
+                  radius={borderRadius.lg}
+                  accentColor={isCompleted ? theme.success : undefined}
                   onPress={() => setSelectedBookForChapters(book)}
                   activeOpacity={0.75}
+                  contentStyle={{ padding: spacing.md }}
                 >
                   <View style={styles.bookCardHeader}>
                     <View style={{ flex: 1 }}>
@@ -338,7 +335,7 @@ export const BibleScreen: React.FC = React.memo(() => {
                       {readCount}/{book.totalChapters} {isTamil ? 'அதி.' : 'chs'}
                     </Text>
                   </View>
-                </TouchableOpacity>
+                </GlassCard>
               );
             })}
           </View>
@@ -352,9 +349,11 @@ export const BibleScreen: React.FC = React.memo(() => {
               const planPercent = Math.round((completedCount / plan.daysTotal) * 100);
 
               return (
-                <View
+                <GlassCard
                   key={plan.id}
-                  style={[styles.planCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}
+                  radius={borderRadius.xl}
+                  accentColor={theme.accentSage}
+                  contentStyle={{ padding: spacing.md }}
                 >
                   <View style={styles.planHeader}>
                     <View style={{ flex: 1 }}>
@@ -432,7 +431,7 @@ export const BibleScreen: React.FC = React.memo(() => {
                       );
                     })}
                   </View>
-                </View>
+                </GlassCard>
               );
             })}
           </View>
@@ -456,18 +455,15 @@ export const BibleScreen: React.FC = React.memo(() => {
               filteredNotes.map((note) => {
                 const targetBook = bibleBooks.find((b) => b.id === note.bookId);
                 return (
-                  <View
+                  <GlassCard
                     key={note.id}
-                    style={[
-                      styles.noteCard,
-                      {
-                        backgroundColor: theme.card,
-                        borderColor: note.colorHighlight || theme.cardBorder,
-                        borderLeftWidth: 4,
-                        borderLeftColor: note.colorHighlight || theme.primary,
-                      },
-                      theme.cardShadow,
-                    ]}
+                    radius={borderRadius.lg}
+                    accentColor={note.colorHighlight || theme.primary}
+                    style={{
+                      borderLeftWidth: 4,
+                      borderLeftColor: note.colorHighlight || theme.primary,
+                    }}
+                    contentStyle={{ padding: spacing.md }}
                   >
                     <View style={styles.noteCardHeader}>
                       <TouchableOpacity
@@ -503,7 +499,7 @@ export const BibleScreen: React.FC = React.memo(() => {
                         {note.noteText}
                       </Text>
                     ) : null}
-                  </View>
+                  </GlassCard>
                 );
               })
             ) : (
@@ -530,8 +526,8 @@ export const BibleScreen: React.FC = React.memo(() => {
           setEditingNote(null);
         }}
       >
-        <View style={styles.chapterModalBackdrop}>
-          <View style={[styles.chapterModalCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+        <View style={[styles.chapterModalBackdrop, { backgroundColor: theme.modalBackdrop }]}>
+          <View style={[styles.chapterModalCard, { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder }]}>
             <View style={styles.chapterModalHeader}>
               <Text style={[styles.chapterModalBookName, { color: theme.text }]}>
                 {editingNote
@@ -636,8 +632,8 @@ export const BibleScreen: React.FC = React.memo(() => {
         transparent
         onRequestClose={() => setSelectedBookForChapters(null)}
       >
-        <View style={styles.chapterModalBackdrop}>
-          <View style={[styles.chapterModalCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+        <View style={[styles.chapterModalBackdrop, { backgroundColor: theme.modalBackdrop }]}>
+          <View style={[styles.chapterModalCard, { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder }]}>
             {currentActiveBook && (
               <>
                 <View style={styles.chapterModalHeader}>
@@ -749,7 +745,7 @@ export const BibleScreen: React.FC = React.memo(() => {
         book={selectedBook}
         initialChapter={readerInitialChapter}
       />
-    </View>
+    </GlassBackdrop>
   );
 });
 
@@ -760,7 +756,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    paddingBottom: spacing.hero + 40,
+    paddingBottom: 112,
   },
   heroCard: {
     flexDirection: 'row',

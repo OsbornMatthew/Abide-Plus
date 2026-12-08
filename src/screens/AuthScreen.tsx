@@ -14,6 +14,8 @@ import {
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { AbideLogo } from '../components/common/AbideLogo';
+import { GlassBackdrop } from '../components/common/GlassBackdrop';
+import { GlassCard } from '../components/common/GlassCard';
 import { UserProfile } from '../types/auth';
 import { Mail, Lock, LogIn, UserPlus, Users, ArrowRight, ShieldCheck, Trash2, X } from 'lucide-react-native';
 import { spacing, borderRadius } from '../theme/spacing';
@@ -130,10 +132,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={[styles.container, { backgroundColor: theme.background }]}
-    >
+    <GlassBackdrop>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.container}
+      >
       {/* Top Bar */}
       {!isMandatory && (
         <View style={[styles.topCloseBar, { borderBottomColor: theme.cardBorder }]}>
@@ -164,8 +167,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
           </Text>
         </View>
 
-        {/* Main Auth Card */}
-        <View style={[styles.authCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+        {/* Main Glass Auth Card */}
+        <GlassCard elevated style={styles.authCard} contentStyle={{ padding: spacing.xl }} accentColor={theme.primary}>
           <Text style={[styles.authTitle, { color: theme.text }]}>
             {isRegisterMode
               ? isTamil
@@ -278,7 +281,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
               </Text>
             </Text>
           </TouchableOpacity>
-        </View>
+        </GlassCard>
 
         {/* Saved User Accounts with Quick-Switch & Remove */}
         {savedUsers.length > 0 && (
@@ -362,6 +365,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
+    </GlassBackdrop>
   );
 };
 
@@ -432,9 +436,6 @@ const styles = StyleSheet.create({
   authCard: {
     width: '100%',
     maxWidth: 420,
-    padding: spacing.xl,
-    borderRadius: borderRadius.xl,
-    borderWidth: 1,
     marginBottom: spacing.lg,
   },
   authTitle: {

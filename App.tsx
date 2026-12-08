@@ -7,6 +7,7 @@ import { RootNavigator } from './src/navigation/RootNavigator';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { AbideLogo } from './src/components/common/AbideLogo';
 import { ErrorBoundary } from './src/components/common/ErrorBoundary';
+import { GlassBackdrop } from './src/components/common/GlassBackdrop';
 
 enableScreens(true);
 
@@ -34,19 +35,20 @@ const MainApp: React.FC = () => {
 
   if (isLoading) {
     return (
-      <View style={[styles.container, { backgroundColor: theme.background, justifyContent: 'center', alignItems: 'center' }]}>
+      <GlassBackdrop style={{ justifyContent: 'center', alignItems: 'center' }}>
         <StatusBar
           barStyle={settings.isDarkMode ? 'light-content' : 'dark-content'}
-          backgroundColor={theme.background}
+          backgroundColor="transparent"
+          translucent
         />
-        <AbideLogo fontSize={28} />
-        <ActivityIndicator size="small" color={theme.primary} style={{ marginTop: 16 }} />
+        <AbideLogo fontSize={30} showIconImage iconSize={38} />
+        <ActivityIndicator size="small" color={theme.primary} style={{ marginTop: 18 }} />
         <View style={styles.splashFooter}>
           <Text style={[styles.splashFooterText, { color: theme.textMuted }]}>
             Made by Osborn Matthew | JoyfulTurn
           </Text>
         </View>
-      </View>
+      </GlassBackdrop>
     );
   }
 
@@ -54,7 +56,8 @@ const MainApp: React.FC = () => {
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       <StatusBar
         barStyle={settings.isDarkMode ? 'light-content' : 'dark-content'}
-        backgroundColor={theme.background}
+        backgroundColor="transparent"
+        translucent
       />
       <RootNavigator />
     </View>

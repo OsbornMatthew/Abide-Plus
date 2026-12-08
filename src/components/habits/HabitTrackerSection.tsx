@@ -10,6 +10,7 @@ import {
   Platform,
 } from 'react-native';
 import { useApp } from '../../context/AppContext';
+import { GlassCard } from '../common/GlassCard';
 import { Habit, HabitCategory } from '../../types/habit';
 import { HabitHistoryModal } from '../modals/HabitHistoryModal';
 import {
@@ -135,7 +136,7 @@ export const HabitTrackerSection: React.FC = () => {
   return (
     <View style={styles.container}>
       {/* Top Banner Stats */}
-      <View style={[styles.statsCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+      <GlassCard elevated accentColor={theme.primary} radius={borderRadius.lg} style={{ marginBottom: spacing.md }} contentStyle={{ padding: spacing.md }}>
         <View style={styles.statsRow}>
           <View style={styles.statCol}>
             <Text style={[styles.statValue, { color: theme.primary }]}>
@@ -173,7 +174,7 @@ export const HabitTrackerSection: React.FC = () => {
         </View>
 
         {/* Progress Bar */}
-        <View style={[styles.progressBarTrack, { backgroundColor: theme.cardAlt }]}>
+        <View style={[styles.progressBarTrack, { backgroundColor: theme.glassInner }]}>
           <View
             style={[
               styles.progressBarFill,
@@ -184,10 +185,10 @@ export const HabitTrackerSection: React.FC = () => {
             ]}
           />
         </View>
-      </View>
+      </GlassCard>
 
       {/* 7-Day Matrix Header */}
-      <View style={[styles.daysStrip, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder }]}>
+      <GlassCard radius={borderRadius.md} style={{ marginBottom: spacing.md }} contentStyle={{ padding: spacing.sm + 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
           <Calendar size={13} color={theme.primary} />
           <Text style={[styles.daysStripTitle, { color: theme.text }]}>
@@ -213,7 +214,7 @@ export const HabitTrackerSection: React.FC = () => {
             </View>
           ))}
         </View>
-      </View>
+      </GlassCard>
 
       {/* Add Button & Filter Chips */}
       <TouchableOpacity
@@ -256,16 +257,12 @@ export const HabitTrackerSection: React.FC = () => {
         {filteredHabits.map((habit) => {
           const isDoneToday = habit.completedDates?.includes(todayStr);
           return (
-            <View
+            <GlassCard
               key={habit.id}
-              style={[
-                styles.habitCard,
-                {
-                  backgroundColor: theme.card,
-                  borderColor: isDoneToday ? habit.color || theme.success : theme.cardBorder,
-                },
-                theme.cardShadow,
-              ]}
+              radius={borderRadius.lg}
+              accentColor={isDoneToday ? habit.color || theme.success : undefined}
+              style={{ marginBottom: 4 }}
+              contentStyle={{ padding: spacing.md }}
             >
               <View style={styles.habitMainRow}>
                 {/* Left Accent & Icon */}
@@ -375,12 +372,12 @@ export const HabitTrackerSection: React.FC = () => {
                   </TouchableOpacity>
                 </View>
               </View>
-            </View>
+            </GlassCard>
           );
         })}
 
         {filteredHabits.length === 0 && (
-          <View style={[styles.emptyHabitsCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+          <GlassCard radius={borderRadius.lg} contentStyle={{ padding: spacing.xl, alignItems: 'center', justifyContent: 'center', gap: 10 }}>
             <Zap size={32} color={theme.primary} />
             <Text style={[styles.emptyHabitsTitle, { color: theme.text }]}>
               {isTamil ? 'பழக்கங்கள் எதுவும் இல்லை' : 'No Habits Added Yet'}
@@ -400,14 +397,14 @@ export const HabitTrackerSection: React.FC = () => {
                 {isTamil ? 'புதிய பழக்கத்தை சேர்க்க' : 'Add Your First Habit'}
               </Text>
             </TouchableOpacity>
-          </View>
+          </GlassCard>
         )}
       </View>
 
       {/* Add / Edit Habit Modal */}
       <Modal visible={showAddModal} animationType="slide" transparent onRequestClose={() => setShowAddModal(false)}>
-        <View style={styles.modalBackdrop}>
-          <View style={[styles.modalCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+        <View style={[styles.modalBackdrop, { backgroundColor: theme.modalBackdrop }]}>
+          <View style={[styles.modalCard, { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder }]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.text }]}>
                 {editingHabit

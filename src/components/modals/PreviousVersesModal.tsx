@@ -72,8 +72,8 @@ export const PreviousVersesModal: React.FC<PreviousVersesModalProps> = ({
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View style={[styles.modalCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+      <View style={[styles.backdrop, { backgroundColor: theme.modalBackdrop }]}>
+        <View style={[styles.modalCard, { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder }]}>
           {/* Header */}
           <View style={styles.header}>
             <View>

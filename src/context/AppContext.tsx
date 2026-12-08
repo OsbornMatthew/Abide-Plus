@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, ReactNode } from 'react';
+import { AppState, Platform } from 'react-native';
 import {
   BibleBook,
   ReadingPlan,
@@ -30,6 +31,12 @@ import { FirebaseSyncService, UserCloudData } from '../services/firebase';
 import { darkTheme, lightTheme, ColorPalette } from '../theme/colors';
 import { DAILY_VERSES } from '../data/dailyVerses';
 import { getLocalDateString, getYesterdayLocalDateString, calculateHabitStreak, calculateBestHabitStreak } from '../utils/dateUtils';
+import {
+  getAndroidNotificationPermissionStatus,
+  requestAndroidNotificationPermission,
+  sendTestQuietTimeNotification,
+  syncDailyQuietTimeNotification,
+} from '../services/notifications';
 
 interface AppContextType {
   // Auth & User
@@ -49,6 +56,9 @@ interface AppContextType {
   toggleLanguage: () => Promise<void>;
   toggleBibleTranslation: () => Promise<void>;
   setCurrency: (currency: CurrencySetting) => Promise<void>;
+  notificationPermission: 'granted' | 'denied' | 'undetermined' | 'unsupported';
+  enableDailyNotification: (enabled: boolean) => Promise<boolean>;
+  sendTestNotification: () => Promise<boolean>;
 
   // Scripture & Bible
   bibleBooks: BibleBook[];
@@ -212,6 +222,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const [activeVerseIndex, setActiveVerseIndex] = useState<number>(todayVerseIndex);
   const [isLoading, setIsLoading] = useState(true);
+  const [notificationPermission, setNotificationPermission] = useState<
+    'granted' | 'denied' | 'undetermined' | 'unsupported'
+  >(Platform.OS === 'android' ? 'undetermined' : 'unsupported');
 
   // Global Prayer Timer State
   const [prayerTimer, setPrayerTimer] = useState({
@@ -702,6 +715,72 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const setCurrency = async (curr: CurrencySetting) => {
     await updateSettings({ currency: curr });
+  };
+
+  // Sync Android native daily local notification whenever settings or app foreground state changes
+  useEffect(() => {
+    if (isLoading || Platform.OS !== 'android') return;
+
+    let cancelled = false;
+    const syncSchedule = async () => {
+      const result = await syncDailyQuietTimeNotification({
+        enabled: settings.dailyReminderEnabled,
+        time: settings.dailyReminderTime,
+        language: settings.displayLanguage,
+        askPermissionIfNeeded: settings.dailyReminderEnabled,
+      });
+      if (!cancelled) {
+        const status = await getAndroidNotificationPermissionStatus();
+        setNotificationPermission(result.permissionGranted ? 'granted' : status);
+      }
+    };
+
+    syncSchedule();
+
+    const appStateSub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        syncSchedule();
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      appStateSub.remove();
+    };
+  }, [
+    isLoading,
+    settings.dailyReminderEnabled,
+    settings.dailyReminderTime,
+    settings.displayLanguage,
+  ]);
+
+  const enableDailyNotification = async (enabled: boolean): Promise<boolean> => {
+    if (Platform.OS !== 'android') {
+      await updateSettings({ dailyReminderEnabled: enabled });
+      return false;
+    }
+
+    if (enabled) {
+      const granted = await requestAndroidNotificationPermission();
+      const status = await getAndroidNotificationPermissionStatus();
+      setNotificationPermission(granted ? 'granted' : status);
+      if (!granted) {
+        await updateSettings({ dailyReminderEnabled: false });
+        return false;
+      }
+    }
+
+    await updateSettings({ dailyReminderEnabled: enabled });
+    return true;
+  };
+
+  const sendTestNotification = async (): Promise<boolean> => {
+    const ok = await sendTestQuietTimeNotification(settings.displayLanguage);
+    if (Platform.OS === 'android') {
+      const status = await getAndroidNotificationPermissionStatus();
+      setNotificationPermission(status);
+    }
+    return ok;
   };
 
   // Bible Progress Calculations
@@ -1381,6 +1460,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     toggleLanguage,
     toggleBibleTranslation,
     setCurrency,
+    notificationPermission,
+    enableDailyNotification,
+    sendTestNotification,
     bibleBooks,
     toggleChapterRead,
     markAllChaptersRead,
@@ -1479,6 +1561,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     activeWheelId,
     prayerTimer,
     showPrayerTimerModal,
+    notificationPermission,
     isLoading,
   ]);
 

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import { StyleSheet, View, Text, Platform, BackHandler, Pressable } from 'react-native';
+import { StyleSheet, View, Platform, BackHandler, Pressable } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 
 // Screens
@@ -27,24 +28,23 @@ const Tab = createBottomTabNavigator();
 
 export const RootNavigator: React.FC = () => {
   const { theme, settings, habitStats, bibleProgress, user } = useApp();
+  const insets = useSafeAreaInsets();
   const isTamil = settings.displayLanguage === 'ta';
   const navigationRef = useNavigationContainerRef<any>();
   const currentRouteNameRef = useRef<string>('Home');
 
   useEffect(() => {
-    // Handle Android hardware back press
     const onBackPress = () => {
       const currentRoute = navigationRef.getCurrentRoute()?.name;
       if (currentRoute && currentRoute !== 'Home') {
         navigationRef.navigate('Home' as never);
-        return true; // Handled
+        return true;
       }
-      return false; // Exit app only on Home screen
+      return false;
     };
 
     const backHandlerSubscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
 
-    // Handle Web browser back gesture / popstate to prevent closing tab
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       try {
         window.history.pushState({ tab: 'Home' }, '', window.location.href);
@@ -76,10 +76,19 @@ export const RootNavigator: React.FC = () => {
     };
   }, []);
 
-  // Strict Authentication Gate: Show ONLY login/register screen when logged out
   if (!user) {
     return <AuthScreen isMandatory={true} />;
   }
+
+  const webGlassTabStyle: any =
+    Platform.OS === 'web'
+      ? {
+          backdropFilter: 'blur(22px)',
+          WebkitBackdropFilter: 'blur(22px)',
+        }
+      : {};
+
+  const bottomOffset = Math.max(insets.bottom, 10);
 
   return (
     <NavigationContainer
@@ -101,6 +110,9 @@ export const RootNavigator: React.FC = () => {
           lazy: true,
           freezeOnBlur: true,
           tabBarHideOnKeyboard: true,
+          sceneStyle: {
+            backgroundColor: theme.background,
+          },
           tabBarButton: (props: any) => {
             const { ref, ...rest } = props;
             return (
@@ -109,20 +121,32 @@ export const RootNavigator: React.FC = () => {
                 android_ripple={null}
                 style={({ pressed }) => [
                   props.style,
-                  { opacity: pressed ? 0.6 : 1 },
+                  { opacity: pressed ? 0.65 : 1 },
                 ]}
               />
             );
           },
           tabBarStyle: {
-            backgroundColor: theme.tabBar,
-            borderTopColor: 'transparent',
-            borderTopWidth: 0,
-            elevation: 0,
-            shadowOpacity: 0,
-            height: Platform.OS === 'android' ? 68 : 72,
-            paddingBottom: 10,
+            position: 'absolute',
+            left: 12,
+            right: 12,
+            bottom: bottomOffset,
+            height: 66,
             paddingTop: 8,
+            paddingBottom: 8,
+            paddingHorizontal: 4,
+            borderRadius: 24,
+            backgroundColor: theme.glassTabBar,
+            borderTopWidth: 1,
+            borderWidth: 1,
+            borderColor: theme.glassTabBarBorder,
+            borderTopColor: theme.glassBorderTop,
+            shadowColor: theme.isDark ? '#000000' : '#0F172A',
+            shadowOffset: { width: 0, height: 10 },
+            shadowOpacity: theme.isDark ? 0.45 : 0.12,
+            shadowRadius: 20,
+            elevation: 10,
+            ...webGlassTabStyle,
           },
           tabBarActiveTintColor: theme.tabBarActive,
           tabBarInactiveTintColor: theme.tabBarInactive,
@@ -138,9 +162,18 @@ export const RootNavigator: React.FC = () => {
           component={HomeScreen}
           options={{
             tabBarLabel: isTamil ? 'பயணம்' : 'Journey',
-            tabBarIcon: ({ color, size, focused }) => (
-              <View style={[styles.iconWrapper, focused && { backgroundColor: theme.primary + '20' }]}>
-                <Compass size={20} color={color} />
+            tabBarIcon: ({ color, focused }) => (
+              <View
+                style={[
+                  styles.iconWrapper,
+                  focused && {
+                    backgroundColor: theme.primary + '24',
+                    borderColor: theme.primary + '55',
+                    borderWidth: 1,
+                  },
+                ]}
+              >
+                <Compass size={19} color={color} />
               </View>
             ),
           }}
@@ -158,9 +191,18 @@ export const RootNavigator: React.FC = () => {
               fontSize: 9,
               fontWeight: '800',
             },
-            tabBarIcon: ({ color, size, focused }) => (
-              <View style={[styles.iconWrapper, focused && { backgroundColor: theme.primary + '20' }]}>
-                <BookOpen size={20} color={color} />
+            tabBarIcon: ({ color, focused }) => (
+              <View
+                style={[
+                  styles.iconWrapper,
+                  focused && {
+                    backgroundColor: theme.primary + '24',
+                    borderColor: theme.primary + '55',
+                    borderWidth: 1,
+                  },
+                ]}
+              >
+                <BookOpen size={19} color={color} />
               </View>
             ),
           }}
@@ -171,23 +213,40 @@ export const RootNavigator: React.FC = () => {
           component={PrayerScreen}
           options={{
             tabBarLabel: isTamil ? 'ஜெபம்' : 'Prayers',
-            tabBarIcon: ({ color, size, focused }) => (
-              <View style={[styles.iconWrapper, focused && { backgroundColor: theme.primary + '20' }]}>
-                <Heart size={20} color={color} />
+            tabBarIcon: ({ color, focused }) => (
+              <View
+                style={[
+                  styles.iconWrapper,
+                  focused && {
+                    backgroundColor: theme.primary + '24',
+                    borderColor: theme.primary + '55',
+                    borderWidth: 1,
+                  },
+                ]}
+              >
+                <Heart size={19} color={color} />
               </View>
             ),
           }}
         />
 
-        {/* Changed from Stewardship to Expenses */}
         <Tab.Screen
           name="Finance"
           component={FinanceScreen}
           options={{
             tabBarLabel: isTamil ? 'செலவுகள்' : 'Expenses',
-            tabBarIcon: ({ color, size, focused }) => (
-              <View style={[styles.iconWrapper, focused && { backgroundColor: theme.primary + '20' }]}>
-                <Wallet size={20} color={color} />
+            tabBarIcon: ({ color, focused }) => (
+              <View
+                style={[
+                  styles.iconWrapper,
+                  focused && {
+                    backgroundColor: theme.primary + '24',
+                    borderColor: theme.primary + '55',
+                    borderWidth: 1,
+                  },
+                ]}
+              >
+                <Wallet size={19} color={color} />
               </View>
             ),
           }}
@@ -205,9 +264,18 @@ export const RootNavigator: React.FC = () => {
               fontSize: 9,
               fontWeight: '800',
             },
-            tabBarIcon: ({ color, size, focused }) => (
-              <View style={[styles.iconWrapper, focused && { backgroundColor: '#8B5CF620' }]}>
-                <Zap size={20} color={color} />
+            tabBarIcon: ({ color, focused }) => (
+              <View
+                style={[
+                  styles.iconWrapper,
+                  focused && {
+                    backgroundColor: '#8B5CF628',
+                    borderColor: '#8B5CF660',
+                    borderWidth: 1,
+                  },
+                ]}
+              >
+                <Zap size={19} color={focused ? '#A78BFA' : color} />
               </View>
             ),
           }}
@@ -218,9 +286,18 @@ export const RootNavigator: React.FC = () => {
           component={MoreScreen}
           options={{
             tabBarLabel: isTamil ? 'கூடுதல்' : 'More',
-            tabBarIcon: ({ color, size, focused }) => (
-              <View style={[styles.iconWrapper, focused && { backgroundColor: theme.primary + '20' }]}>
-                <Flame size={20} color={color} />
+            tabBarIcon: ({ color, focused }) => (
+              <View
+                style={[
+                  styles.iconWrapper,
+                  focused && {
+                    backgroundColor: theme.primary + '24',
+                    borderColor: theme.primary + '55',
+                    borderWidth: 1,
+                  },
+                ]}
+              >
+                <Flame size={19} color={color} />
               </View>
             ),
           }}
@@ -232,8 +309,9 @@ export const RootNavigator: React.FC = () => {
 
 const styles = StyleSheet.create({
   iconWrapper: {
-    padding: 4,
-    borderRadius: 8,
+    width: 36,
+    height: 28,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },

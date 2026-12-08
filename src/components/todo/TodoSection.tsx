@@ -7,6 +7,7 @@ import {
   TextInput,
 } from 'react-native';
 import { useApp } from '../../context/AppContext';
+import { GlassCard } from '../common/GlassCard';
 import { ProgressRing } from '../common/ProgressRing';
 import { AddTodoModal } from '../modals/AddTodoModal';
 import { TodoTask } from '../../types/todo';
@@ -63,7 +64,7 @@ export const TodoSection: React.FC = () => {
   return (
     <View style={styles.container}>
       {/* Daily Tasks Completion Card */}
-      <View style={[styles.heroCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+      <GlassCard elevated accentColor={theme.accentSage} style={{ marginBottom: spacing.md }} contentStyle={{ flexDirection: 'row', alignItems: 'center', padding: spacing.md + 2 }}>
         <View style={styles.heroLeft}>
           <Text style={[styles.heroHeading, { color: theme.text }]}>
             {isTamil ? 'இன்றைய கடமைகள்' : 'Today’s Discipline'}
@@ -81,9 +82,9 @@ export const TodoSection: React.FC = () => {
           strokeWidth={6}
           progress={dailyTaskStats.completionRatio}
           color={theme.accentSage}
-          bgColor={theme.cardAlt}
+          bgColor={theme.ringBg}
         />
-      </View>
+      </GlassCard>
 
       {/* Add Task CTA (Clean single icon) */}
       <TouchableOpacity
@@ -97,7 +98,7 @@ export const TodoSection: React.FC = () => {
       </TouchableOpacity>
 
       {/* Category Filter Tabs */}
-      <View style={[styles.filterBar, { backgroundColor: theme.cardAlt }]}>
+      <View style={[styles.filterBar, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder, borderWidth: 1 }]}>
         {[
           { key: 'All', labelEn: 'All', labelTa: 'அனைத்தும்' },
           { key: 'Spiritual', labelEn: 'Spiritual', labelTa: 'ஆவிக்குரியவை' },
@@ -125,7 +126,7 @@ export const TodoSection: React.FC = () => {
       </View>
 
       {/* Search Bar */}
-      <View style={[styles.searchBar, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+      <View style={[styles.searchBar, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }, theme.cardShadow]}>
         <Search size={15} color={theme.textMuted} />
         <TextInput
           style={[styles.searchInput, { color: theme.text }]}
@@ -191,17 +192,12 @@ export const TodoSection: React.FC = () => {
         : theme.accentSage;
 
     return (
-      <View
+      <GlassCard
         key={todo.id}
-        style={[
-          styles.todoCard,
-          {
-            backgroundColor: theme.card,
-            borderColor: isDone ? theme.cardBorder : priorityColor + '60',
-            opacity: isDone ? 0.75 : 1,
-          },
-          theme.cardShadow,
-        ]}
+        radius={borderRadius.lg}
+        accentColor={isDone ? undefined : priorityColor}
+        style={{ opacity: isDone ? 0.78 : 1 }}
+        contentStyle={{ padding: spacing.md }}
       >
         <View style={styles.todoMainRow}>
           {/* Checkbox */}
@@ -324,7 +320,7 @@ export const TodoSection: React.FC = () => {
             ))}
           </View>
         )}
-      </View>
+      </GlassCard>
     );
   }
 };

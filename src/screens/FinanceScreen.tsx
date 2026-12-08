@@ -8,6 +8,8 @@ import {
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { Header } from '../components/common/Header';
+import { GlassBackdrop } from '../components/common/GlassBackdrop';
+import { GlassCard } from '../components/common/GlassCard';
 import { AddTransactionModal } from '../components/modals/AddTransactionModal';
 import { Transaction, TransactionType } from '../types/finance';
 import {
@@ -213,7 +215,7 @@ export const FinanceScreen: React.FC = React.memo(() => {
   ];
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <GlassBackdrop>
       <Header
         title={isTamil ? 'செலவுகள் & நிதி' : 'Expenses & Finances'}
         subtitle={
@@ -225,7 +227,7 @@ export const FinanceScreen: React.FC = React.memo(() => {
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {/* MONTH SELECTOR BAR */}
-        <View style={[styles.monthNavCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+        <GlassCard radius={borderRadius.lg} style={{ marginBottom: spacing.md }} contentStyle={styles.monthNavCardContent}>
           <TouchableOpacity
             style={[styles.monthNavBtn, { backgroundColor: theme.cardAlt }]}
             onPress={handlePrevMonth}
@@ -252,15 +254,15 @@ export const FinanceScreen: React.FC = React.memo(() => {
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.monthNavBtn, { backgroundColor: theme.cardAlt }]}
+            style={[styles.monthNavBtn, { backgroundColor: theme.glassInner }]}
             onPress={handleNextMonth}
           >
             <ChevronRight size={16} color={theme.text} />
           </TouchableOpacity>
-        </View>
+        </GlassCard>
 
         {/* MONTHLY NET BALANCE & CARRY-FORWARD CARD */}
-        <View style={[styles.balanceCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+        <GlassCard elevated accentColor={theme.balanceColor} style={{ marginBottom: spacing.md }} contentStyle={{ padding: spacing.md + 2 }}>
           <View style={styles.balanceHeader}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Wallet size={18} color={theme.balanceColor} />
@@ -366,7 +368,7 @@ export const FinanceScreen: React.FC = React.memo(() => {
               </Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </GlassCard>
 
         {/* 4 DIRECT LOG ACTION TILES (Income | Expense | Tithe | Savings) */}
         <View style={styles.actionTilesRow}>
@@ -420,10 +422,12 @@ export const FinanceScreen: React.FC = React.memo(() => {
         </View>
 
         {/* 10% STOREHOUSE TITHE CARD FOR SELECTED MONTH */}
-        <TouchableOpacity
-          style={[styles.titheCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}
+        <GlassCard
+          accentColor={theme.titheColor}
           onPress={() => openModal('tithe')}
           activeOpacity={0.8}
+          style={{ marginBottom: spacing.md }}
+          contentStyle={{ padding: spacing.md }}
         >
           <View style={styles.titheHeader}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -486,10 +490,10 @@ export const FinanceScreen: React.FC = React.memo(() => {
               ]}
             />
           </View>
-        </TouchableOpacity>
+        </GlassCard>
 
         {/* DIGITAL EXPENSE VISUAL CHART FOR SELECTED MONTH */}
-        <View style={[styles.chartCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+        <GlassCard style={{ marginBottom: spacing.md }} contentStyle={{ padding: spacing.md }}>
           <View style={styles.chartHeader}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <PieChart size={17} color={theme.primary} />
@@ -547,7 +551,7 @@ export const FinanceScreen: React.FC = React.memo(() => {
               {isTamil ? `${monthNameFormatted}-ல் செலவுப் பதிவுகள் எதுவும் இல்லை` : `No expenses recorded in ${monthNameFormatted}.`}
             </Text>
           )}
-        </View>
+        </GlassCard>
 
         {/* TRANSACTION HISTORY & TABS */}
         <View style={styles.sectionHeader}>
@@ -556,7 +560,7 @@ export const FinanceScreen: React.FC = React.memo(() => {
           </Text>
         </View>
 
-        <View style={[styles.filterBar, { backgroundColor: theme.cardAlt }]}>
+        <View style={[styles.filterBar, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder, borderWidth: 1 }]}>
           {(['all', 'income', 'expense', 'giving', 'savings'] as const).map((filterKey) => {
             const isSel = activeFilter === filterKey;
             return (
@@ -601,11 +605,12 @@ export const FinanceScreen: React.FC = React.memo(() => {
               const tagColor = isInc ? theme.incomeColor : isSav ? theme.balanceColor : isGiv ? theme.primary : theme.expenseColor;
 
               return (
-                <TouchableOpacity
+                <GlassCard
                   key={tx.id}
-                  style={[styles.txCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}
+                  radius={borderRadius.lg}
                   onPress={() => handleEditTransaction(tx)}
-                  activeOpacity={0.7}
+                  activeOpacity={0.75}
+                  contentStyle={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: spacing.md }}
                 >
                   <View style={[styles.txIconBox, { backgroundColor: tagColor + '20' }]}>
                     {isInc ? (
@@ -659,7 +664,7 @@ export const FinanceScreen: React.FC = React.memo(() => {
                       </TouchableOpacity>
                     </View>
                   </View>
-                </TouchableOpacity>
+                </GlassCard>
               );
             })
           ) : (
@@ -690,7 +695,7 @@ export const FinanceScreen: React.FC = React.memo(() => {
         }
         transactionToEdit={editingTransaction}
       />
-    </View>
+    </GlassBackdrop>
   );
 });
 
@@ -701,7 +706,13 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    paddingBottom: spacing.hero + 40,
+    paddingBottom: 112,
+  },
+  monthNavCardContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: spacing.sm + 2,
   },
   monthNavCard: {
     flexDirection: 'row',

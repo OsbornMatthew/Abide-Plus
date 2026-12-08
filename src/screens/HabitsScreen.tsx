@@ -1,16 +1,17 @@
 import React from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
+import { StyleSheet, ScrollView } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { Header } from '../components/common/Header';
+import { GlassBackdrop } from '../components/common/GlassBackdrop';
 import { HabitTrackerSection } from '../components/habits/HabitTrackerSection';
 import { spacing } from '../theme/spacing';
 
 export const HabitsScreen: React.FC = React.memo(() => {
-  const { theme, settings } = useApp();
+  const { settings } = useApp();
   const isTamil = settings.displayLanguage === 'ta';
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <GlassBackdrop>
       <Header
         title={isTamil ? 'ஆவிக்குரிய பழக்கங்கள்' : 'Spiritual Habits'}
         subtitle={
@@ -25,17 +26,14 @@ export const HabitsScreen: React.FC = React.memo(() => {
       >
         <HabitTrackerSection />
       </ScrollView>
-    </View>
+    </GlassBackdrop>
   );
 });
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
   scrollContent: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    paddingBottom: spacing.hero + 40,
+    paddingBottom: 112,
   },
 });

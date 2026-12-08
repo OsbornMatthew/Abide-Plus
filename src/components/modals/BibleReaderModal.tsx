@@ -11,6 +11,7 @@ import {
   SafeAreaView,
 } from 'react-native';
 import { useApp } from '../../context/AppContext';
+import { GlassBackdrop } from '../common/GlassBackdrop';
 import { BibleBook, VerseNote } from '../../types/spiritual';
 import {
   X,
@@ -159,9 +160,10 @@ export const BibleReaderModal: React.FC<BibleReaderModalProps> = ({
 
   return (
     <Modal visible={visible} animationType="slide" transparent={false} onRequestClose={onClose}>
-      <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
-        {/* Top App Bar */}
-        <View style={[styles.topBar, { backgroundColor: theme.card, borderBottomColor: theme.cardBorder }]}>
+      <GlassBackdrop>
+        <SafeAreaView style={styles.container}>
+          {/* Top App Bar */}
+          <View style={[styles.topBar, { backgroundColor: theme.glassTabBar, borderBottomColor: theme.glassBorder }]}>
           <TouchableOpacity onPress={onClose} style={[styles.backBtn, { backgroundColor: theme.cardAlt }]}>
             <X size={18} color={theme.text} />
           </TouchableOpacity>
@@ -482,7 +484,8 @@ export const BibleReaderModal: React.FC<BibleReaderModalProps> = ({
             </View>
           </View>
         </Modal>
-      </SafeAreaView>
+        </SafeAreaView>
+      </GlassBackdrop>
     </Modal>
   );
 };

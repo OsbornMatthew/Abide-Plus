@@ -53,9 +53,9 @@ export const DecisionHistoryModal: React.FC<DecisionHistoryModalProps> = ({
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <View style={[styles.backdrop, { backgroundColor: theme.modalBackdrop }]}>
         <TouchableOpacity style={styles.backdropDismiss} activeOpacity={1} onPress={onClose} />
-        <View style={[styles.modalCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+        <View style={[styles.modalCard, { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder }, theme.cardShadow]}>
           {/* Sheet Handle */}
           <View style={styles.sheetHandleBar}>
             <View style={[styles.sheetHandle, { backgroundColor: theme.textMuted + '35' }]} />
