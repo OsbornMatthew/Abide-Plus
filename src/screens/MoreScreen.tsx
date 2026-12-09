@@ -10,7 +10,9 @@ import {
   Alert,
   Platform,
   Switch,
+  Image,
 } from 'react-native';
+import { pickProfilePhoto } from '../utils/profilePhoto';
 import { useApp } from '../context/AppContext';
 import { Header } from '../components/common/Header';
 import { GlassBackdrop } from '../components/common/GlassBackdrop';
@@ -53,6 +55,7 @@ import {
   Bell,
   BellRing,
   Minus,
+  Camera,
 } from 'lucide-react-native';
 import { spacing, borderRadius } from '../theme/spacing';
 import { typography } from '../theme/typography';
@@ -67,6 +70,7 @@ export const MoreScreen: React.FC = React.memo(() => {
     setCurrency,
     user,
     deleteAccount,
+    updateProfilePhoto,
     activeFast,
     fastingHistory,
     startFast,
@@ -1085,9 +1089,49 @@ export const MoreScreen: React.FC = React.memo(() => {
               {user ? (
                 <View style={{ gap: 8 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, backgroundColor: theme.glassInner, borderRadius: 12 }}>
-                    <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: user.avatarColor || theme.primary, alignItems: 'center', justifyContent: 'center' }}>
-                      <Text style={{ color: '#090A0E', fontWeight: '900', fontSize: 13 }}>{user.displayName.charAt(0).toUpperCase()}</Text>
-                    </View>
+                    <TouchableOpacity
+                      onPress={async () => {
+                        const res = await pickProfilePhoto(isTamil);
+                        if (res.uri) await updateProfilePhoto(res.uri);
+                      }}
+                      activeOpacity={0.8}
+                      style={{ position: 'relative' }}
+                    >
+                      <View
+                        style={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: 18,
+                          backgroundColor: user.photoURL ? 'transparent' : user.avatarColor || theme.primary,
+                          borderWidth: user.photoURL ? 1.5 : 0,
+                          borderColor: theme.primary,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          overflow: 'hidden',
+                        }}
+                      >
+                        {user.photoURL ? (
+                          <Image source={{ uri: user.photoURL }} style={{ width: 36, height: 36, borderRadius: 18 }} />
+                        ) : (
+                          <Text style={{ color: '#090A0E', fontWeight: '900', fontSize: 13 }}>{user.displayName.charAt(0).toUpperCase()}</Text>
+                        )}
+                      </View>
+                      <View
+                        style={{
+                          position: 'absolute',
+                          right: -2,
+                          bottom: -2,
+                          width: 15,
+                          height: 15,
+                          borderRadius: 7.5,
+                          backgroundColor: theme.primary,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <Camera size={8} color="#090A0E" />
+                      </View>
+                    </TouchableOpacity>
                     <View style={{ flex: 1 }}>
                       <Text style={{ fontSize: 13, fontWeight: '700', color: theme.text }}>{user.displayName}</Text>
                       <Text style={{ fontSize: 11, color: theme.textMuted }}>{user.email}</Text>
@@ -1117,14 +1161,70 @@ export const MoreScreen: React.FC = React.memo(() => {
                   </View>
                 </View>
               ) : (
-                <TouchableOpacity
-                  style={[styles.backupBtn, { backgroundColor: theme.primary, borderRadius: borderRadius.pill, width: '100%' }]}
-                  onPress={() => setShowAuthModal(true)}
-                >
-                  <Text style={[styles.backupBtnText, { color: '#090A0E' }]}>
-                    {isTamil ? 'மின்னஞ்சல் மூலம் உள்நுழைக' : 'Sign In with Email'}
-                  </Text>
-                </TouchableOpacity>
+                <View style={{ gap: 8 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, backgroundColor: theme.glassInner, borderRadius: 12 }}>
+                    <View
+                      style={{
+                        width: 36,
+                        height: 36,
+                        borderRadius: 18,
+                        backgroundColor: settings.profilePhotoUri ? 'transparent' : theme.primary,
+                        borderWidth: settings.profilePhotoUri ? 1.5 : 0,
+                        borderColor: theme.primary,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      {settings.profilePhotoUri ? (
+                        <Image source={{ uri: settings.profilePhotoUri }} style={{ width: 36, height: 36, borderRadius: 18 }} />
+                      ) : (
+                        <User size={16} color="#090A0E" />
+                      )}
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontSize: 12.5, fontWeight: '700', color: theme.text }}>
+                        {isTamil ? 'சுயவிவரப் படம்' : 'Corner Profile Photo'}
+                      </Text>
+                      <Text style={{ fontSize: 11, color: theme.textMuted }}>
+                        {settings.profilePhotoUri
+                          ? isTamil ? 'மேல் மூலையில் காட்டப்படுகிறது' : 'Shown in top corner'
+                          : isTamil ? 'கேலரியிலிருந்து தேர்ந்தெடுக்கவும்' : 'Pick a photo for the top bar'}
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      onPress={async () => {
+                        const res = await pickProfilePhoto(isTamil);
+                        if (res.uri) await updateProfilePhoto(res.uri);
+                      }}
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 4,
+                        paddingHorizontal: 10,
+                        paddingVertical: 6,
+                        borderRadius: borderRadius.pill,
+                        backgroundColor: theme.glassSurface,
+                        borderWidth: 1,
+                        borderColor: theme.glassBorder,
+                      }}
+                    >
+                      <Camera size={12} color={theme.primary} />
+                      <Text style={{ fontSize: 11, fontWeight: '700', color: theme.text }}>
+                        {settings.profilePhotoUri ? (isTamil ? 'மாற்று' : 'Change') : (isTamil ? 'தேர்ந்தெடு' : 'Upload')}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  <TouchableOpacity
+                    style={[styles.backupBtn, { backgroundColor: theme.primary, borderRadius: borderRadius.pill, width: '100%' }]}
+                    onPress={() => setShowAuthModal(true)}
+                  >
+                    <Text style={[styles.backupBtnText, { color: '#090A0E' }]}>
+                      {isTamil ? 'மின்னஞ்சல் மூலம் உள்நுழைக' : 'Sign In with Email'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               )}
 
               <View style={{ height: 1, backgroundColor: theme.glassBorder }} />

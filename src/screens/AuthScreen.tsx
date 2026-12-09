@@ -20,6 +20,7 @@ import { AbideLogo } from '../components/common/AbideLogo';
 import { GlassBackdrop } from '../components/common/GlassBackdrop';
 import { GlassCard } from '../components/common/GlassCard';
 import { UserProfile } from '../types/auth';
+import { pickProfilePhoto } from '../utils/profilePhoto';
 import {
   Mail,
   Lock,
@@ -31,6 +32,8 @@ import {
   Check,
   ChevronsRight,
   ArrowLeft,
+  Camera,
+  User,
 } from 'lucide-react-native';
 import { spacing, borderRadius } from '../theme/spacing';
 
@@ -44,7 +47,7 @@ const THUMB_SIZE = 44;
 const TRACK_PADDING = 5;
 
 export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMandatory }) => {
-  const { theme, settings, loginUser, savedUsers, switchUser, removeSavedUser, user } = useApp();
+  const { theme, settings, loginUser, savedUsers, switchUser, removeSavedUser, updateProfilePhoto, user } = useApp();
   const insets = useSafeAreaInsets();
   const isTamil = settings.displayLanguage === 'ta';
 
@@ -354,6 +357,62 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
             </Text>
           </View>
 
+          {!isMandatory && !user && (
+            <GlassCard radius={18} style={styles.authCard} contentStyle={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View
+                style={[
+                  styles.avatarCircle,
+                  {
+                    width: 40,
+                    height: 40,
+                    borderRadius: 20,
+                    backgroundColor: settings.profilePhotoUri ? 'transparent' : theme.primary,
+                    borderWidth: settings.profilePhotoUri ? 1.5 : 0,
+                    borderColor: theme.primary,
+                  },
+                ]}
+              >
+                {settings.profilePhotoUri ? (
+                  <Image source={{ uri: settings.profilePhotoUri }} style={{ width: 40, height: 40, borderRadius: 20 }} />
+                ) : (
+                  <User size={18} color="#090A0E" />
+                )}
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.userDisplayName, { color: theme.text }]}>
+                  {isTamil ? 'சுயவிவரப் படம்' : 'Profile Photo'}
+                </Text>
+                <Text style={[styles.userEmail, { color: theme.textMuted }]}>
+                  {settings.profilePhotoUri
+                    ? isTamil ? 'மேல் வலது மூலையில் காட்டப்படுகிறது' : 'Displayed in top corner'
+                    : isTamil ? 'உள்நுழையாமல் படம் சேர்க்கலாம்' : 'Set your top-corner photo'}
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={async () => {
+                  const res = await pickProfilePhoto(isTamil);
+                  if (res.uri) await updateProfilePhoto(res.uri);
+                }}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 5,
+                  paddingHorizontal: 11,
+                  paddingVertical: 7,
+                  borderRadius: borderRadius.pill,
+                  backgroundColor: theme.glassInner,
+                  borderWidth: 1,
+                  borderColor: theme.glassBorder,
+                }}
+              >
+                <Camera size={12} color={theme.primary} />
+                <Text style={{ fontSize: 11.5, fontWeight: '700', color: theme.text }}>
+                  {settings.profilePhotoUri ? (isTamil ? 'மாற்று' : 'Change') : (isTamil ? 'தேர்வு' : 'Choose')}
+                </Text>
+              </TouchableOpacity>
+            </GlassCard>
+          )}
+
           <GlassCard
             elevated
             accentColor={theme.primary}
@@ -367,8 +426,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
                   ? 'புதிய கணக்கை உருவாக்கவும்'
                   : 'Create Abide+ Account'
                 : isTamil
-                ? 'மின்னஞ்சல் மூலம் உள்நுழைக'
-                : 'Sign in to Abide+'}
+                  ? 'மின்னஞ்சல் மூலம் உள்நுழைக'
+                  : 'Sign in to Abide+'}
             </Text>
 
             {isRegisterMode && (
@@ -452,12 +511,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
                     ? 'காத்திருக்கவும்...'
                     : 'Please wait...'
                   : isRegisterMode
-                  ? isTamil
-                    ? 'கணக்கு உருவாக்கவும்'
-                    : 'Create Account'
-                  : isTamil
-                  ? 'உள்நுழைக'
-                  : 'Sign In'}
+                    ? isTamil
+                      ? 'கணக்கு உருவாக்கவும்'
+                      : 'Create Account'
+                    : isTamil
+                      ? 'உள்நுழைக'
+                      : 'Sign In'}
               </Text>
             </TouchableOpacity>
 
@@ -468,16 +527,16 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
                     ? 'ஏற்கனவே கணக்கு உள்ளதா? '
                     : 'Already have an account? '
                   : isTamil
-                  ? 'புதிய பயனரா? '
-                  : "Don't have an account? "}
+                    ? 'புதிய பயனரா? '
+                    : "Don't have an account? "}
                 <Text style={{ color: theme.primary, fontWeight: '700' }}>
                   {isRegisterMode
                     ? isTamil
                       ? 'உள்நுழைக'
                       : 'Sign In'
                     : isTamil
-                    ? 'பதிவு செய்க'
-                    : 'Create Account'}
+                      ? 'பதிவு செய்க'
+                      : 'Create Account'}
                 </Text>
               </Text>
             </TouchableOpacity>

@@ -9,9 +9,11 @@ import {
   Platform,
   Alert,
   Image,
+  ActivityIndicator,
 } from 'react-native';
 import { useApp } from '../../context/AppContext';
 import { UserProfile } from '../../types/auth';
+import { pickProfilePhoto } from '../../utils/profilePhoto';
 import {
   User,
   Mail,
@@ -23,6 +25,7 @@ import {
   AlertTriangle,
   LogOut,
   Calendar,
+  Camera,
 } from 'lucide-react-native';
 import { spacing, borderRadius } from '../../theme/spacing';
 
@@ -43,6 +46,7 @@ export const AccountDetailsModal: React.FC<AccountDetailsModalProps> = ({
     user,
     logoutUser,
     deleteAccount,
+    updateProfilePhoto,
     prayers,
     transactions,
     habits,
@@ -53,8 +57,32 @@ export const AccountDetailsModal: React.FC<AccountDetailsModalProps> = ({
 
   const isTamil = settings.displayLanguage === 'ta';
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
 
   if (!user) return null;
+
+  const handlePickPhoto = async () => {
+    if (photoBusy) return;
+    setPhotoBusy(true);
+    try {
+      const result = await pickProfilePhoto(isTamil);
+      if (result.uri) {
+        await updateProfilePhoto(result.uri);
+      }
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    if (photoBusy) return;
+    setPhotoBusy(true);
+    try {
+      await updateProfilePhoto(null);
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
 
   const joinDate = user.createdAt
     ? new Date(user.createdAt).toLocaleDateString(isTamil ? 'ta-IN' : 'en-US', {
@@ -120,20 +148,35 @@ export const AccountDetailsModal: React.FC<AccountDetailsModalProps> = ({
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
             {/* User Profile Card */}
             <View style={[styles.profileCard, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder }]}>
-              <View
-                style={[
-                  styles.avatarLarge,
-                  { backgroundColor: user.avatarColor || theme.primary },
-                ]}
+              <TouchableOpacity
+                onPress={handlePickPhoto}
+                activeOpacity={0.8}
+                style={styles.avatarWrap}
               >
-                {user.photoURL ? (
-                  <Image source={{ uri: user.photoURL }} style={styles.avatarLargeImage} />
-                ) : (
-                  <Text style={styles.avatarLargeText}>
-                    {user.displayName.charAt(0).toUpperCase()}
-                  </Text>
-                )}
-              </View>
+                <View
+                  style={[
+                    styles.avatarLarge,
+                    {
+                      backgroundColor: user.photoURL ? 'transparent' : user.avatarColor || theme.primary,
+                      borderWidth: user.photoURL ? 1.5 : 0,
+                      borderColor: theme.primary,
+                    },
+                  ]}
+                >
+                  {photoBusy ? (
+                    <ActivityIndicator size="small" color={user.photoURL ? theme.primary : '#090A0E'} />
+                  ) : user.photoURL ? (
+                    <Image source={{ uri: user.photoURL }} style={styles.avatarLargeImage} />
+                  ) : (
+                    <Text style={styles.avatarLargeText}>
+                      {user.displayName.charAt(0).toUpperCase()}
+                    </Text>
+                  )}
+                </View>
+                <View style={[styles.cameraBadge, { backgroundColor: theme.primary, borderColor: theme.glassSurfaceStrong }]}>
+                  <Camera size={10} color="#090A0E" />
+                </View>
+              </TouchableOpacity>
 
               <View style={{ flex: 1 }}>
                 <Text style={[styles.profileName, { color: theme.text }]}>
@@ -150,6 +193,31 @@ export const AccountDetailsModal: React.FC<AccountDetailsModalProps> = ({
                   <Text style={[styles.profileJoined, { color: theme.primary }]}>
                     {isTamil ? 'இணைந்த நாள்:' : 'Joined:'} {joinDate}
                   </Text>
+                </View>
+                <View style={styles.photoActionRow}>
+                  <TouchableOpacity
+                    onPress={handlePickPhoto}
+                    disabled={photoBusy}
+                    style={[styles.photoActionPill, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder }]}
+                  >
+                    <Camera size={11} color={theme.primary} />
+                    <Text style={[styles.photoActionText, { color: theme.text }]}>
+                      {user.photoURL
+                        ? isTamil ? 'படம் மாற்று' : 'Change Photo'
+                        : isTamil ? 'படம் சேர்க்க' : 'Add Photo'}
+                    </Text>
+                  </TouchableOpacity>
+                  {!!user.photoURL && (
+                    <TouchableOpacity
+                      onPress={handleRemovePhoto}
+                      disabled={photoBusy}
+                      style={[styles.photoActionPill, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder }]}
+                    >
+                      <Text style={[styles.photoActionText, { color: theme.textMuted }]}>
+                        {isTamil ? 'நீக்கு' : 'Remove'}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
               </View>
             </View>
@@ -326,18 +394,51 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.lg,
     borderWidth: 1,
   },
+  avatarWrap: {
+    position: 'relative',
+  },
   avatarLarge: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
   avatarLargeImage: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+  },
+  cameraBadge: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photoActionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 8,
+  },
+  photoActionPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: borderRadius.pill,
+    borderWidth: 1,
+  },
+  photoActionText: {
+    fontSize: 10.5,
+    fontWeight: '700',
   },
   avatarLargeText: {
     color: '#000',

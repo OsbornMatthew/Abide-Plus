@@ -17,6 +17,7 @@ export interface AppSettings {
   bibleReminderEnabled?: boolean;
   taskReminderEnabled?: boolean;
   userName: string;
+  profilePhotoUri?: string;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {

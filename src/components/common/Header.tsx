@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Modal, Image } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../../context/AppContext';
 import { AuthScreen } from '../../screens/AuthScreen';
+import { AccountDetailsModal } from '../modals/AccountDetailsModal';
 import { Moon, Sun, User } from 'lucide-react-native';
 import { spacing, borderRadius } from '../../theme/spacing';
 
@@ -25,6 +26,8 @@ export const Header: React.FC<HeaderProps> = ({
   const insets = useSafeAreaInsets();
   const isTamil = settings.displayLanguage === 'ta';
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showAccountModal, setShowAccountModal] = useState(false);
+  const profilePhotoUri = user ? user.photoURL : settings.profilePhotoUri;
 
   const utilityControls = (
     <View style={styles.rightActions}>
@@ -95,15 +98,15 @@ export const Header: React.FC<HeaderProps> = ({
         style={[
           styles.avatarBtn,
           {
-            backgroundColor: user?.avatarColor || theme.primary,
-            borderColor: theme.glassBorder,
+            backgroundColor: profilePhotoUri ? 'transparent' : user?.avatarColor || theme.primary,
+            borderColor: profilePhotoUri ? theme.primary : theme.glassBorder,
           },
         ]}
-        onPress={() => setShowAuthModal(true)}
+        onPress={() => (user ? setShowAccountModal(true) : setShowAuthModal(true))}
         activeOpacity={0.8}
       >
-        {user?.photoURL ? (
-          <Image source={{ uri: user.photoURL }} style={styles.avatarImage} />
+        {profilePhotoUri ? (
+          <Image source={{ uri: profilePhotoUri }} style={styles.avatarImage} />
         ) : user ? (
           <Text style={styles.userInitial}>{user.displayName.charAt(0).toUpperCase()}</Text>
         ) : (
@@ -143,6 +146,12 @@ export const Header: React.FC<HeaderProps> = ({
       <Modal visible={showAuthModal} animationType="slide" onRequestClose={() => setShowAuthModal(false)}>
         <AuthScreen onClose={() => setShowAuthModal(false)} />
       </Modal>
+
+      <AccountDetailsModal
+        visible={showAccountModal}
+        onClose={() => setShowAccountModal(false)}
+        onOpenSwitchAccount={() => setShowAuthModal(true)}
+      />
     </View>
   );
 };

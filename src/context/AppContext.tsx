@@ -46,6 +46,7 @@ interface AppContextType {
   logoutUser: () => Promise<void>;
   switchUser: (user: UserProfile) => Promise<void>;
   removeSavedUser: (userId: string) => Promise<void>;
+  updateProfilePhoto: (photoUri: string | null) => Promise<void>;
   restoreAllUserData: () => Promise<boolean>;
 
   // Settings & Theme
@@ -420,12 +421,15 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   useEffect(() => {
     const unsubAuth = FirebaseSyncService.onAuthStateChanged(async (fbUser) => {
       if (fbUser && (!user || user.id !== fbUser.uid)) {
+        const saved = await AuthService.getSavedUsers();
+        const existingLocal = saved.find((u) => u.id === fbUser.uid);
         const active: UserProfile = {
           id: fbUser.uid,
           email: fbUser.email || "user@abide.plus",
-          displayName: fbUser.displayName || (fbUser.email ? fbUser.email.split("@")[0] : "Pilgrim"),
-          avatarColor: "#4285F4",
-          createdAt: new Date().toISOString(),
+          displayName: fbUser.displayName || existingLocal?.displayName || (fbUser.email ? fbUser.email.split("@")[0] : "Pilgrim"),
+          avatarColor: existingLocal?.avatarColor || "#4285F4",
+          photoURL: existingLocal?.photoURL || fbUser.photoURL || undefined,
+          createdAt: existingLocal?.createdAt || new Date().toISOString(),
           lastLoginAt: new Date().toISOString(),
         };
         setUser(active);
@@ -510,6 +514,16 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     }
     if (cloud.settings && typeof cloud.settings === 'object') {
       setSettings((prev) => ({ ...prev, ...cloud.settings }));
+    }
+    if (cloud.userProfile && cloud.userProfile.photoURL !== undefined) {
+      const syncedPhoto = cloud.userProfile.photoURL || undefined;
+      setUser((prev) => {
+        if (!prev || prev.photoURL === syncedPhoto) return prev;
+        const nextUser: UserProfile = { ...prev, photoURL: syncedPhoto };
+        AuthService.setActiveUser(nextUser);
+        AuthService.saveUserToSavedList(nextUser).then(setSavedUsers);
+        return nextUser;
+      });
     }
   };
 
@@ -687,6 +701,32 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     if (user?.id === userId) {
       await AuthService.logout();
       setUser(null);
+    }
+  };
+
+  const updateProfilePhoto = async (photoUri: string | null) => {
+    const normalized = photoUri ? photoUri.trim() : '';
+    const nextSettings = { ...settings, profilePhotoUri: normalized };
+    setSettings(nextSettings);
+    await StorageService.saveSettings(nextSettings);
+
+    if (user) {
+      const updatedUser: UserProfile = {
+        ...user,
+        photoURL: normalized || undefined,
+      };
+      setUser(updatedUser);
+      await AuthService.setActiveUser(updatedUser);
+      const updatedList = await AuthService.saveUserToSavedList(updatedUser);
+      setSavedUsers(updatedList);
+      await FirebaseSyncService.updateAuthPhotoIfRemote(normalized);
+      await syncUserCloud({
+        settings: nextSettings,
+        userProfile: {
+          ...updatedUser,
+          photoURL: normalized,
+        },
+      });
     }
   };
 
@@ -1463,6 +1503,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     logoutUser,
     switchUser,
     removeSavedUser,
+    updateProfilePhoto,
     restoreAllUserData,
     settings,
     theme,

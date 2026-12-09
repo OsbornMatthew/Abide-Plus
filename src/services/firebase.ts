@@ -188,13 +188,23 @@ export const FirebaseSyncService = {
       email: cleanEmail,
       displayName: fbUser.displayName || existingProfile?.displayName || cleanEmail.split("@")[0] || "Believer",
       avatarColor: existingProfile?.avatarColor || "#10B981",
-      photoURL: fbUser.photoURL || existingProfile?.photoURL || undefined,
+      photoURL: existingProfile?.photoURL || fbUser.photoURL || undefined,
       createdAt: createdTime,
       lastLoginAt: new Date().toISOString(),
     };
 
     await this.syncUserData(fbUser.uid, { userProfile: profile });
     return profile;
+  },
+
+  async updateAuthPhotoIfRemote(photoURL: string): Promise<void> {
+    try {
+      if (auth.currentUser && (!photoURL || (photoURL.startsWith("http") && photoURL.length < 1800))) {
+        await updateProfile(auth.currentUser, { photoURL });
+      }
+    } catch (e) {
+      console.warn("Firebase Auth photoURL sync skipped:", e);
+    }
   },
 
   async logout(): Promise<void> {
