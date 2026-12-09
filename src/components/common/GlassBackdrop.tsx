@@ -11,7 +11,7 @@ interface GlassBackdropProps {
 /**
  * Seamless single-gradient burnished bronze backdrop fading smoothly into obsidian / warm alabaster.
  */
-export const GlassBackdrop: React.FC<GlassBackdropProps> = ({ children, style }) => {
+export const GlassBackdrop: React.FC<GlassBackdropProps> = React.memo(({ children, style }) => {
   const { theme } = useApp();
 
   return (
@@ -26,7 +26,7 @@ export const GlassBackdrop: React.FC<GlassBackdropProps> = ({ children, style })
       {children}
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   root: {

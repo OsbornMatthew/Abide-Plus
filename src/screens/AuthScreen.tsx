@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -13,12 +13,14 @@ import {
   Image,
   Animated,
   PanResponder,
+  BackHandler,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { AbideLogo } from '../components/common/AbideLogo';
 import { GlassBackdrop } from '../components/common/GlassBackdrop';
 import { GlassCard } from '../components/common/GlassCard';
+import { SwipeBackView } from '../components/common/SwipeBackView';
 import { UserProfile } from '../types/auth';
 import { pickProfilePhoto } from '../utils/profilePhoto';
 import {
@@ -206,10 +208,27 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
     ]);
   };
 
-  const handleDismiss = () => {
+  const handleDismiss = useCallback(() => {
     if (onClose) onClose();
     else if (onSuccess) onSuccess();
-  };
+  }, [onClose, onSuccess]);
+
+  const handleAuthBack = useCallback(() => {
+    if (isMandatory && showAuthForm) {
+      setShowAuthForm(false);
+      return true;
+    }
+    if (!isMandatory && (onClose || onSuccess)) {
+      handleDismiss();
+      return true;
+    }
+    return false;
+  }, [isMandatory, showAuthForm, onClose, onSuccess, handleDismiss]);
+
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', handleAuthBack);
+    return () => sub.remove();
+  }, [handleAuthBack]);
 
   if (isMandatory && !showAuthForm) {
     return (
@@ -305,8 +324,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
   }
 
   return (
-    <GlassBackdrop>
-      <KeyboardAvoidingView
+    <SwipeBackView onSwipeBack={handleAuthBack} enabled={!isMandatory || showAuthForm}>
+      <GlassBackdrop>
+        <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.container}
       >
@@ -606,7 +626,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </GlassBackdrop>
+      </GlassBackdrop>
+    </SwipeBackView>
   );
 };
 

@@ -1,9 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { StyleSheet, View, Platform, BackHandler, Pressable } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
+import { useBackNavigation } from '../context/BackNavigationContext';
+import { SwipeBackView } from '../components/common/SwipeBackView';
 
 import { HomeScreen } from '../screens/HomeScreen';
 import { BibleScreen } from '../screens/BibleScreen';
@@ -26,21 +28,41 @@ const Tab = createBottomTabNavigator();
 
 export const RootNavigator: React.FC = () => {
   const { theme, user } = useApp();
+  const { runRegisteredBackHandlers } = useBackNavigation();
   const insets = useSafeAreaInsets();
   const navigationRef = useNavigationContainerRef<any>();
   const currentRouteNameRef = useRef<string>('Home');
+  const tabHistoryRef = useRef<string[]>(['Home']);
+  const isPoppingBackRef = useRef(false);
+
+  const handleBackAction = useCallback(() => {
+    if (runRegisteredBackHandlers()) {
+      return true;
+    }
+
+    const hist = tabHistoryRef.current;
+    if (hist.length > 1) {
+      const nextHist = hist.slice(0, -1);
+      const prevTab = nextHist[nextHist.length - 1] || 'Home';
+      tabHistoryRef.current = nextHist;
+      isPoppingBackRef.current = true;
+      navigationRef.navigate(prevTab as never);
+      return true;
+    }
+
+    const currentRoute = navigationRef.getCurrentRoute()?.name;
+    if (currentRoute && currentRoute !== 'Home') {
+      tabHistoryRef.current = ['Home'];
+      isPoppingBackRef.current = true;
+      navigationRef.navigate('Home' as never);
+      return true;
+    }
+
+    return false;
+  }, [navigationRef, runRegisteredBackHandlers]);
 
   useEffect(() => {
-    const onBackPress = () => {
-      const currentRoute = navigationRef.getCurrentRoute()?.name;
-      if (currentRoute && currentRoute !== 'Home') {
-        navigationRef.navigate('Home' as never);
-        return true;
-      }
-      return false;
-    };
-
-    const backHandlerSubscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+    const backHandlerSubscription = BackHandler.addEventListener('hardwareBackPress', handleBackAction);
 
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       try {
@@ -48,17 +70,10 @@ export const RootNavigator: React.FC = () => {
       } catch {}
 
       const onPopState = () => {
-        const currentRoute = navigationRef.getCurrentRoute()?.name;
-        if (currentRoute && currentRoute !== 'Home') {
-          navigationRef.navigate('Home' as never);
-          try {
-            window.history.pushState({ tab: 'Home' }, '', window.location.href);
-          } catch {}
-        } else {
-          try {
-            window.history.pushState({ tab: 'Home' }, '', window.location.href);
-          } catch {}
-        }
+        handleBackAction();
+        try {
+          window.history.pushState({ tab: currentRouteNameRef.current || 'Home' }, '', window.location.href);
+        } catch {}
       };
 
       window.addEventListener('popstate', onPopState);
@@ -71,7 +86,7 @@ export const RootNavigator: React.FC = () => {
     return () => {
       backHandlerSubscription.remove();
     };
-  }, []);
+  }, [handleBackAction]);
 
   if (!user) {
     return <AuthScreen isMandatory={true} />;
@@ -105,18 +120,27 @@ export const RootNavigator: React.FC = () => {
   );
 
   return (
-    <NavigationContainer
-      ref={navigationRef}
-      onStateChange={() => {
-        const routeName = navigationRef.getCurrentRoute()?.name || 'Home';
-        currentRouteNameRef.current = routeName;
-        if (Platform.OS === 'web' && typeof window !== 'undefined') {
-          try {
-            window.history.pushState({ tab: routeName }, '', window.location.href);
-          } catch {}
-        }
-      }}
-    >
+    <SwipeBackView onSwipeBack={handleBackAction}>
+      <NavigationContainer
+        ref={navigationRef}
+        onStateChange={() => {
+          const routeName = navigationRef.getCurrentRoute()?.name || 'Home';
+          currentRouteNameRef.current = routeName;
+          if (isPoppingBackRef.current) {
+            isPoppingBackRef.current = false;
+          } else {
+            const hist = tabHistoryRef.current;
+            if (hist[hist.length - 1] !== routeName) {
+              tabHistoryRef.current = [...hist.slice(-11), routeName];
+            }
+          }
+          if (Platform.OS === 'web' && typeof window !== 'undefined') {
+            try {
+              window.history.pushState({ tab: routeName }, '', window.location.href);
+            } catch {}
+          }
+        }}
+      >
       <Tab.Navigator
         id={undefined}
         screenOptions={{
@@ -200,6 +224,7 @@ export const RootNavigator: React.FC = () => {
         />
       </Tab.Navigator>
     </NavigationContainer>
+    </SwipeBackView>
   );
 };
 

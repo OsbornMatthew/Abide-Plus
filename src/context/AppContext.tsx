@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useRef, useCallback, ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
 import {
   BibleBook,
@@ -156,20 +156,6 @@ interface AppContextType {
     overallBestStreak: number;
   };
 
-  // Prayer & Devotion Timer (Persists across dashboard)
-  prayerTimer: {
-    isRunning: boolean;
-    secondsLeft: number;
-    totalSeconds: number;
-    selectedMinutes: number;
-  };
-  startPrayerTimer: (minutes?: number) => void;
-  pausePrayerTimer: () => void;
-  resumePrayerTimer: () => void;
-  resetPrayerTimer: (minutes?: number) => void;
-  showPrayerTimerModal: boolean;
-  setShowPrayerTimerModal: (show: boolean) => void;
-
   // Decision Maker Wheel & History
   decisionWheels: DecisionWheel[];
   decisionResults: DecisionResult[];
@@ -227,14 +213,56 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     'granted' | 'denied' | 'undetermined' | 'unsupported'
   >(Platform.OS === 'android' ? 'undetermined' : 'unsupported');
 
-  // Global Prayer Timer State
-  const [prayerTimer, setPrayerTimer] = useState({
-    isRunning: false,
-    secondsLeft: 10 * 60,
-    totalSeconds: 10 * 60,
-    selectedMinutes: 10,
-  });
-  const [showPrayerTimerModal, setShowPrayerTimerModal] = useState(false);
+  // Coalesced storage & cloud sync queues so rapid taps stay 60fps
+  const pendingCloudRef = useRef<{ uid: string; updates: Partial<UserCloudData> } | null>(null);
+  const cloudTimerRef = useRef<any>(null);
+  const storageQueueRef = useRef<Record<string, { fn: () => Promise<void>; timer: any }>>({});
+
+  const scheduleStorageSave = useCallback((key: string, fn: () => Promise<void>, delayMs = 160) => {
+    const existing = storageQueueRef.current[key];
+    if (existing?.timer) clearTimeout(existing.timer);
+    storageQueueRef.current[key] = {
+      fn,
+      timer: setTimeout(() => {
+        const entry = storageQueueRef.current[key];
+        delete storageQueueRef.current[key];
+        entry?.fn().catch(() => {});
+      }, delayMs),
+    };
+  }, []);
+
+  const flushPendingWrites = useCallback(async () => {
+    const entries = Object.values(storageQueueRef.current);
+    storageQueueRef.current = {};
+    for (const entry of entries) {
+      if (entry.timer) clearTimeout(entry.timer);
+      try {
+        await entry.fn();
+      } catch {}
+    }
+
+    if (cloudTimerRef.current) {
+      clearTimeout(cloudTimerRef.current);
+      cloudTimerRef.current = null;
+    }
+    const pending = pendingCloudRef.current;
+    pendingCloudRef.current = null;
+    if (pending?.uid) {
+      await FirebaseSyncService.syncUserData(pending.uid, pending.updates);
+    }
+  }, []);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'background' || state === 'inactive') {
+        flushPendingWrites();
+      }
+    });
+    return () => {
+      sub.remove();
+      flushPendingWrites();
+    };
+  }, [flushPendingWrites]);
 
   // Load all data on mount
   useEffect(() => {
@@ -543,11 +571,40 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     };
   }, [user?.id]);
 
-  const syncUserCloud = async (updates: Partial<UserCloudData>) => {
-    if (user?.id) {
-      await FirebaseSyncService.syncUserData(user.id, updates);
+  const syncUserCloud = useCallback((updates: Partial<UserCloudData>, immediate = false) => {
+    const uid = user?.id;
+    if (!uid) return;
+
+    const existing =
+      pendingCloudRef.current && pendingCloudRef.current.uid === uid
+        ? pendingCloudRef.current.updates
+        : {};
+    pendingCloudRef.current = {
+      uid,
+      updates: { ...existing, ...updates },
+    };
+
+    if (cloudTimerRef.current) {
+      clearTimeout(cloudTimerRef.current);
+      cloudTimerRef.current = null;
     }
-  };
+
+    if (immediate) {
+      const payload = pendingCloudRef.current;
+      pendingCloudRef.current = null;
+      FirebaseSyncService.syncUserData(payload.uid, payload.updates);
+      return;
+    }
+
+    cloudTimerRef.current = setTimeout(() => {
+      cloudTimerRef.current = null;
+      const payload = pendingCloudRef.current;
+      pendingCloudRef.current = null;
+      if (payload?.uid) {
+        FirebaseSyncService.syncUserData(payload.uid, payload.updates);
+      }
+    }, 750);
+  }, [user?.id]);
 
   const loginUser = async (email: string, pass: string, displayName?: string, isRegister?: boolean) => {
     let loggedIn: UserProfile;
@@ -569,6 +626,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   };
 
   const logoutUser = async () => {
+    await flushPendingWrites();
     await AuthService.logout();
     await FirebaseSyncService.logout();
     setUser(null);
@@ -638,6 +696,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   };
 
   const deleteAccount = async () => {
+    await flushPendingWrites();
     if (user?.id) {
       const uid = user.id;
       await FirebaseSyncService.deleteUserData(uid);
@@ -880,7 +939,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       return book;
     });
     setBibleBooks(updated);
-    StorageService.saveBibleBooks(updated, user?.id);
+    scheduleStorageSave('bibleBooks', () => StorageService.saveBibleBooks(updated, user?.id));
     syncUserCloud({ bibleBooks: updated });
   };
 
@@ -895,7 +954,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       return book;
     });
     setBibleBooks(updated);
-    StorageService.saveBibleBooks(updated, user?.id);
+    scheduleStorageSave('bibleBooks', () => StorageService.saveBibleBooks(updated, user?.id));
     syncUserCloud({ bibleBooks: updated });
   };
 
@@ -914,7 +973,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       return plan;
     });
     setReadingPlans(updated);
-    StorageService.saveReadingPlans(updated, user?.id);
+    scheduleStorageSave('readingPlans', () => StorageService.saveReadingPlans(updated, user?.id));
     syncUserCloud({ readingPlans: updated });
   };
 
@@ -1104,14 +1163,14 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       return t;
     });
     setTodos(updated);
-    StorageService.saveTodos(updated, user?.id);
+    scheduleStorageSave('todos', () => StorageService.saveTodos(updated, user?.id));
     syncUserCloud({ todos: updated });
   };
 
   const deleteTodo = (id: string) => {
     const updated = todos.filter((t) => t.id !== id);
     setTodos(updated);
-    StorageService.saveTodos(updated, user?.id);
+    scheduleStorageSave('todos', () => StorageService.saveTodos(updated, user?.id));
     syncUserCloud({ todos: updated });
   };
 
@@ -1132,7 +1191,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       return t;
     });
     setTodos(updated);
-    StorageService.saveTodos(updated, user?.id);
+    scheduleStorageSave('todos', () => StorageService.saveTodos(updated, user?.id));
     syncUserCloud({ todos: updated });
   };
 
@@ -1282,7 +1341,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       return h;
     });
     setHabits(updated);
-    StorageService.saveHabits(updated, user?.id);
+    scheduleStorageSave('habits', () => StorageService.saveHabits(updated, user?.id));
     syncUserCloud({ habits: updated });
   };
 
@@ -1446,54 +1505,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     return success;
   };
 
-  // Background Prayer Timer Ticker
-  useEffect(() => {
-    let interval: any = null;
-    if (prayerTimer.isRunning) {
-      interval = setInterval(() => {
-        setPrayerTimer((prev) => {
-          if (!prev.isRunning || prev.secondsLeft <= 1) {
-            return { ...prev, isRunning: false, secondsLeft: 0 };
-          }
-          return { ...prev, secondsLeft: prev.secondsLeft - 1 };
-        });
-      }, 1000);
-    }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [prayerTimer.isRunning]);
-
-  const startPrayerTimer = (minutes?: number) => {
-    const mins = minutes || prayerTimer.selectedMinutes || 10;
-    setPrayerTimer({
-      isRunning: true,
-      selectedMinutes: mins,
-      totalSeconds: mins * 60,
-      secondsLeft: mins * 60,
-    });
-  };
-
-  const pausePrayerTimer = () => {
-    setPrayerTimer((prev) => ({ ...prev, isRunning: false }));
-  };
-
-  const resumePrayerTimer = () => {
-    if (prayerTimer.secondsLeft > 0) {
-      setPrayerTimer((prev) => ({ ...prev, isRunning: true }));
-    }
-  };
-
-  const resetPrayerTimer = (minutes?: number) => {
-    const mins = minutes || prayerTimer.selectedMinutes || 10;
-    setPrayerTimer({
-      isRunning: false,
-      selectedMinutes: mins,
-      totalSeconds: mins * 60,
-      secondsLeft: mins * 60,
-    });
-  };
-
   const dailyVerse = DAILY_VERSES[activeVerseIndex] || DAILY_VERSES[todayVerseIndex] || DAILY_VERSES[0];
 
   const contextValue = useMemo(() => ({
@@ -1575,13 +1586,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     deleteDecisionWheel,
     recordDecisionResult,
     clearDecisionHistory,
-    prayerTimer,
-    startPrayerTimer,
-    pausePrayerTimer,
-    resumePrayerTimer,
-    resetPrayerTimer,
-    showPrayerTimerModal,
-    setShowPrayerTimerModal,
     exportBackupData,
     importBackupData,
     deleteAccount,
@@ -1611,8 +1615,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     decisionWheels,
     decisionResults,
     activeWheelId,
-    prayerTimer,
-    showPrayerTimerModal,
     notificationPermission,
     isLoading,
   ]);

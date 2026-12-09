@@ -3,6 +3,8 @@ import { StyleSheet, View, Text, StatusBar, ActivityIndicator, Platform } from '
 import { enableScreens } from 'react-native-screens';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider, useApp } from './src/context/AppContext';
+import { PrayerTimerProvider } from './src/context/PrayerTimerContext';
+import { BackNavigationProvider } from './src/context/BackNavigationContext';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { AbideLogo } from './src/components/common/AbideLogo';
@@ -68,9 +70,13 @@ export default function App() {
   return (
     <ErrorBoundary>
       <SafeAreaProvider>
-        <AppProvider>
-          <MainApp />
-        </AppProvider>
+        <BackNavigationProvider>
+          <AppProvider>
+            <PrayerTimerProvider>
+              <MainApp />
+            </PrayerTimerProvider>
+          </AppProvider>
+        </BackNavigationProvider>
       </SafeAreaProvider>
     </ErrorBoundary>
   );

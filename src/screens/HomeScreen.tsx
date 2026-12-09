@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,7 +8,10 @@ import {
   Share,
   Platform,
 } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
+import { usePrayerTimer } from '../context/PrayerTimerContext';
+import { useBackNavigation } from '../context/BackNavigationContext';
 import { Header } from '../components/common/Header';
 import { AbideLogo } from '../components/common/AbideLogo';
 import { GlassBackdrop } from '../components/common/GlassBackdrop';
@@ -37,6 +40,8 @@ import { typography } from '../theme/typography';
 import { getLocalDateString } from '../utils/dateUtils';
 
 export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigation }) => {
+  const isFocused = useIsFocused();
+  const { registerBackHandler } = useBackNavigation();
   const {
     theme,
     settings,
@@ -51,10 +56,12 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
     habits,
     toggleHabit,
     habitStats,
+  } = useApp();
+  const {
     prayerTimer,
     showPrayerTimerModal,
     setShowPrayerTimerModal,
-  } = useApp();
+  } = usePrayerTimer();
 
   const isTamil = settings.displayLanguage === 'ta';
   const currencySym = settings.currency.symbol;
@@ -67,6 +74,47 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
 
   const [selectedHabitForHistory, setSelectedHabitForHistory] = useState<Habit | null>(null);
   const [showHabitHistoryModal, setShowHabitHistoryModal] = useState(false);
+
+  useEffect(() => {
+    if (!isFocused) return;
+    return registerBackHandler(() => {
+      if (showPrayerTimerModal) {
+        setShowPrayerTimerModal(false);
+        return true;
+      }
+      if (showHabitHistoryModal) {
+        setShowHabitHistoryModal(false);
+        return true;
+      }
+      if (showTodoModal) {
+        setShowTodoModal(false);
+        return true;
+      }
+      if (showPrayerModal) {
+        setShowPrayerModal(false);
+        return true;
+      }
+      if (showTransactionModal) {
+        setShowTransactionModal(false);
+        return true;
+      }
+      if (showPreviousVersesModal) {
+        setShowPreviousVersesModal(false);
+        return true;
+      }
+      return false;
+    });
+  }, [
+    isFocused,
+    registerBackHandler,
+    showPrayerTimerModal,
+    setShowPrayerTimerModal,
+    showHabitHistoryModal,
+    showTodoModal,
+    showPrayerModal,
+    showTransactionModal,
+    showPreviousVersesModal,
+  ]);
 
   const publicHabits = useMemo(() => habits.filter((h) => !h.isPrivate), [habits]);
 
@@ -106,11 +154,11 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
 
   const fastStartDate = activeFast?.startTime
     ? new Date(activeFast.startTime).toLocaleDateString(isTamil ? 'ta-IN' : 'en-US', {
-        day: 'numeric',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit',
-      })
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
     : '';
 
   const titheProgress =
@@ -136,35 +184,35 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
       >
         {(prayerTimer.isRunning ||
           (prayerTimer.secondsLeft < prayerTimer.totalSeconds && prayerTimer.secondsLeft > 0)) && (
-          <GlassCard
-            onPress={() => setShowPrayerTimerModal(true)}
-            accentColor={theme.primary}
-            radius={16}
-            style={{ marginBottom: spacing.sm }}
-            contentStyle={styles.bannerContent}
-          >
-            <Clock size={14} color={theme.primary} />
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.bannerTitle, { color: theme.text }]}>
-                {prayerTimer.isRunning
-                  ? isTamil
-                    ? 'தனி ஜெப நேரம் செயலில் உள்ளது'
-                    : 'Quiet Time Prayer Active'
-                  : isTamil
-                  ? 'ஜெப நேரம் இடைநிறுத்தப்பட்டது'
-                  : 'Prayer Sanctuary Paused'}
-              </Text>
-              <Text style={[styles.bannerSub, { color: theme.textMuted }]}>
-                {Math.floor(prayerTimer.secondsLeft / 60)
-                  .toString()
-                  .padStart(2, '0')}
-                :{(prayerTimer.secondsLeft % 60).toString().padStart(2, '0')}{' '}
-                {isTamil ? 'மீதமுள்ளது' : 'remaining'}
-              </Text>
-            </View>
-            <ChevronRight size={15} color={theme.textMuted} />
-          </GlassCard>
-        )}
+            <GlassCard
+              onPress={() => setShowPrayerTimerModal(true)}
+              accentColor={theme.primary}
+              radius={16}
+              style={{ marginBottom: spacing.sm }}
+              contentStyle={styles.bannerContent}
+            >
+              <Clock size={14} color={theme.primary} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.bannerTitle, { color: theme.text }]}>
+                  {prayerTimer.isRunning
+                    ? isTamil
+                      ? 'தனி ஜெப நேரம் செயலில் உள்ளது'
+                      : 'Quiet Time Prayer Active'
+                    : isTamil
+                      ? 'ஜெப நேரம் இடைநிறுத்தப்பட்டது'
+                      : 'Prayer Sanctuary Paused'}
+                </Text>
+                <Text style={[styles.bannerSub, { color: theme.textMuted }]}>
+                  {Math.floor(prayerTimer.secondsLeft / 60)
+                    .toString()
+                    .padStart(2, '0')}
+                  :{(prayerTimer.secondsLeft % 60).toString().padStart(2, '0')}{' '}
+                  {isTamil ? 'மீதமுள்ளது' : 'remaining'}
+                </Text>
+              </View>
+              <ChevronRight size={15} color={theme.textMuted} />
+            </GlassCard>
+          )}
 
         {activeFast && (
           <GlassCard
@@ -402,8 +450,8 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
                     {isTamil && todo.title === 'Read Bible Today'
                       ? 'இன்றைய வேதாகம வாசிப்பு'
                       : isTamil && todo.title === 'Prayer Today'
-                      ? 'இன்றைய ஜெபம்'
-                      : todo.title}
+                        ? 'இன்றைய ஜெபம்'
+                        : todo.title}
                   </Text>
                   <Text style={[styles.rowSubtitle, { color: theme.textMuted }]}>
                     {isTamil && todo.category === 'Spiritual' ? 'ஆவிக்குரியவை' : todo.category}

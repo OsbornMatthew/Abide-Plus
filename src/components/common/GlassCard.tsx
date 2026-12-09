@@ -25,7 +25,7 @@ interface GlassCardProps {
 /**
  * Clean flat smoked-glass card (zero Android elevation shadow bleed-through).
  */
-export const GlassCard: React.FC<GlassCardProps> = ({
+export const GlassCard: React.FC<GlassCardProps> = React.memo(({
   children,
   style,
   contentStyle,
@@ -84,7 +84,7 @@ export const GlassCard: React.FC<GlassCardProps> = ({
   }
 
   return inner;
-};
+});
 
 const styles = StyleSheet.create({
   outer: {

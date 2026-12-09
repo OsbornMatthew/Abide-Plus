@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,7 +6,9 @@ import {
   TouchableOpacity,
   TextInput,
 } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import { useApp } from '../../context/AppContext';
+import { useBackNavigation } from '../../context/BackNavigationContext';
 import { GlassCard } from '../common/GlassCard';
 import { ProgressRing } from '../common/ProgressRing';
 import { AddTodoModal } from '../modals/AddTodoModal';
@@ -23,7 +25,9 @@ import {
 } from 'lucide-react-native';
 import { spacing, borderRadius } from '../../theme/spacing';
 
-export const TodoSection: React.FC = () => {
+export const TodoSection: React.FC = React.memo(() => {
+  const isFocused = useIsFocused();
+  const { registerBackHandler } = useBackNavigation();
   const {
     theme,
     settings,
@@ -40,6 +44,25 @@ export const TodoSection: React.FC = () => {
   const [showAddModal, setShowAddModal] = useState(false);
   const [expandedTodoIds, setExpandedTodoIds] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    if (!isFocused) return;
+    return registerBackHandler(() => {
+      if (showAddModal) {
+        setShowAddModal(false);
+        return true;
+      }
+      if (searchQuery.trim()) {
+        setSearchQuery('');
+        return true;
+      }
+      if (activeFilter !== 'All') {
+        setActiveFilter('All');
+        return true;
+      }
+      return false;
+    });
+  }, [isFocused, registerBackHandler, showAddModal, searchQuery, activeFilter]);
 
   const toggleExpand = (id: string) => {
     const next = new Set(expandedTodoIds);
@@ -187,10 +210,10 @@ export const TodoSection: React.FC = () => {
       todo.priority === 'urgent'
         ? theme.danger
         : todo.priority === 'high'
-        ? theme.warning
-        : todo.priority === 'medium'
-        ? theme.primary
-        : theme.accentSage;
+          ? theme.warning
+          : todo.priority === 'medium'
+            ? theme.primary
+            : theme.accentSage;
 
     return (
       <GlassCard
@@ -232,8 +255,8 @@ export const TodoSection: React.FC = () => {
               {isTamil && todo.title === 'Read Bible Today'
                 ? 'இன்றைய வேதாகம வாசிப்பு'
                 : isTamil && todo.title === 'Prayer Today'
-                ? 'இன்றைய ஜெபம்'
-                : todo.title}
+                  ? 'இன்றைய ஜெபம்'
+                  : todo.title}
             </Text>
 
             {todo.description ? (
@@ -241,8 +264,8 @@ export const TodoSection: React.FC = () => {
                 {isTamil && todo.id === 'todo-daily-bible'
                   ? 'தினசரி வேதாகம அதிகாரங்களை வாசித்து தியானிக்கவும்.'
                   : isTamil && todo.id === 'todo-daily-prayer'
-                  ? 'A.C.T.S மாதிரியில் தேவ சமூகத்தில் ஜெபிக்கவும்.'
-                  : todo.description}
+                    ? 'A.C.T.S மாதிரியில் தேவ சமூகத்தில் ஜெபிக்கவும்.'
+                    : todo.description}
               </Text>
             ) : null}
 
@@ -327,7 +350,7 @@ export const TodoSection: React.FC = () => {
       </GlassCard>
     );
   }
-};
+});
 
 const styles = StyleSheet.create({
   container: {

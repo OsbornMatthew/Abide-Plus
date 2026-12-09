@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -12,8 +12,10 @@ import {
   Switch,
   Image,
 } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import { pickProfilePhoto } from '../utils/profilePhoto';
 import { useApp } from '../context/AppContext';
+import { useBackNavigation } from '../context/BackNavigationContext';
 import { Header } from '../components/common/Header';
 import { GlassBackdrop } from '../components/common/GlassBackdrop';
 import { GlassCard } from '../components/common/GlassCard';
@@ -62,6 +64,8 @@ import { typography } from '../theme/typography';
 import { formatReminderTime12h, parseReminderTime } from '../services/notifications';
 
 export const MoreScreen: React.FC = React.memo(() => {
+  const isFocused = useIsFocused();
+  const { registerBackHandler } = useBackNavigation();
   const {
     theme,
     settings,
@@ -96,6 +100,18 @@ export const MoreScreen: React.FC = React.memo(() => {
   const isTamil = settings.displayLanguage === 'ta';
 
   const [activeSection, setActiveSection] = useState<'tasks' | 'fasting' | 'decision' | 'sermons' | 'memory' | 'settings'>('tasks');
+  const sectionHistoryRef = useRef<Array<'tasks' | 'fasting' | 'decision' | 'sermons' | 'memory' | 'settings'>>(['tasks']);
+
+  const switchSection = useCallback((nextSec: 'tasks' | 'fasting' | 'decision' | 'sermons' | 'memory' | 'settings') => {
+    setActiveSection((prev) => {
+      if (prev === nextSec) return prev;
+      const hist = sectionHistoryRef.current;
+      if (hist[hist.length - 1] !== nextSec) {
+        sectionHistoryRef.current = [...hist.slice(-11), nextSec];
+      }
+      return nextSec;
+    });
+  }, []);
 
   // Decision Wheel Modals
   const [showEditWheelModal, setShowEditWheelModal] = useState(false);
@@ -136,6 +152,65 @@ export const MoreScreen: React.FC = React.memo(() => {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const [testingNotification, setTestingNotification] = useState(false);
+
+  useEffect(() => {
+    if (!isFocused) return;
+    return registerBackHandler(() => {
+      if (showAuthModal) {
+        setShowAuthModal(false);
+        return true;
+      }
+      if (showAccountDetailsModal) {
+        setShowAccountDetailsModal(false);
+        return true;
+      }
+      if (showBackupModal) {
+        setShowBackupModal(false);
+        return true;
+      }
+      if (showAddMemoryModal) {
+        setShowAddMemoryModal(false);
+        setEditingMemory(null);
+        return true;
+      }
+      if (showAddSermonModal) {
+        setShowAddSermonModal(false);
+        setEditingSermon(null);
+        return true;
+      }
+      if (showStartFastModal) {
+        setShowStartFastModal(false);
+        return true;
+      }
+      if (showHistoryModal) {
+        setShowHistoryModal(false);
+        return true;
+      }
+      if (showEditWheelModal) {
+        setShowEditWheelModal(false);
+        return true;
+      }
+      if (sectionHistoryRef.current.length > 1) {
+        const nextHist = sectionHistoryRef.current.slice(0, -1);
+        const prevSection = nextHist[nextHist.length - 1] || 'tasks';
+        sectionHistoryRef.current = nextHist;
+        setActiveSection(prevSection);
+        return true;
+      }
+      return false;
+    });
+  }, [
+    isFocused,
+    registerBackHandler,
+    showAuthModal,
+    showAccountDetailsModal,
+    showBackupModal,
+    showAddMemoryModal,
+    showAddSermonModal,
+    showStartFastModal,
+    showHistoryModal,
+    showEditWheelModal,
+  ]);
 
   const PRESET_REMINDER_TIMES = ['05:30', '06:00', '06:30', '07:00', '08:00', '20:00', '21:00'];
 
@@ -495,7 +570,7 @@ export const MoreScreen: React.FC = React.memo(() => {
                     borderColor: isSelected ? theme.pillActiveBg : theme.glassBorder,
                   },
                 ]}
-                onPress={() => setActiveSection(tab.key as any)}
+                onPress={() => switchSection(tab.key as any)}
                 activeOpacity={0.8}
               >
                 <Icon size={14} color={isSelected ? theme.pillActiveText : theme.textMuted} />

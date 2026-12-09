@@ -1,19 +1,24 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
+  FlatList,
   TouchableOpacity,
   TextInput,
   Modal,
+  Platform,
 } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
+import { useBackNavigation } from '../context/BackNavigationContext';
 import { Header } from '../components/common/Header';
 import { GlassBackdrop } from '../components/common/GlassBackdrop';
 import { GlassCard } from '../components/common/GlassCard';
 import { BibleReaderModal } from '../components/modals/BibleReaderModal';
 import { BibleBook, VerseNote } from '../types/spiritual';
+import { ColorPalette } from '../theme/colors';
 import {
   BookOpen,
   Search,
@@ -29,7 +34,142 @@ import {
 } from 'lucide-react-native';
 import { spacing, borderRadius } from '../theme/spacing';
 
+interface BibleBookRowProps {
+  book: BibleBook;
+  isExpanded: boolean;
+  isTamil: boolean;
+  theme: ColorPalette;
+  onToggleExpand: (bookId: string) => void;
+  onToggleChapter: (bookId: string, ch: number) => void;
+  onMarkAll: (bookId: string, markRead: boolean) => void;
+  onOpenReader: (book: BibleBook, ch: number) => void;
+}
+
+const BibleBookRow = React.memo<BibleBookRowProps>(({
+  book,
+  isExpanded,
+  isTamil,
+  theme,
+  onToggleExpand,
+  onToggleChapter,
+  onMarkAll,
+  onOpenReader,
+}) => {
+  const readCount = book.readChapters?.length || 0;
+  const isAllRead = readCount === book.totalChapters && book.totalChapters > 0;
+  const bookPct = book.totalChapters > 0 ? Math.round((readCount / book.totalChapters) * 100) : 0;
+
+  if (isExpanded) {
+    return (
+      <GlassCard elevated radius={18} style={{ marginBottom: 8 }} contentStyle={{ padding: 14 }}>
+        <TouchableOpacity
+          style={styles.expandedBookHeader}
+          onPress={() => onToggleExpand(book.id)}
+          activeOpacity={0.8}
+        >
+          <View style={{ flex: 1 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Text style={[styles.expandedBookTamil, { color: theme.text }]}>{book.nameTa}</Text>
+              <ChevronDown size={14} color={theme.textMuted} />
+            </View>
+            <Text style={[styles.expandedBookMeta, { color: theme.textMuted }]}>
+              {book.nameEn} · {readCount}/{book.totalChapters} ({bookPct}%)
+            </Text>
+          </View>
+
+          <View style={styles.expandedQuickActions}>
+            <TouchableOpacity
+              style={[styles.miniActionPill, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder }]}
+              onPress={() => onMarkAll(book.id, !isAllRead)}
+            >
+              <CheckCheck size={11} color={isAllRead ? theme.primary : theme.textLight} />
+              <Text style={[styles.miniActionText, { color: theme.textLight }]}>
+                {isAllRead ? (isTamil ? 'அழி' : 'Reset') : isTamil ? 'அனைத்து' : 'All'}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.miniActionPill, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder }]}
+              onPress={() => onOpenReader(book, 1)}
+            >
+              <BookOpen size={11} color={theme.primary} />
+              <Text style={[styles.miniActionText, { color: theme.primary }]}>
+                {isTamil ? 'குறிப்பு' : 'Notes'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+
+        <View style={styles.chapterGrid}>
+          {Array.from({ length: book.totalChapters }, (_, i) => i + 1).map((ch) => {
+            const isRead = book.readChapters?.includes(ch);
+            return (
+              <TouchableOpacity
+                key={ch}
+                activeOpacity={0.75}
+                style={[styles.chapterTile, { backgroundColor: isRead ? theme.primary : theme.glassInner }]}
+                onPress={() => onToggleChapter(book.id, ch)}
+                onLongPress={() => onOpenReader(book, ch)}
+              >
+                <Text style={[styles.chapterTileText, { color: isRead ? '#090A0E' : theme.textLight }]}>
+                  {ch}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </GlassCard>
+    );
+  }
+
+  return (
+    <GlassCard
+      radius={16}
+      style={{ marginBottom: 8 }}
+      onPress={() => onToggleExpand(book.id)}
+      activeOpacity={0.78}
+      contentStyle={styles.collapsedBookContent}
+    >
+      <View style={{ flex: 1, paddingRight: 12 }}>
+        <View style={styles.collapsedTopLine}>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.collapsedBookTamil, { color: theme.text }]} numberOfLines={1}>
+              {book.nameTa}
+            </Text>
+            <Text style={[styles.collapsedBookEn, { color: theme.textMuted }]}>{book.nameEn}</Text>
+          </View>
+
+          <View style={styles.collapsedRightMeta}>
+            <View
+              style={[
+                styles.bookCountPill,
+                { backgroundColor: isAllRead ? theme.primary + '25' : theme.glassInner },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.collapsedBookCount,
+                  { color: isAllRead ? theme.primary : theme.textLight },
+                ]}
+              >
+                {readCount}/{book.totalChapters}
+              </Text>
+            </View>
+            <ChevronRight size={14} color={theme.textMuted} />
+          </View>
+        </View>
+
+        <View style={[styles.miniBookTrack, { backgroundColor: theme.glassInner }]}>
+          <View style={[styles.miniBookFill, { width: `${bookPct}%`, backgroundColor: theme.primary }]} />
+        </View>
+      </View>
+    </GlassCard>
+  );
+});
+
 export const BibleScreen: React.FC = React.memo(() => {
+  const isFocused = useIsFocused();
+  const { registerBackHandler } = useBackNavigation();
   const {
     theme,
     settings,
@@ -48,9 +188,23 @@ export const BibleScreen: React.FC = React.memo(() => {
   const isTamil = settings.displayLanguage === 'ta';
 
   const [activeTab, setActiveTab] = useState<'OT' | 'NT' | 'Plans' | 'Notes'>('OT');
+  const tabHistoryRef = useRef<Array<'OT' | 'NT' | 'Plans' | 'Notes'>>(['OT']);
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const [expandedBookId, setExpandedBookId] = useState<string>('GEN');
+
+  const switchSubTab = useCallback((nextTab: 'OT' | 'NT' | 'Plans' | 'Notes') => {
+    setActiveTab((prev) => {
+      if (prev === nextTab) return prev;
+      const hist = tabHistoryRef.current;
+      if (hist[hist.length - 1] !== nextTab) {
+        tabHistoryRef.current = [...hist.slice(-9), nextTab];
+      }
+      return nextTab;
+    });
+    if (nextTab === 'OT') setExpandedBookId('GEN');
+    if (nextTab === 'NT') setExpandedBookId('MAT');
+  }, []);
 
   const [selectedBook, setSelectedBook] = useState<BibleBook | null>(null);
   const [readerVisible, setReaderVisible] = useState(false);
@@ -62,6 +216,36 @@ export const BibleScreen: React.FC = React.memo(() => {
   const [manualVerseText, setManualVerseText] = useState('');
   const [noteBody, setNoteBody] = useState('');
   const [noteHighlightColor, setNoteHighlightColor] = useState('#D4823A');
+
+  useEffect(() => {
+    if (!isFocused) return;
+    return registerBackHandler(() => {
+      if (showGlobalNoteModal) {
+        setShowGlobalNoteModal(false);
+        setEditingNote(null);
+        return true;
+      }
+      if (readerVisible) {
+        setReaderVisible(false);
+        return true;
+      }
+      if (showSearch) {
+        setShowSearch(false);
+        setSearchQuery('');
+        return true;
+      }
+      if (tabHistoryRef.current.length > 1) {
+        const nextHist = tabHistoryRef.current.slice(0, -1);
+        const prevTab = nextHist[nextHist.length - 1] || 'OT';
+        tabHistoryRef.current = nextHist;
+        setActiveTab(prevTab);
+        if (prevTab === 'OT') setExpandedBookId('GEN');
+        if (prevTab === 'NT') setExpandedBookId('MAT');
+        return true;
+      }
+      return false;
+    });
+  }, [isFocused, registerBackHandler, showSearch, showGlobalNoteModal, readerVisible]);
 
   const handleOpenEditNote = (note: VerseNote) => {
     setEditingNote(note);
@@ -110,13 +294,15 @@ export const BibleScreen: React.FC = React.memo(() => {
     });
   }, [verseNotes, searchQuery]);
 
-  const openBookReader = (book: BibleBook, chapter: number = 1) => {
+  const openBookReader = useCallback((book: BibleBook, chapter: number = 1) => {
     setSelectedBook(book);
     setReaderInitialChapter(chapter);
-    setTimeout(() => {
-      setReaderVisible(true);
-    }, 60);
-  };
+    setReaderVisible(true);
+  }, []);
+
+  const handleToggleExpand = useCallback((bookId: string) => {
+    setExpandedBookId((prev) => (prev === bookId ? '' : bookId));
+  }, []);
 
   const handleGlobalNoteSubmit = async () => {
     if (!noteBody.trim() && !manualVerseText.trim()) return;
@@ -172,9 +358,9 @@ export const BibleScreen: React.FC = React.memo(() => {
     <GlassBackdrop>
       <Header title={isTamil ? 'வேதாகமம்' : 'Bible'} subtitle={subtitleText} />
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+      <View style={styles.topStickySection}>
         {/* Modern Compact Reading Progress Overview */}
-        <GlassCard elevated accentColor={theme.primary} radius={16} style={{ marginBottom: 12 }} contentStyle={styles.progressSummaryCard}>
+        <GlassCard elevated accentColor={theme.primary} radius={16} style={{ marginBottom: 10 }} contentStyle={styles.progressSummaryCard}>
           <View style={styles.progressSummaryTop}>
             <View>
               <Text style={[styles.progressPctBig, { color: theme.text }]}>
@@ -237,11 +423,7 @@ export const BibleScreen: React.FC = React.memo(() => {
                       borderColor: isSelected ? theme.pillActiveBg : theme.glassBorder,
                     },
                   ]}
-                  onPress={() => {
-                    setActiveTab(t.key);
-                    if (t.key === 'OT') setExpandedBookId('GEN');
-                    if (t.key === 'NT') setExpandedBookId('MAT');
-                  }}
+                  onPress={() => switchSubTab(t.key)}
                 >
                   <Text
                     style={[
@@ -293,8 +475,8 @@ export const BibleScreen: React.FC = React.memo(() => {
                     ? 'வசனக் குறிப்புகளைத் தேடுக...'
                     : 'Search verse notes...'
                   : isTamil
-                  ? 'புத்தகத்தைத் தேடுக...'
-                  : 'Search books...'
+                    ? 'புத்தகத்தைத் தேடுக...'
+                    : 'Search books...'
               }
               placeholderTextColor={theme.textMuted}
               value={searchQuery}
@@ -303,158 +485,35 @@ export const BibleScreen: React.FC = React.memo(() => {
             />
           </View>
         )}
+      </View>
 
-        {/* BIBLE BOOKS (OT / NT) */}
-        {(activeTab === 'OT' || activeTab === 'NT') && (
-          <View style={styles.booksStack}>
-            {filteredBooks.map((book) => {
-              const readCount = book.readChapters?.length || 0;
-              const isExpanded = expandedBookId === book.id || Boolean(searchQuery.trim());
-              const isAllRead = readCount === book.totalChapters && book.totalChapters > 0;
-              const bookPct = book.totalChapters > 0 ? Math.round((readCount / book.totalChapters) * 100) : 0;
-
-              if (isExpanded) {
-                return (
-                  <GlassCard
-                    key={book.id}
-                    elevated
-                    radius={18}
-                    contentStyle={{ padding: 14 }}
-                  >
-                    <TouchableOpacity
-                      style={styles.expandedBookHeader}
-                      onPress={() => setExpandedBookId(expandedBookId === book.id ? '' : book.id)}
-                      activeOpacity={0.8}
-                    >
-                      <View style={{ flex: 1 }}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                          <Text style={[styles.expandedBookTamil, { color: theme.text }]}>
-                            {book.nameTa}
-                          </Text>
-                          <ChevronDown size={14} color={theme.textMuted} />
-                        </View>
-                        <Text style={[styles.expandedBookMeta, { color: theme.textMuted }]}>
-                          {book.nameEn} · {readCount}/{book.totalChapters} ({bookPct}%)
-                        </Text>
-                      </View>
-
-                      <View style={styles.expandedQuickActions}>
-                        <TouchableOpacity
-                          style={[
-                            styles.miniActionPill,
-                            { backgroundColor: theme.glassInner, borderColor: theme.glassBorder },
-                          ]}
-                          onPress={() => markAllChaptersRead(book.id, !isAllRead)}
-                        >
-                          <CheckCheck size={11} color={isAllRead ? theme.primary : theme.textLight} />
-                          <Text style={[styles.miniActionText, { color: theme.textLight }]}>
-                            {isAllRead ? (isTamil ? 'அழி' : 'Reset') : isTamil ? 'அனைத்து' : 'All'}
-                          </Text>
-                        </TouchableOpacity>
-
-                        <TouchableOpacity
-                          style={[
-                            styles.miniActionPill,
-                            { backgroundColor: theme.glassInner, borderColor: theme.glassBorder },
-                          ]}
-                          onPress={() => openBookReader(book, 1)}
-                        >
-                          <BookOpen size={11} color={theme.primary} />
-                          <Text style={[styles.miniActionText, { color: theme.primary }]}>
-                            {isTamil ? 'குறிப்பு' : 'Notes'}
-                          </Text>
-                        </TouchableOpacity>
-                      </View>
-                    </TouchableOpacity>
-
-                    {/* 10-Column Centered Chapter Tiles Grid */}
-                    <View style={styles.chapterGrid}>
-                      {Array.from({ length: book.totalChapters }, (_, i) => i + 1).map((ch) => {
-                        const isRead = book.readChapters?.includes(ch);
-                        return (
-                          <TouchableOpacity
-                            key={ch}
-                            activeOpacity={0.75}
-                            style={[
-                              styles.chapterTile,
-                              {
-                                backgroundColor: isRead ? theme.primary : theme.glassInner,
-                              },
-                            ]}
-                            onPress={() => toggleChapterRead(book.id, ch)}
-                            onLongPress={() => openBookReader(book, ch)}
-                          >
-                            <Text
-                              style={[
-                                styles.chapterTileText,
-                                { color: isRead ? '#090A0E' : theme.textLight },
-                              ]}
-                            >
-                              {ch}
-                            </Text>
-                          </TouchableOpacity>
-                        );
-                      })}
-                    </View>
-                  </GlassCard>
-                );
-              }
-
-              return (
-                <GlassCard
-                  key={book.id}
-                  radius={16}
-                  onPress={() => setExpandedBookId(book.id)}
-                  activeOpacity={0.78}
-                  contentStyle={styles.collapsedBookContent}
-                >
-                  <View style={{ flex: 1, paddingRight: 12 }}>
-                    <View style={styles.collapsedTopLine}>
-                      <View style={{ flex: 1 }}>
-                        <Text style={[styles.collapsedBookTamil, { color: theme.text }]} numberOfLines={1}>
-                          {book.nameTa}
-                        </Text>
-                        <Text style={[styles.collapsedBookEn, { color: theme.textMuted }]}>
-                          {book.nameEn}
-                        </Text>
-                      </View>
-
-                      <View style={styles.collapsedRightMeta}>
-                        <View
-                          style={[
-                            styles.bookCountPill,
-                            {
-                              backgroundColor: isAllRead ? theme.primary + '25' : theme.glassInner,
-                            },
-                          ]}
-                        >
-                          <Text
-                            style={[
-                              styles.collapsedBookCount,
-                              { color: isAllRead ? theme.primary : theme.textLight },
-                            ]}
-                          >
-                            {readCount}/{book.totalChapters}
-                          </Text>
-                        </View>
-                        <ChevronRight size={14} color={theme.textMuted} />
-                      </View>
-                    </View>
-
-                    <View style={[styles.miniBookTrack, { backgroundColor: theme.glassInner }]}>
-                      <View
-                        style={[
-                          styles.miniBookFill,
-                          { width: `${bookPct}%`, backgroundColor: theme.primary },
-                        ]}
-                      />
-                    </View>
-                  </View>
-                </GlassCard>
-              );
-            })}
-          </View>
-        )}
+      {/* VIRTUALIZED BIBLE BOOKS (OT / NT) */}
+      {(activeTab === 'OT' || activeTab === 'NT') ? (
+        <FlatList
+          data={filteredBooks}
+          keyExtractor={(item) => item.id}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+          initialNumToRender={10}
+          maxToRenderPerBatch={8}
+          windowSize={5}
+          removeClippedSubviews={Platform.OS === 'android'}
+          extraData={{ expandedBookId, searchQuery, theme, isTamil }}
+          renderItem={({ item }) => (
+            <BibleBookRow
+              book={item}
+              isExpanded={expandedBookId === item.id || Boolean(searchQuery.trim())}
+              isTamil={isTamil}
+              theme={theme}
+              onToggleExpand={handleToggleExpand}
+              onToggleChapter={toggleChapterRead}
+              onMarkAll={markAllChaptersRead}
+              onOpenReader={openBookReader}
+            />
+          )}
+        />
+      ) : (
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
 
         {/* GUIDED READING PLANS */}
         {activeTab === 'Plans' && (
@@ -641,6 +700,7 @@ export const BibleScreen: React.FC = React.memo(() => {
           </View>
         )}
       </ScrollView>
+      )}
 
       {/* GLOBAL ADD/EDIT VERSE NOTE MODAL */}
       <Modal
@@ -666,8 +726,8 @@ export const BibleScreen: React.FC = React.memo(() => {
                     ? 'குறிப்பைத் திருத்துக'
                     : 'Edit Scripture Note'
                   : isTamil
-                  ? 'வசனக் குறிப்பு எழுதுக'
-                  : 'Add Scripture Note'}
+                    ? 'வசனக் குறிப்பு எழுதுக'
+                    : 'Add Scripture Note'}
               </Text>
               <TouchableOpacity
                 onPress={() => {
@@ -769,9 +829,13 @@ export const BibleScreen: React.FC = React.memo(() => {
 });
 
 const styles = StyleSheet.create({
-  scrollContent: {
+  topStickySection: {
     paddingHorizontal: spacing.lg,
     paddingTop: 4,
+  },
+  scrollContent: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: 2,
     paddingBottom: 28,
   },
   progressSummaryCard: {

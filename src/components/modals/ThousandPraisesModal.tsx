@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import {
   View,
   Text,
@@ -7,9 +7,11 @@ import {
   TouchableOpacity,
   TextInput,
   FlatList,
+  Platform,
 } from 'react-native';
 import { useApp } from '../../context/AppContext';
 import { GlassBackdrop } from '../common/GlassBackdrop';
+import { SwipeBackView } from '../common/SwipeBackView';
 import { THOUSAND_PRAISES, PraiseItem } from '../../data/thousandPraises';
 import { X, Search, Flame } from 'lucide-react-native';
 import { spacing, borderRadius } from '../../theme/spacing';
@@ -34,6 +36,17 @@ const PRAISE_RANGES = [
 ];
 
 export const ThousandPraisesModal: React.FC<ThousandPraisesModalProps> = ({ visible, onClose }) => {
+  if (!visible) return null;
+  return (
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+      <SwipeBackView onSwipeBack={onClose}>
+        <ThousandPraisesContent onClose={onClose} />
+      </SwipeBackView>
+    </Modal>
+  );
+};
+
+const ThousandPraisesContent: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { theme, settings } = useApp();
   const isTamil = settings.displayLanguage === 'ta';
 
@@ -65,7 +78,7 @@ export const ThousandPraisesModal: React.FC<ThousandPraisesModalProps> = ({ visi
     return list;
   }, [selectedRangeIndex, searchQuery]);
 
-  const renderItem = ({ item }: { item: PraiseItem }) => {
+  const renderItem = useCallback(({ item }: { item: PraiseItem }) => {
     return (
       <View
         style={[
@@ -89,10 +102,9 @@ export const ThousandPraisesModal: React.FC<ThousandPraisesModalProps> = ({ visi
         </View>
       </View>
     );
-  };
+  }, [theme]);
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <GlassBackdrop>
         {/* TOP HEADER */}
         <View style={[styles.headerBar, { borderBottomColor: theme.glassBorder, backgroundColor: theme.glassTabBar }]}>
@@ -181,9 +193,10 @@ export const ThousandPraisesModal: React.FC<ThousandPraisesModalProps> = ({ visi
           keyExtractor={(item) => item.id.toString()}
           renderItem={renderItem}
           contentContainerStyle={styles.listContent}
-          initialNumToRender={20}
-          maxToRenderPerBatch={30}
-          windowSize={10}
+          initialNumToRender={16}
+          maxToRenderPerBatch={16}
+          windowSize={6}
+          removeClippedSubviews={Platform.OS === 'android'}
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <Text style={[styles.emptyStateText, { color: theme.textMuted }]}>
@@ -193,7 +206,6 @@ export const ThousandPraisesModal: React.FC<ThousandPraisesModalProps> = ({ visi
           }
         />
       </GlassBackdrop>
-    </Modal>
   );
 };
 

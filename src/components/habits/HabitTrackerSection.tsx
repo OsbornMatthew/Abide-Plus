@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -10,7 +10,9 @@ import {
   Platform,
   Switch,
 } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import { useApp } from '../../context/AppContext';
+import { useBackNavigation } from '../../context/BackNavigationContext';
 import { GlassCard } from '../common/GlassCard';
 import { Habit, HabitCategory } from '../../types/habit';
 import { HabitHistoryModal } from '../modals/HabitHistoryModal';
@@ -37,7 +39,9 @@ const CATEGORIES: { label: string; labelTa: string; key: HabitCategory | 'All' }
 
 const PRESET_COLORS = ['#D4823A', '#B96620', '#2EA87E', '#5EB6D9', '#9F86E0', '#F06A7E'];
 
-export const HabitTrackerSection: React.FC = () => {
+export const HabitTrackerSection: React.FC = React.memo(() => {
+  const isFocused = useIsFocused();
+  const { registerBackHandler } = useBackNavigation();
   const { theme, settings, habits, toggleHabit, addHabit, updateHabit, deleteHabit } = useApp();
   const isTamil = settings.displayLanguage === 'ta';
 
@@ -47,6 +51,26 @@ export const HabitTrackerSection: React.FC = () => {
 
   const [selectedHistoryHabit, setSelectedHistoryHabit] = useState<Habit | null>(null);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
+
+  useEffect(() => {
+    if (!isFocused) return;
+    return registerBackHandler(() => {
+      if (showHistoryModal) {
+        setShowHistoryModal(false);
+        return true;
+      }
+      if (showAddModal) {
+        setShowAddModal(false);
+        setEditingHabit(null);
+        return true;
+      }
+      if (selectedCategory !== 'All') {
+        setSelectedCategory('All');
+        return true;
+      }
+      return false;
+    });
+  }, [isFocused, registerBackHandler, showHistoryModal, showAddModal, selectedCategory]);
 
   const [habitTitle, setHabitTitle] = useState('');
   const [habitTitleTa, setHabitTitleTa] = useState('');
@@ -445,7 +469,7 @@ export const HabitTrackerSection: React.FC = () => {
       />
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   container: {
@@ -662,3 +686,5 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
 });
+
+export default HabitTrackerSection;

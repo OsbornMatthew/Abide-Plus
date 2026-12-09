@@ -14,6 +14,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { UserProfile } from '../../types/auth';
 import { pickProfilePhoto } from '../../utils/profilePhoto';
+import { SwipeBackView } from '../common/SwipeBackView';
 import {
   User,
   Mail,
@@ -37,6 +38,21 @@ interface AccountDetailsModalProps {
 
 export const AccountDetailsModal: React.FC<AccountDetailsModalProps> = ({
   visible,
+  onClose,
+  onOpenSwitchAccount,
+}) => {
+  const { user } = useApp();
+  if (!visible || !user) return null;
+  return (
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+      <SwipeBackView onSwipeBack={onClose}>
+        <AccountDetailsContent onClose={onClose} onOpenSwitchAccount={onOpenSwitchAccount} />
+      </SwipeBackView>
+    </Modal>
+  );
+};
+
+const AccountDetailsContent: React.FC<Omit<AccountDetailsModalProps, 'visible'>> = ({
   onClose,
   onOpenSwitchAccount,
 }) => {
@@ -123,7 +139,6 @@ export const AccountDetailsModal: React.FC<AccountDetailsModalProps> = ({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={[styles.backdrop, { backgroundColor: theme.modalBackdrop }]}>
         <TouchableOpacity style={styles.backdropDismiss} activeOpacity={1} onPress={onClose} />
         <View style={[styles.modalCard, { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder }, theme.cardShadow]}>
@@ -329,7 +344,6 @@ export const AccountDetailsModal: React.FC<AccountDetailsModalProps> = ({
           </ScrollView>
         </View>
       </View>
-    </Modal>
   );
 };
 

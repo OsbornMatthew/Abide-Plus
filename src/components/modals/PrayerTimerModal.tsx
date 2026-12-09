@@ -8,7 +8,9 @@ import {
   SafeAreaView,
 } from 'react-native';
 import { useApp } from '../../context/AppContext';
+import { usePrayerTimer } from '../../context/PrayerTimerContext';
 import { GlassBackdrop } from '../common/GlassBackdrop';
+import { SwipeBackView } from '../common/SwipeBackView';
 import { X, Play, Pause, RotateCcw, Volume2, Sparkles, Heart } from 'lucide-react-native';
 import { spacing, borderRadius } from '../../theme/spacing';
 
@@ -40,12 +42,14 @@ export const PrayerTimerModal: React.FC<PrayerTimerModalProps> = ({ visible, onC
   const {
     theme,
     settings,
+  } = useApp();
+  const {
     prayerTimer,
     startPrayerTimer,
     pausePrayerTimer,
     resumePrayerTimer,
     resetPrayerTimer,
-  } = useApp();
+  } = usePrayerTimer();
   const isTamil = settings.displayLanguage === 'ta';
 
   const [promptIndex, setPromptIndex] = useState(0);
@@ -79,125 +83,129 @@ export const PrayerTimerModal: React.FC<PrayerTimerModalProps> = ({ visible, onC
 
   const currentPrompt = PRAYER_PROMPTS[promptIndex];
 
+  if (!visible) return null;
+
   return (
     <Modal visible={visible} animationType="fade" onRequestClose={onClose}>
+      <SwipeBackView onSwipeBack={onClose}>
       <GlassBackdrop>
         <SafeAreaView style={styles.container}>
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Sparkles size={18} color={theme.primary} />
-            <Text style={[styles.headerTitle, { color: theme.text }]}>
-              {isTamil ? 'அமைதியான தனி ஜெப நேரம்' : 'Quiet Time & Prayer Sanctuary'}
-            </Text>
-          </View>
-          <TouchableOpacity onPress={onClose} style={[styles.closeBtn, { backgroundColor: theme.card }]}>
-            <X size={20} color={theme.textMuted} />
-          </TouchableOpacity>
-        </View>
-
-        {/* Minutes Selector */}
-        {!prayerTimer.isRunning && prayerTimer.secondsLeft === prayerTimer.totalSeconds && (
-          <View style={styles.durationSelector}>
-            {[5, 10, 15, 30].map((mins) => {
-              const isSelected = prayerTimer.selectedMinutes === mins;
-              return (
-                <TouchableOpacity
-                  key={mins}
-                  style={[
-                    styles.durationChip,
-                    {
-                      backgroundColor: isSelected ? theme.primary : theme.card,
-                      borderColor: isSelected ? theme.primary : theme.cardBorder,
-                    },
-                  ]}
-                  onPress={() => resetPrayerTimer(mins)}
-                >
-                  <Text style={[styles.durationChipText, { color: isSelected ? '#000' : theme.text }]}>
-                    {mins} {isTamil ? 'நிமி' : 'min'}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        )}
-
-        {/* Center Timer Display */}
-        <View style={styles.centerSection}>
-          <View
-            style={[
-              styles.timerRing,
-              {
-                borderColor: prayerTimer.isRunning ? theme.primary : theme.glassBorder,
-                backgroundColor: theme.glassSurface,
-                shadowColor: theme.primary,
-                shadowOpacity: prayerTimer.isRunning ? 0.35 : 0.05,
-                shadowRadius: 20,
-              },
-            ]}
-          >
-            <Text style={[styles.timeDigits, { color: theme.text }]}>{formatTime(prayerTimer.secondsLeft)}</Text>
-            <Text style={[styles.timerStatus, { color: prayerTimer.isRunning ? theme.primary : theme.textMuted }]}>
-              {prayerTimer.isRunning
-                ? isTamil
-                  ? 'தேவ சமூகத்தில் காத்திருத்தல்...'
-                  : 'Abiding in His Presence...'
-                : prayerTimer.secondsLeft === 0
-                ? isTamil
-                  ? 'ஜெபம் நிறைவுற்றது! ஆமென்.'
-                  : 'Amen! Prayer Completed.'
-                : isTamil
-                ? 'தொடங்கத் தயாராக உள்ளது'
-                : 'Ready for Prayer'}
-            </Text>
+          {/* Header */}
+          <View style={styles.header}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Sparkles size={18} color={theme.primary} />
+              <Text style={[styles.headerTitle, { color: theme.text }]}>
+                {isTamil ? 'அமைதியான தனி ஜெப நேரம்' : 'Quiet Time & Prayer Sanctuary'}
+              </Text>
+            </View>
+            <TouchableOpacity onPress={onClose} style={[styles.closeBtn, { backgroundColor: theme.card }]}>
+              <X size={20} color={theme.textMuted} />
+            </TouchableOpacity>
           </View>
 
-          {/* Scripture Encouragement Box */}
-          <View style={[styles.promptCard, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}>
-            <Heart size={18} color={theme.primary} style={{ alignSelf: 'center', marginBottom: 8 }} />
-            <Text style={[styles.promptText, { color: theme.text }]}>
-              {isTamil ? currentPrompt.ta : currentPrompt.en}
-            </Text>
+          {/* Minutes Selector */}
+          {!prayerTimer.isRunning && prayerTimer.secondsLeft === prayerTimer.totalSeconds && (
+            <View style={styles.durationSelector}>
+              {[5, 10, 15, 30].map((mins) => {
+                const isSelected = prayerTimer.selectedMinutes === mins;
+                return (
+                  <TouchableOpacity
+                    key={mins}
+                    style={[
+                      styles.durationChip,
+                      {
+                        backgroundColor: isSelected ? theme.primary : theme.card,
+                        borderColor: isSelected ? theme.primary : theme.cardBorder,
+                      },
+                    ]}
+                    onPress={() => resetPrayerTimer(mins)}
+                  >
+                    <Text style={[styles.durationChipText, { color: isSelected ? '#000' : theme.text }]}>
+                      {mins} {isTamil ? 'நிமி' : 'min'}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          )}
+
+          {/* Center Timer Display */}
+          <View style={styles.centerSection}>
+            <View
+              style={[
+                styles.timerRing,
+                {
+                  borderColor: prayerTimer.isRunning ? theme.primary : theme.glassBorder,
+                  backgroundColor: theme.glassSurface,
+                  shadowColor: theme.primary,
+                  shadowOpacity: prayerTimer.isRunning ? 0.35 : 0.05,
+                  shadowRadius: 20,
+                },
+              ]}
+            >
+              <Text style={[styles.timeDigits, { color: theme.text }]}>{formatTime(prayerTimer.secondsLeft)}</Text>
+              <Text style={[styles.timerStatus, { color: prayerTimer.isRunning ? theme.primary : theme.textMuted }]}>
+                {prayerTimer.isRunning
+                  ? isTamil
+                    ? 'தேவ சமூகத்தில் காத்திருத்தல்...'
+                    : 'Abiding in His Presence...'
+                  : prayerTimer.secondsLeft === 0
+                    ? isTamil
+                      ? 'ஜெபம் நிறைவுற்றது! ஆமென்.'
+                      : 'Amen! Prayer Completed.'
+                    : isTamil
+                      ? 'தொடங்கத் தயாராக உள்ளது'
+                      : 'Ready for Prayer'}
+              </Text>
+            </View>
+
+            {/* Scripture Encouragement Box */}
+            <View style={[styles.promptCard, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}>
+              <Heart size={18} color={theme.primary} style={{ alignSelf: 'center', marginBottom: 8 }} />
+              <Text style={[styles.promptText, { color: theme.text }]}>
+                {isTamil ? currentPrompt.ta : currentPrompt.en}
+              </Text>
+            </View>
           </View>
-        </View>
 
-        {/* Controls */}
-        <View style={styles.controlsRow}>
-          <TouchableOpacity
-            style={[styles.controlBtnSecondary, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
-            onPress={() => resetPrayerTimer(prayerTimer.selectedMinutes)}
-          >
-            <RotateCcw size={22} color={theme.textMuted} />
-          </TouchableOpacity>
+          {/* Controls */}
+          <View style={styles.controlsRow}>
+            <TouchableOpacity
+              style={[styles.controlBtnSecondary, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
+              onPress={() => resetPrayerTimer(prayerTimer.selectedMinutes)}
+            >
+              <RotateCcw size={22} color={theme.textMuted} />
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[
-              styles.playBtn,
-              {
-                backgroundColor: theme.primary,
-                shadowColor: theme.primary,
-                shadowOpacity: 0.4,
-                shadowRadius: 10,
-              },
-            ]}
-            onPress={handleToggleRunning}
-          >
-            {prayerTimer.isRunning ? (
-              <Pause size={30} color="#000" />
-            ) : (
-              <Play size={30} color="#000" style={{ marginLeft: 4 }} />
-            )}
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.playBtn,
+                {
+                  backgroundColor: theme.primary,
+                  shadowColor: theme.primary,
+                  shadowOpacity: 0.4,
+                  shadowRadius: 10,
+                },
+              ]}
+              onPress={handleToggleRunning}
+            >
+              {prayerTimer.isRunning ? (
+                <Pause size={30} color="#000" />
+              ) : (
+                <Play size={30} color="#000" style={{ marginLeft: 4 }} />
+              )}
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[styles.controlBtnSecondary, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
-            onPress={() => setPromptIndex((prev) => (prev + 1) % PRAYER_PROMPTS.length)}
-          >
-            <Sparkles size={22} color={theme.primary} />
-          </TouchableOpacity>
-        </View>
+            <TouchableOpacity
+              style={[styles.controlBtnSecondary, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
+              onPress={() => setPromptIndex((prev) => (prev + 1) % PRAYER_PROMPTS.length)}
+            >
+              <Sparkles size={22} color={theme.primary} />
+            </TouchableOpacity>
+          </View>
         </SafeAreaView>
       </GlassBackdrop>
+      </SwipeBackView>
     </Modal>
   );
 };

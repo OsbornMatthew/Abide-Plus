@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useApp } from '../../context/AppContext';
 import { GlassBackdrop } from '../common/GlassBackdrop';
+import { SwipeBackView } from '../common/SwipeBackView';
 import { BibleBook, VerseNote } from '../../types/spiritual';
 import {
   X,
@@ -158,335 +159,339 @@ export const BibleReaderModal: React.FC<BibleReaderModalProps> = ({
     setManualNoteInput('');
   };
 
+  if (!visible) return null;
+
   return (
     <Modal visible={visible} animationType="slide" transparent={false} onRequestClose={onClose}>
+      <SwipeBackView onSwipeBack={() => (showNoteEditor ? setShowNoteEditor(false) : onClose())}>
       <GlassBackdrop>
         <SafeAreaView style={styles.container}>
           {/* Top App Bar */}
           <View style={[styles.topBar, { backgroundColor: theme.glassTabBar, borderBottomColor: theme.glassBorder }]}>
-          <TouchableOpacity onPress={onClose} style={[styles.backBtn, { backgroundColor: theme.cardAlt }]}>
-            <X size={18} color={theme.text} />
-          </TouchableOpacity>
+            <TouchableOpacity onPress={onClose} style={[styles.backBtn, { backgroundColor: theme.cardAlt }]}>
+              <X size={18} color={theme.text} />
+            </TouchableOpacity>
 
-          <View style={styles.bookTitleCol}>
-            <Text style={[styles.topBookTitle, { color: theme.text }]} numberOfLines={1}>
-              {isTamil ? liveBook.nameTa : liveBook.nameEn} {currentChapter}
-            </Text>
-            <Text style={[styles.topTranslationSub, { color: theme.primary }]}>
-              {isTamil ? liveBook.nameEn : liveBook.nameTa} • {isTamil ? `${currentChapter}-ம் அதிகாரம்` : `Chapter ${currentChapter}`}
-            </Text>
+            <View style={styles.bookTitleCol}>
+              <Text style={[styles.topBookTitle, { color: theme.text }]} numberOfLines={1}>
+                {isTamil ? liveBook.nameTa : liveBook.nameEn} {currentChapter}
+              </Text>
+              <Text style={[styles.topTranslationSub, { color: theme.primary }]}>
+                {isTamil ? liveBook.nameEn : liveBook.nameTa} • {isTamil ? `${currentChapter}-ம் அதிகாரம்` : `Chapter ${currentChapter}`}
+              </Text>
+            </View>
+
+            <View style={styles.topRightControls}>
+              {/* SINGLE '+' ICON TO MANUALLY ADD VERSE & NOTE */}
+              <TouchableOpacity
+                style={[styles.makeNoteBtn, { backgroundColor: theme.primary }]}
+                onPress={handleOpenNewNote}
+                activeOpacity={0.8}
+              >
+                <Plus size={15} color="#000" />
+                <Text style={styles.makeNoteBtnText}>{isTamil ? 'குறிப்பு' : 'Add Note'}</Text>
+              </TouchableOpacity>
+
+              {/* Font size adjustments */}
+              <TouchableOpacity
+                style={[styles.fontBtn, { backgroundColor: theme.cardAlt }]}
+                onPress={() => setFontSize((f) => Math.max(13, f - 2))}
+              >
+                <Text style={[styles.fontBtnText, { color: theme.text }]}>A-</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.fontBtn, { backgroundColor: theme.cardAlt }]}
+                onPress={() => setFontSize((f) => Math.min(22, f + 2))}
+              >
+                <Text style={[styles.fontBtnText, { color: theme.text }]}>A+</Text>
+              </TouchableOpacity>
+
+              {/* Share */}
+              <TouchableOpacity onPress={handleShareChapter} style={[styles.actionIconBtn, { backgroundColor: theme.cardAlt }]}>
+                <Share2 size={14} color={theme.primary} />
+              </TouchableOpacity>
+            </View>
           </View>
 
-          <View style={styles.topRightControls}>
-            {/* SINGLE '+' ICON TO MANUALLY ADD VERSE & NOTE */}
-            <TouchableOpacity
-              style={[styles.makeNoteBtn, { backgroundColor: theme.primary }]}
-              onPress={handleOpenNewNote}
-              activeOpacity={0.8}
-            >
-              <Plus size={15} color="#000" />
-              <Text style={styles.makeNoteBtnText}>{isTamil ? 'குறிப்பு' : 'Add Note'}</Text>
-            </TouchableOpacity>
+          {/* Chapter Workspace Body */}
+          <ScrollView style={styles.scrollView} contentContainerStyle={styles.scriptureScrollContent} showsVerticalScrollIndicator={false}>
+            {/* Chapter Header Card */}
+            <View style={[styles.chapterHeaderCard, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}>
+              <BookOpen size={20} color={theme.primary} style={{ marginBottom: 4 }} />
+              <Text style={[styles.chapterHeadingText, { color: theme.text }]}>
+                {isTamil ? liveBook.nameTa : liveBook.nameEn}
+              </Text>
+              <Text style={[styles.chapterNumberBig, { color: theme.primary }]}>
+                {isTamil ? `${currentChapter}-ம் அதிகாரம்` : `Chapter ${currentChapter}`}
+              </Text>
+            </View>
 
-            {/* Font size adjustments */}
-            <TouchableOpacity
-              style={[styles.fontBtn, { backgroundColor: theme.cardAlt }]}
-              onPress={() => setFontSize((f) => Math.max(13, f - 2))}
-            >
-              <Text style={[styles.fontBtnText, { color: theme.text }]}>A-</Text>
-            </TouchableOpacity>
+            {/* User's Manual Verses & Notes List for this Chapter */}
+            {chapterNotes.length > 0 ? (
+              <View style={styles.notesListContainer}>
+                {chapterNotes.map((item) => (
+                  <View
+                    key={item.id}
+                    style={[
+                      styles.manualVerseCard,
+                      {
+                        backgroundColor: theme.glassSurface,
+                        borderColor: theme.glassBorder,
+                        borderLeftColor: item.colorHighlight || theme.primary,
+                        borderLeftWidth: 3,
+                      },
+                    ]}
+                  >
+                    <View style={styles.verseCardHeader}>
+                      <View style={styles.refPill}>
+                        <Text style={[styles.verseRefTitle, { color: item.colorHighlight || theme.primary }]}>
+                          📖 {item.verseRefEn || `${liveBook.nameEn} ${currentChapter}`}
+                        </Text>
+                      </View>
 
-            <TouchableOpacity
-              style={[styles.fontBtn, { backgroundColor: theme.cardAlt }]}
-              onPress={() => setFontSize((f) => Math.min(22, f + 2))}
-            >
-              <Text style={[styles.fontBtnText, { color: theme.text }]}>A+</Text>
-            </TouchableOpacity>
+                      <View style={styles.cardActionsRow}>
+                        <TouchableOpacity onPress={() => handleEditNote(item)} style={styles.actionSmallBtn}>
+                          <Edit2 size={13} color={theme.textMuted} />
+                        </TouchableOpacity>
+                        <TouchableOpacity onPress={() => deleteVerseNote(item.id)} style={styles.actionSmallBtn}>
+                          <Trash2 size={13} color={theme.textMuted} />
+                        </TouchableOpacity>
+                      </View>
+                    </View>
 
-            {/* Share */}
-            <TouchableOpacity onPress={handleShareChapter} style={[styles.actionIconBtn, { backgroundColor: theme.cardAlt }]}>
-              <Share2 size={14} color={theme.primary} />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Chapter Workspace Body */}
-        <ScrollView style={styles.scrollView} contentContainerStyle={styles.scriptureScrollContent} showsVerticalScrollIndicator={false}>
-          {/* Chapter Header Card */}
-          <View style={[styles.chapterHeaderCard, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}>
-            <BookOpen size={20} color={theme.primary} style={{ marginBottom: 4 }} />
-            <Text style={[styles.chapterHeadingText, { color: theme.text }]}>
-              {isTamil ? liveBook.nameTa : liveBook.nameEn}
-            </Text>
-            <Text style={[styles.chapterNumberBig, { color: theme.primary }]}>
-              {isTamil ? `${currentChapter}-ம் அதிகாரம்` : `Chapter ${currentChapter}`}
-            </Text>
-          </View>
-
-          {/* User's Manual Verses & Notes List for this Chapter */}
-          {chapterNotes.length > 0 ? (
-            <View style={styles.notesListContainer}>
-              {chapterNotes.map((item) => (
-                <View
-                  key={item.id}
-                  style={[
-                    styles.manualVerseCard,
-                    {
-                      backgroundColor: theme.glassSurface,
-                      borderColor: theme.glassBorder,
-                      borderLeftColor: item.colorHighlight || theme.primary,
-                      borderLeftWidth: 3,
-                    },
-                  ]}
-                >
-                  <View style={styles.verseCardHeader}>
-                    <View style={styles.refPill}>
-                      <Text style={[styles.verseRefTitle, { color: item.colorHighlight || theme.primary }]}>
-                        📖 {item.verseRefEn || `${liveBook.nameEn} ${currentChapter}`}
+                    {/* Optional Manual Verse text */}
+                    {item.verseText ? (
+                      <Text
+                        style={[
+                          styles.manualVerseText,
+                          {
+                            color: theme.text,
+                            fontSize,
+                            lineHeight: fontSize * 1.55,
+                          },
+                        ]}
+                      >
+                        "{item.verseText}"
                       </Text>
-                    </View>
+                    ) : null}
 
-                    <View style={styles.cardActionsRow}>
-                      <TouchableOpacity onPress={() => handleEditNote(item)} style={styles.actionSmallBtn}>
-                        <Edit2 size={13} color={theme.textMuted} />
-                      </TouchableOpacity>
-                      <TouchableOpacity onPress={() => deleteVerseNote(item.id)} style={styles.actionSmallBtn}>
-                        <Trash2 size={13} color={theme.textMuted} />
-                      </TouchableOpacity>
-                    </View>
+                    {/* Study Reflection / Notes */}
+                    {item.noteText ? (
+                      <View style={[styles.noteContentBox, { backgroundColor: theme.glassInner }]}>
+                        <Text style={[styles.noteBodyText, { color: theme.textLight, fontSize: fontSize - 1 }]}>
+                          {item.noteText}
+                        </Text>
+                      </View>
+                    ) : null}
                   </View>
+                ))}
 
-                  {/* Optional Manual Verse text */}
-                  {item.verseText ? (
-                    <Text
-                      style={[
-                        styles.manualVerseText,
-                        {
-                          color: theme.text,
-                          fontSize,
-                          lineHeight: fontSize * 1.55,
-                        },
-                      ]}
-                    >
-                      "{item.verseText}"
-                    </Text>
-                  ) : null}
-
-                  {/* Study Reflection / Notes */}
-                  {item.noteText ? (
-                    <View style={[styles.noteContentBox, { backgroundColor: theme.glassInner }]}>
-                      <Text style={[styles.noteBodyText, { color: theme.textLight, fontSize: fontSize - 1 }]}>
-                        {item.noteText}
-                      </Text>
-                    </View>
-                  ) : null}
-                </View>
-              ))}
-
-              {/* Add another note button (clean without duplicate +) */}
-              <TouchableOpacity
-                style={[styles.addAnotherBtn, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
-                onPress={handleOpenNewNote}
-              >
-                <Plus size={15} color={theme.primary} />
-                <Text style={[styles.addAnotherText, { color: theme.primary }]}>
-                  {isTamil ? 'மேலும் ஒரு வசனம் / குறிப்பு சேர்க்க' : 'Add Another Verse / Note'}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          ) : (
-            /* Clean Blank Workspace */
-            <View style={[styles.blankCanvasCard, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}>
-              <PenTool size={36} color={theme.primary} style={{ opacity: 0.8, marginBottom: 8 }} />
-              <Text style={[styles.blankTitle, { color: theme.text }]}>
-                {isTamil ? 'வெற்று பக்கத்தில் குறிப்பு எழுதுக' : 'Blank Chapter Canvas'}
-              </Text>
-              <Text style={[styles.blankSub, { color: theme.textMuted }]}>
-                {isTamil
-                  ? `இந்த ${liveBook.nameTa} ${currentChapter}-ம் அதிகாரத்திற்கான வசனங்கள் (எ.கா. Genesis 1:1, Genesis 1:30) மற்றும் உமது தியானக் குறிப்புகளைச் சேர்க்கவும்.`
-                  : `Record Scripture verses (e.g. Genesis 1:1, Genesis 1:30) and your study notes for ${liveBook.nameEn} ${currentChapter}.`}
-              </Text>
-
-              <TouchableOpacity
-                style={[styles.blankCtaBtn, { backgroundColor: theme.primary }]}
-                onPress={handleOpenNewNote}
-                activeOpacity={0.85}
-              >
-                <Plus size={16} color="#000" />
-                <Text style={styles.blankCtaBtnText}>
-                  {isTamil ? 'வசனம் & குறிப்பு எழுத' : 'Write Verse & Note'}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
-
-          {/* Bottom Completion Action & Pagination */}
-          <View style={styles.bottomReaderActions}>
-            <TouchableOpacity
-              style={[
-                styles.markReadBtn,
-                {
-                  backgroundColor: isRead ? theme.primary : theme.glassSurface,
-                  borderColor: theme.primary,
-                  borderWidth: 1.5,
-                  borderRadius: borderRadius.pill,
-                },
-              ]}
-              onPress={() => toggleChapterRead(liveBook.id, currentChapter)}
-              activeOpacity={0.8}
-            >
-              <CheckCircle2 size={16} color={isRead ? '#090A0E' : theme.primary} />
-              <Text style={[styles.markReadBtnText, { color: isRead ? '#090A0E' : theme.text, fontWeight: '800' }]}>
-                {isRead
-                  ? isTamil
-                    ? 'வாசித்து முடிக்கப்பட்டது ✓ (நீக்க மீண்டும் தட்டவும்)'
-                    : 'Chapter Completed ✓ (Tap again to Unmark)'
-                  : isTamil
-                  ? 'அதிகாரத்தை முடித்ததாகக் குறிக்க'
-                  : 'Mark Chapter as Read'}
-              </Text>
-            </TouchableOpacity>
-
-            <View style={styles.chapterPaginationRow}>
-              <TouchableOpacity
-                style={[
-                  styles.pageBtn,
-                  { backgroundColor: theme.card, borderColor: theme.cardBorder },
-                  currentChapter <= 1 && { opacity: 0.4 },
-                ]}
-                disabled={currentChapter <= 1}
-                onPress={() => setCurrentChapter((c) => Math.max(1, c - 1))}
-              >
-                <ChevronLeft size={16} color={theme.text} />
-                <Text style={[styles.pageBtnText, { color: theme.text }]}>
-                  {isTamil ? 'முந்தைய அதிகாரம்' : 'Prev Chapter'}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[
-                  styles.pageBtn,
-                  { backgroundColor: theme.card, borderColor: theme.cardBorder },
-                  currentChapter >= liveBook.totalChapters && { opacity: 0.4 },
-                ]}
-                disabled={currentChapter >= liveBook.totalChapters}
-                onPress={() => setCurrentChapter((c) => Math.min(liveBook.totalChapters, c + 1))}
-              >
-                <Text style={[styles.pageBtnText, { color: theme.text }]}>
-                  {isTamil ? 'அடுத்த அதிகாரம்' : 'Next Chapter'}
-                </Text>
-                <ChevronRight size={16} color={theme.text} />
-              </TouchableOpacity>
-            </View>
-          </View>
-        </ScrollView>
-
-        {/* MANUAL VERSE & NOTE MODAL */}
-        <Modal
-          visible={showNoteEditor}
-          animationType="slide"
-          transparent
-          onRequestClose={() => setShowNoteEditor(false)}
-        >
-          <View style={[styles.modalBackdrop, { backgroundColor: theme.modalBackdrop }]}>
-            <View style={[styles.noteModalCard, { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder }]}>
-              {/* Modal Header */}
-              <View style={styles.noteModalHeader}>
-                <Text style={[styles.noteModalTitle, { color: theme.text }]}>
-                  {editingNoteId
-                    ? isTamil
-                      ? 'குறிப்பைத் திருத்துக'
-                      : 'Edit Verse & Note'
-                    : isTamil
-                    ? 'வசனம் & குறிப்பு சேர்க்க'
-                    : 'Add Verse & Note'}
-                </Text>
-                <TouchableOpacity onPress={() => setShowNoteEditor(false)}>
-                  <X size={18} color={theme.textMuted} />
+                {/* Add another note button (clean without duplicate +) */}
+                <TouchableOpacity
+                  style={[styles.addAnotherBtn, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
+                  onPress={handleOpenNewNote}
+                >
+                  <Plus size={15} color={theme.primary} />
+                  <Text style={[styles.addAnotherText, { color: theme.primary }]}>
+                    {isTamil ? 'மேலும் ஒரு வசனம் / குறிப்பு சேர்க்க' : 'Add Another Verse / Note'}
+                  </Text>
                 </TouchableOpacity>
               </View>
-
-              <ScrollView showsVerticalScrollIndicator={false}>
-                {/* Manual Reference (e.g. Genesis 1:1, Genesis 1:30) */}
-                <Text style={[styles.fieldLabel, { color: theme.textMuted }]}>
-                  {isTamil ? 'வேத வசனக் குறிப்பு (Scripture Reference):' : 'Scripture Reference:'}
+            ) : (
+              /* Clean Blank Workspace */
+              <View style={[styles.blankCanvasCard, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}>
+                <PenTool size={36} color={theme.primary} style={{ opacity: 0.8, marginBottom: 8 }} />
+                <Text style={[styles.blankTitle, { color: theme.text }]}>
+                  {isTamil ? 'வெற்று பக்கத்தில் குறிப்பு எழுதுக' : 'Blank Chapter Canvas'}
                 </Text>
-                <TextInput
-                  style={[styles.referenceTextInput, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder, color: theme.text }]}
-                  value={manualReferenceInput}
-                  onChangeText={setManualReferenceInput}
-                  placeholder={`e.g. ${liveBook.nameEn} ${currentChapter}:1 or ${liveBook.nameEn} ${currentChapter}:30`}
-                  placeholderTextColor={theme.textMuted}
-                  autoFocus
-                />
-
-                {/* Optional Scripture Verse Text */}
-                <Text style={[styles.fieldLabel, { color: theme.textMuted }]}>
-                  {isTamil ? 'வேத வசனம் (Scripture Verse Text - விருப்பமானது):' : 'Scripture Verse Text (Optional):'}
+                <Text style={[styles.blankSub, { color: theme.textMuted }]}>
+                  {isTamil
+                    ? `இந்த ${liveBook.nameTa} ${currentChapter}-ம் அதிகாரத்திற்கான வசனங்கள் (எ.கா. Genesis 1:1, Genesis 1:30) மற்றும் உமது தியானக் குறிப்புகளைச் சேர்க்கவும்.`
+                    : `Record Scripture verses (e.g. Genesis 1:1, Genesis 1:30) and your study notes for ${liveBook.nameEn} ${currentChapter}.`}
                 </Text>
-                <TextInput
-                  style={[styles.verseTextInputArea, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder, color: theme.text }]}
-                  placeholder={isTamil ? 'வசனத்தை தட்டச்சு செய்க...' : 'Type scripture verse text...'}
-                  placeholderTextColor={theme.textMuted}
-                  multiline
-                  numberOfLines={2}
-                  value={manualVerseTextInput}
-                  onChangeText={setManualVerseTextInput}
-                />
 
-                {/* Highlight Color Picker */}
-                <Text style={[styles.fieldLabel, { color: theme.textMuted }]}>
-                  {isTamil ? 'வண்ணக் குறிப்பான்:' : 'Highlight Color:'}
+                <TouchableOpacity
+                  style={[styles.blankCtaBtn, { backgroundColor: theme.primary }]}
+                  onPress={handleOpenNewNote}
+                  activeOpacity={0.85}
+                >
+                  <Plus size={16} color="#000" />
+                  <Text style={styles.blankCtaBtnText}>
+                    {isTamil ? 'வசனம் & குறிப்பு எழுத' : 'Write Verse & Note'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {/* Bottom Completion Action & Pagination */}
+            <View style={styles.bottomReaderActions}>
+              <TouchableOpacity
+                style={[
+                  styles.markReadBtn,
+                  {
+                    backgroundColor: isRead ? theme.primary : theme.glassSurface,
+                    borderColor: theme.primary,
+                    borderWidth: 1.5,
+                    borderRadius: borderRadius.pill,
+                  },
+                ]}
+                onPress={() => toggleChapterRead(liveBook.id, currentChapter)}
+                activeOpacity={0.8}
+              >
+                <CheckCircle2 size={16} color={isRead ? '#090A0E' : theme.primary} />
+                <Text style={[styles.markReadBtnText, { color: isRead ? '#090A0E' : theme.text, fontWeight: '800' }]}>
+                  {isRead
+                    ? isTamil
+                      ? 'வாசித்து முடிக்கப்பட்டது ✓ (நீக்க மீண்டும் தட்டவும்)'
+                      : 'Chapter Completed ✓ (Tap again to Unmark)'
+                    : isTamil
+                      ? 'அதிகாரத்தை முடித்ததாகக் குறிக்க'
+                      : 'Mark Chapter as Read'}
                 </Text>
-                <View style={styles.colorPickerRow}>
-                  {['#F59E0B', '#10B981', '#38BDF8', '#8B5CF6', '#EC4899'].map((c) => (
-                    <TouchableOpacity
-                      key={c}
-                      style={[
-                        styles.colorDot,
-                        { backgroundColor: c },
-                        selectedHighlightColor === c && styles.colorDotSelected,
-                      ]}
-                      onPress={() => setSelectedHighlightColor(c)}
-                    />
-                  ))}
-                </View>
+              </TouchableOpacity>
 
-                {/* Note Textarea */}
-                <Text style={[styles.fieldLabel, { color: theme.textMuted }]}>
-                  {isTamil ? 'உமது தியானக் குறிப்பு (Study Note / Reflection):' : 'Your Study Note / Reflection:'}
-                </Text>
-                <TextInput
-                  style={[styles.noteInputArea, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder, color: theme.text }]}
-                  placeholder={isTamil ? 'இந்த வசனத்தின் தியானக் குறிப்பை எழுதவும்...' : 'Type your personal reflection or study notes...'}
-                  placeholderTextColor={theme.textMuted}
-                  multiline
-                  numberOfLines={4}
-                  value={manualNoteInput}
-                  onChangeText={setManualNoteInput}
-                />
+              <View style={styles.chapterPaginationRow}>
+                <TouchableOpacity
+                  style={[
+                    styles.pageBtn,
+                    { backgroundColor: theme.card, borderColor: theme.cardBorder },
+                    currentChapter <= 1 && { opacity: 0.4 },
+                  ]}
+                  disabled={currentChapter <= 1}
+                  onPress={() => setCurrentChapter((c) => Math.max(1, c - 1))}
+                >
+                  <ChevronLeft size={16} color={theme.text} />
+                  <Text style={[styles.pageBtnText, { color: theme.text }]}>
+                    {isTamil ? 'முந்தைய அதிகாரம்' : 'Prev Chapter'}
+                  </Text>
+                </TouchableOpacity>
 
-                {/* Save Button */}
-                <View style={styles.noteActionButtons}>
-                  <TouchableOpacity style={[styles.saveNoteBtn, { backgroundColor: theme.primary }]} onPress={handleSaveManualNote}>
-                    <Check size={16} color="#000" />
-                    <Text style={styles.saveNoteBtnText}>
-                      {editingNoteId
-                        ? isTamil
-                          ? 'புதுப்பிக்க'
-                          : 'Update Note'
-                        : isTamil
-                        ? 'சேமிக்கவும்'
-                        : 'Save Note'}
-                    </Text>
+                <TouchableOpacity
+                  style={[
+                    styles.pageBtn,
+                    { backgroundColor: theme.card, borderColor: theme.cardBorder },
+                    currentChapter >= liveBook.totalChapters && { opacity: 0.4 },
+                  ]}
+                  disabled={currentChapter >= liveBook.totalChapters}
+                  onPress={() => setCurrentChapter((c) => Math.min(liveBook.totalChapters, c + 1))}
+                >
+                  <Text style={[styles.pageBtnText, { color: theme.text }]}>
+                    {isTamil ? 'அடுத்த அதிகாரம்' : 'Next Chapter'}
+                  </Text>
+                  <ChevronRight size={16} color={theme.text} />
+                </TouchableOpacity>
+              </View>
+            </View>
+          </ScrollView>
+
+          {/* MANUAL VERSE & NOTE MODAL */}
+          <Modal
+            visible={showNoteEditor}
+            animationType="slide"
+            transparent
+            onRequestClose={() => setShowNoteEditor(false)}
+          >
+            <View style={[styles.modalBackdrop, { backgroundColor: theme.modalBackdrop }]}>
+              <View style={[styles.noteModalCard, { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder }]}>
+                {/* Modal Header */}
+                <View style={styles.noteModalHeader}>
+                  <Text style={[styles.noteModalTitle, { color: theme.text }]}>
+                    {editingNoteId
+                      ? isTamil
+                        ? 'குறிப்பைத் திருத்துக'
+                        : 'Edit Verse & Note'
+                      : isTamil
+                        ? 'வசனம் & குறிப்பு சேர்க்க'
+                        : 'Add Verse & Note'}
+                  </Text>
+                  <TouchableOpacity onPress={() => setShowNoteEditor(false)}>
+                    <X size={18} color={theme.textMuted} />
                   </TouchableOpacity>
                 </View>
-              </ScrollView>
+
+                <ScrollView showsVerticalScrollIndicator={false}>
+                  {/* Manual Reference (e.g. Genesis 1:1, Genesis 1:30) */}
+                  <Text style={[styles.fieldLabel, { color: theme.textMuted }]}>
+                    {isTamil ? 'வேத வசனக் குறிப்பு (Scripture Reference):' : 'Scripture Reference:'}
+                  </Text>
+                  <TextInput
+                    style={[styles.referenceTextInput, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder, color: theme.text }]}
+                    value={manualReferenceInput}
+                    onChangeText={setManualReferenceInput}
+                    placeholder={`e.g. ${liveBook.nameEn} ${currentChapter}:1 or ${liveBook.nameEn} ${currentChapter}:30`}
+                    placeholderTextColor={theme.textMuted}
+                    autoFocus
+                  />
+
+                  {/* Optional Scripture Verse Text */}
+                  <Text style={[styles.fieldLabel, { color: theme.textMuted }]}>
+                    {isTamil ? 'வேத வசனம் (Scripture Verse Text - விருப்பமானது):' : 'Scripture Verse Text (Optional):'}
+                  </Text>
+                  <TextInput
+                    style={[styles.verseTextInputArea, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder, color: theme.text }]}
+                    placeholder={isTamil ? 'வசனத்தை தட்டச்சு செய்க...' : 'Type scripture verse text...'}
+                    placeholderTextColor={theme.textMuted}
+                    multiline
+                    numberOfLines={2}
+                    value={manualVerseTextInput}
+                    onChangeText={setManualVerseTextInput}
+                  />
+
+                  {/* Highlight Color Picker */}
+                  <Text style={[styles.fieldLabel, { color: theme.textMuted }]}>
+                    {isTamil ? 'வண்ணக் குறிப்பான்:' : 'Highlight Color:'}
+                  </Text>
+                  <View style={styles.colorPickerRow}>
+                    {['#F59E0B', '#10B981', '#38BDF8', '#8B5CF6', '#EC4899'].map((c) => (
+                      <TouchableOpacity
+                        key={c}
+                        style={[
+                          styles.colorDot,
+                          { backgroundColor: c },
+                          selectedHighlightColor === c && styles.colorDotSelected,
+                        ]}
+                        onPress={() => setSelectedHighlightColor(c)}
+                      />
+                    ))}
+                  </View>
+
+                  {/* Note Textarea */}
+                  <Text style={[styles.fieldLabel, { color: theme.textMuted }]}>
+                    {isTamil ? 'உமது தியானக் குறிப்பு (Study Note / Reflection):' : 'Your Study Note / Reflection:'}
+                  </Text>
+                  <TextInput
+                    style={[styles.noteInputArea, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder, color: theme.text }]}
+                    placeholder={isTamil ? 'இந்த வசனத்தின் தியானக் குறிப்பை எழுதவும்...' : 'Type your personal reflection or study notes...'}
+                    placeholderTextColor={theme.textMuted}
+                    multiline
+                    numberOfLines={4}
+                    value={manualNoteInput}
+                    onChangeText={setManualNoteInput}
+                  />
+
+                  {/* Save Button */}
+                  <View style={styles.noteActionButtons}>
+                    <TouchableOpacity style={[styles.saveNoteBtn, { backgroundColor: theme.primary }]} onPress={handleSaveManualNote}>
+                      <Check size={16} color="#000" />
+                      <Text style={styles.saveNoteBtnText}>
+                        {editingNoteId
+                          ? isTamil
+                            ? 'புதுப்பிக்க'
+                            : 'Update Note'
+                          : isTamil
+                            ? 'சேமிக்கவும்'
+                            : 'Save Note'}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                </ScrollView>
+              </View>
             </View>
-          </View>
-        </Modal>
+          </Modal>
         </SafeAreaView>
       </GlassBackdrop>
+      </SwipeBackView>
     </Modal>
   );
 };

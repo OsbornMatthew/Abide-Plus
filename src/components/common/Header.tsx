@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Modal, Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { useApp } from '../../context/AppContext';
+import { useBackNavigation } from '../../context/BackNavigationContext';
 import { AuthScreen } from '../../screens/AuthScreen';
 import { AccountDetailsModal } from '../modals/AccountDetailsModal';
 import { Moon, Sun, User } from 'lucide-react-native';
@@ -24,11 +25,27 @@ export const Header: React.FC<HeaderProps> = ({
   leftSlot,
 }) => {
   const { theme, settings, toggleTheme, toggleLanguage, user } = useApp();
+  const { registerBackHandler } = useBackNavigation();
   const insets = useSafeAreaInsets();
   const isTamil = settings.displayLanguage === 'ta';
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showAccountModal, setShowAccountModal] = useState(false);
   const profilePhotoUri = user ? user.photoURL : settings.profilePhotoUri;
+
+  useEffect(() => {
+    if (!showAuthModal && !showAccountModal) return;
+    return registerBackHandler(() => {
+      if (showAuthModal) {
+        setShowAuthModal(false);
+        return true;
+      }
+      if (showAccountModal) {
+        setShowAccountModal(false);
+        return true;
+      }
+      return false;
+    });
+  }, [registerBackHandler, showAuthModal, showAccountModal]);
 
   const renderLangChip = (label: string, active: boolean) => (
     <View style={styles.langSegmentChip} collapsable={false}>

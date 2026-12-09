@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -7,7 +7,9 @@ import {
   TouchableOpacity,
   Modal,
 } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
+import { useBackNavigation } from '../context/BackNavigationContext';
 import { Header } from '../components/common/Header';
 import { GlassBackdrop } from '../components/common/GlassBackdrop';
 import { GlassCard } from '../components/common/GlassCard';
@@ -29,6 +31,8 @@ import { spacing, borderRadius } from '../theme/spacing';
 import { formatDateDDMMYYYY, parseDateToISO, getTodayDDMMYYYY } from '../utils/dateUtils';
 
 export const FinanceScreen: React.FC = React.memo(() => {
+  const isFocused = useIsFocused();
+  const { registerBackHandler } = useBackNavigation();
   const { theme, settings, transactions, deleteTransaction } = useApp();
   const isTamil = settings.displayLanguage === 'ta';
   const currencySym = settings.currency.symbol;
@@ -39,10 +43,45 @@ export const FinanceScreen: React.FC = React.memo(() => {
   });
 
   const [activeFilter, setActiveFilter] = useState<'all' | 'income' | 'expense' | 'giving' | 'savings'>('all');
+  const filterHistoryRef = useRef<Array<'all' | 'income' | 'expense' | 'giving' | 'savings'>>(['all']);
   const [showFabMenu, setShowFabMenu] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [modalDefaultType, setModalDefaultType] = useState<TransactionType>('expense');
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
+
+  const switchFinanceFilter = useCallback((nextFilter: 'all' | 'income' | 'expense' | 'giving' | 'savings') => {
+    setActiveFilter((prev) => {
+      if (prev === nextFilter) return prev;
+      const hist = filterHistoryRef.current;
+      if (hist[hist.length - 1] !== nextFilter) {
+        filterHistoryRef.current = [...hist.slice(-9), nextFilter];
+      }
+      return nextFilter;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!isFocused) return;
+    return registerBackHandler(() => {
+      if (showAddModal) {
+        setShowAddModal(false);
+        setEditingTransaction(null);
+        return true;
+      }
+      if (showFabMenu) {
+        setShowFabMenu(false);
+        return true;
+      }
+      if (filterHistoryRef.current.length > 1) {
+        const nextHist = filterHistoryRef.current.slice(0, -1);
+        const prevFilter = nextHist[nextHist.length - 1] || 'all';
+        filterHistoryRef.current = nextHist;
+        setActiveFilter(prevFilter);
+        return true;
+      }
+      return false;
+    });
+  }, [isFocused, registerBackHandler, showAddModal, showFabMenu]);
 
   const handlePrevMonth = () => {
     setCurrentViewDate((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1));
@@ -355,7 +394,7 @@ export const FinanceScreen: React.FC = React.memo(() => {
                     borderColor: isSel ? theme.pillActiveBg : theme.glassBorder,
                   },
                 ]}
-                onPress={() => setActiveFilter(pill.key)}
+                onPress={() => switchFinanceFilter(pill.key)}
                 activeOpacity={0.82}
               >
                 <Text

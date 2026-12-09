@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,7 +8,10 @@ import {
   TextInput,
   Modal,
 } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
+import { usePrayerTimer } from '../context/PrayerTimerContext';
+import { useBackNavigation } from '../context/BackNavigationContext';
 import { Header } from '../components/common/Header';
 import { GlassBackdrop } from '../components/common/GlassBackdrop';
 import { GlassCard } from '../components/common/GlassCard';
@@ -31,19 +34,24 @@ import {
 import { spacing, borderRadius } from '../theme/spacing';
 
 export const PrayerScreen: React.FC = React.memo(() => {
+  const isFocused = useIsFocused();
+  const { registerBackHandler } = useBackNavigation();
   const {
     theme,
     settings,
     prayers,
     deletePrayer,
     markPrayerAnswered,
+  } = useApp();
+  const {
     prayerTimer,
     showPrayerTimerModal,
     setShowPrayerTimerModal,
-  } = useApp();
+  } = usePrayerTimer();
   const isTamil = settings.displayLanguage === 'ta';
 
   const [activeTab, setActiveTab] = useState<'all' | 'active' | 'answered'>('all');
+  const tabHistoryRef = useRef<Array<'all' | 'active' | 'answered'>>(['all']);
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -52,6 +60,62 @@ export const PrayerScreen: React.FC = React.memo(() => {
 
   const [answeringPrayerId, setAnsweringPrayerId] = useState<string | null>(null);
   const [testimonyText, setTestimonyText] = useState('');
+
+  const switchPrayerTab = useCallback((nextTab: 'all' | 'active' | 'answered') => {
+    setActiveTab((prev) => {
+      if (prev === nextTab) return prev;
+      const hist = tabHistoryRef.current;
+      if (hist[hist.length - 1] !== nextTab) {
+        tabHistoryRef.current = [...hist.slice(-9), nextTab];
+      }
+      return nextTab;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!isFocused) return;
+    return registerBackHandler(() => {
+      if (answeringPrayerId) {
+        setAnsweringPrayerId(null);
+        return true;
+      }
+      if (showAddModal) {
+        setShowAddModal(false);
+        setEditingPrayer(null);
+        return true;
+      }
+      if (showThousandPraisesModal) {
+        setShowThousandPraisesModal(false);
+        return true;
+      }
+      if (showPrayerTimerModal) {
+        setShowPrayerTimerModal(false);
+        return true;
+      }
+      if (showSearch) {
+        setShowSearch(false);
+        setSearchQuery('');
+        return true;
+      }
+      if (tabHistoryRef.current.length > 1) {
+        const nextHist = tabHistoryRef.current.slice(0, -1);
+        const prevTab = nextHist[nextHist.length - 1] || 'all';
+        tabHistoryRef.current = nextHist;
+        setActiveTab(prevTab);
+        return true;
+      }
+      return false;
+    });
+  }, [
+    isFocused,
+    registerBackHandler,
+    answeringPrayerId,
+    showAddModal,
+    showThousandPraisesModal,
+    showPrayerTimerModal,
+    setShowPrayerTimerModal,
+    showSearch,
+  ]);
 
   const activeCount = useMemo(() => prayers.filter((p) => p.status !== 'answered').length, [prayers]);
   const answeredCount = useMemo(() => prayers.filter((p) => p.status === 'answered').length, [prayers]);
@@ -158,7 +222,7 @@ export const PrayerScreen: React.FC = React.memo(() => {
                       borderColor: isSelected ? theme.pillActiveBg : theme.glassBorder,
                     },
                   ]}
-                  onPress={() => setActiveTab(tabKey)}
+                  onPress={() => switchPrayerTab(tabKey)}
                 >
                   <Text
                     style={[
