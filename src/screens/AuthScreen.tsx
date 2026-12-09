@@ -43,7 +43,7 @@ interface AuthScreenProps {
   isMandatory?: boolean;
 }
 
-const THUMB_SIZE = 44;
+const THUMB_SIZE = 48;
 const TRACK_PADDING = 5;
 
 export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMandatory }) => {
@@ -218,13 +218,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
           style={[
             styles.welcomeContainer,
             {
-              paddingTop: Math.max(insets.top, 20) + 16,
-              paddingBottom: Math.max(insets.bottom, 20) + 12,
+              paddingTop: Math.max(insets.top, 20) + 12,
+              paddingBottom: Math.max(insets.bottom, 24) + 34,
             },
           ]}
         >
           <View style={styles.welcomeLogoWrap}>
-            <AbideLogo fontSize={44} />
+            <AbideLogo fontSize={50} />
           </View>
 
           <View style={styles.welcomeBottomBlock}>
@@ -293,7 +293,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
                   },
                 ]}
               >
-                <Check size={18} strokeWidth={2.6} color={theme.pillActiveText} />
+                <Check size={20} strokeWidth={2.6} color={theme.pillActiveText} />
               </Animated.View>
             </View>
           </View>
@@ -619,48 +619,52 @@ const styles = StyleSheet.create({
   },
   welcomeLogoWrap: {
     flex: 1,
+    width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingVertical: 12,
   },
   welcomeBottomBlock: {
     width: '100%',
     maxWidth: 420,
     alignSelf: 'center',
+    marginBottom: 8,
   },
   welcomePillsRow: {
     flexDirection: 'row',
-    gap: 8,
-    marginBottom: 14,
+    flexWrap: 'wrap',
+    gap: 10,
+    marginBottom: 16,
   },
   welcomePill: {
-    paddingHorizontal: 12,
-    paddingVertical: 5,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
     borderRadius: borderRadius.pill,
     borderWidth: 1,
   },
   welcomePillText: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontWeight: '600',
   },
   welcomeHeadlineLight: {
-    fontSize: 30,
+    fontSize: 34,
     fontWeight: '300',
     fontStyle: 'italic',
-    lineHeight: 36,
+    lineHeight: 40,
     letterSpacing: -0.5,
   },
   welcomeHeadlineBold: {
-    fontSize: 31,
+    fontSize: 35,
     fontWeight: '800',
     fontStyle: 'italic',
-    lineHeight: 38,
+    lineHeight: 42,
     letterSpacing: -0.7,
-    marginBottom: 10,
+    marginBottom: 12,
   },
   welcomeSub: {
-    fontSize: 13,
-    lineHeight: 19,
-    marginBottom: 20,
+    fontSize: 15,
+    lineHeight: 22,
+    marginBottom: 24,
   },
   slideTrack: {
     height: THUMB_SIZE + TRACK_PADDING * 2,
@@ -686,8 +690,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 52,
   },
   slideLabelText: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 15.5,
+    fontWeight: '700',
     letterSpacing: 0.1,
   },
   slideChevronRight: {

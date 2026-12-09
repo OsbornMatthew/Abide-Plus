@@ -34,7 +34,7 @@ export const AbideLogo: React.FC<AbideLogoProps> = ({
           Abide
         </Text>
         {/* Crisp Bold Vibrant Gradient '+' Symbol */}
-        <Svg width={plusSize * 0.95} height={plusSize * 1.15} style={styles.svgPlus}>
+        <Svg width={Math.round(plusSize * 0.74)} height={plusSize * 1.15} style={styles.svgPlus}>
           <Defs>
             <SvgGradient id="rainbowPlusGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <Stop offset="0%" stopColor="#FBBF24" />
@@ -50,9 +50,9 @@ export const AbideLogo: React.FC<AbideLogoProps> = ({
             fontWeight="900"
             stroke="url(#rainbowPlusGrad)"
             strokeWidth="0.7"
-            x="1"
+            x={Math.round(plusSize * 0.37)}
             y={fontSize * 1.02}
-            textAnchor="start"
+            textAnchor="middle"
           >
             +
           </SvgText>
@@ -66,18 +66,20 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
   },
   textContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
   },
   abideText: {
     fontWeight: '900',
     letterSpacing: -0.6,
   },
   svgPlus: {
-    marginLeft: 3,
+    marginLeft: 2,
     marginTop: -5,
   },
 });
