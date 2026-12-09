@@ -23,7 +23,7 @@ interface GlassCardProps {
 }
 
 /**
- * Compact smoked frosted glass card with crisp hairline border and subtle sheen.
+ * Clean flat smoked-glass card (zero Android elevation shadow bleed-through).
  */
 export const GlassCard: React.FC<GlassCardProps> = ({
   children,
@@ -47,7 +47,7 @@ export const GlassCard: React.FC<GlassCardProps> = ({
       : {};
 
   const surfaceColor = elevated ? theme.glassSurfaceStrong : theme.glassSurface;
-  const borderColor = accentColor ? `${accentColor}48` : theme.glassBorder;
+  const borderColor = accentColor ? `${accentColor}44` : theme.glassBorder;
 
   const inner = (
     <View
@@ -58,22 +58,14 @@ export const GlassCard: React.FC<GlassCardProps> = ({
           backgroundColor: surfaceColor,
           borderColor,
         },
-        theme.cardShadow,
         webBlurStyle,
         style,
       ]}
     >
-      <LinearGradient
-        pointerEvents="none"
-        colors={[theme.glassSheenStart, theme.glassSheenEnd]}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-        style={[StyleSheet.absoluteFillObject, { borderRadius: radius }]}
-      />
       {accentColor ? (
         <LinearGradient
           pointerEvents="none"
-          colors={[`${accentColor}22`, 'transparent']}
+          colors={[`${accentColor}1C`, 'transparent']}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 0.65 }}
           style={[StyleSheet.absoluteFillObject, { borderRadius: radius }]}
@@ -85,7 +77,7 @@ export const GlassCard: React.FC<GlassCardProps> = ({
 
   if (onPress) {
     return (
-      <TouchableOpacity onPress={onPress} activeOpacity={activeOpacity}>
+      <TouchableOpacity onPress={onPress} activeOpacity={activeOpacity} style={{ width: '100%' }}>
         {inner}
       </TouchableOpacity>
     );
@@ -99,6 +91,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: 'hidden',
     position: 'relative',
+    width: '100%',
   },
   contentPadding: {
     padding: 13,

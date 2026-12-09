@@ -431,26 +431,26 @@ export const MoreScreen: React.FC = React.memo(() => {
   // Date computations for active fast
   const activeFastStartDate = activeFast
     ? new Date(activeFast.startTime).toLocaleDateString(isTamil ? 'ta-IN' : 'en-US', {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      })
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
     : '';
 
   const activeFastTargetEndDate = activeFast
     ? new Date(new Date(activeFast.startTime).getTime() + (activeFast.targetHours || 24) * 3600 * 1000).toLocaleDateString(
-        isTamil ? 'ta-IN' : 'en-US',
-        {
-          weekday: 'short',
-          day: 'numeric',
-          month: 'short',
-          hour: '2-digit',
-          minute: '2-digit',
-        }
-      )
+      isTamil ? 'ta-IN' : 'en-US',
+      {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      }
+    )
     : '';
 
   return (
@@ -829,8 +829,8 @@ export const MoreScreen: React.FC = React.memo(() => {
                           ? 'மனப்பாடம் செய்யப்பட்டது ✓'
                           : 'Memorized ✓'
                         : isTamil
-                        ? 'மனப்பாடம் செய்ததாகக் குறிக்க'
-                        : 'Mark as memorized'}
+                          ? 'மனப்பாடம் செய்ததாகக் குறிக்க'
+                          : 'Mark as memorized'}
                     </Text>
                   </TouchableOpacity>
                 </GlassCard>
@@ -873,11 +873,11 @@ export const MoreScreen: React.FC = React.memo(() => {
                             ? 'Android அறிவிப்புகள் இயங்கும்'
                             : 'Android notifications active'
                           : isTamil
-                          ? 'அறிவிப்பு அனுமதி தேவை'
-                          : 'Tap switch to allow notifications'
+                            ? 'அறிவிப்பு அனுமதி தேவை'
+                            : 'Tap switch to allow notifications'
                         : isTamil
-                        ? 'Android APK-ல் தினசரி இயங்கும்'
-                        : 'Native Android schedule'}
+                          ? 'Android APK-ல் தினசரி இயங்கும்'
+                          : 'Native Android schedule'}
                     </Text>
                   </View>
                 </View>
@@ -971,8 +971,8 @@ export const MoreScreen: React.FC = React.memo(() => {
                           ? 'அனுப்பப்படுகிறது...'
                           : 'Scheduling...'
                         : isTamil
-                        ? 'சோதனை அறிவிப்பு'
-                        : 'Send Test Notification'}
+                          ? 'சோதனை அறிவிப்பு'
+                          : 'Send Test Notification'}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -1129,25 +1129,25 @@ export const MoreScreen: React.FC = React.memo(() => {
 
               <View style={{ height: 1, backgroundColor: theme.glassBorder }} />
 
-              <View style={styles.backupBtnsRow}>
-                <TouchableOpacity
-                  style={[styles.backupBtn, { backgroundColor: theme.primary, borderRadius: borderRadius.pill }]}
-                  onPress={handleRestoreUserData}
-                  disabled={restoring}
-                >
-                  <Shield size={13} color="#090A0E" />
-                  <Text style={[styles.backupBtnText, { color: '#090A0E' }]}>
-                    {restoring ? (isTamil ? 'மீட்டெடுப்பு...' : 'Restoring...') : isTamil ? 'மீட்டெடு' : 'Restore'}
-                  </Text>
-                </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.restoreFullBtn, { backgroundColor: theme.primary, borderRadius: borderRadius.pill }]}
+                onPress={handleRestoreUserData}
+                disabled={restoring}
+              >
+                <Shield size={14} color="#090A0E" />
+                <Text style={[styles.backupBtnText, { color: '#090A0E' }]}>
+                  {restoring ? (isTamil ? 'மீட்டெடுப்பு...' : 'Restoring Data...') : isTamil ? 'அனைத்து தரவையும் மீட்டெடு' : 'Restore All My Data'}
+                </Text>
+              </TouchableOpacity>
 
+              <View style={styles.backupBtnsRow}>
                 <TouchableOpacity
                   style={[styles.backupBtn, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder, borderWidth: 1, borderRadius: borderRadius.pill }]}
                   onPress={handleExport}
                 >
                   <Download size={13} color={theme.text} />
                   <Text style={[styles.backupBtnText, { color: theme.text }]}>
-                    {isTamil ? 'ஏற்றுமதி' : 'Export'}
+                    {isTamil ? 'ஏற்றுமதி (JSON)' : 'Export JSON'}
                   </Text>
                 </TouchableOpacity>
 
@@ -1157,7 +1157,7 @@ export const MoreScreen: React.FC = React.memo(() => {
                 >
                   <Upload size={13} color={theme.text} />
                   <Text style={[styles.backupBtnText, { color: theme.text }]}>
-                    {isTamil ? 'இறக்குமதி' : 'Import'}
+                    {isTamil ? 'இறக்குமதி (JSON)' : 'Import JSON'}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -1166,7 +1166,7 @@ export const MoreScreen: React.FC = React.memo(() => {
             {/* Modern Developer Attribution Card */}
             <GlassCard accentColor={theme.primary} radius={18} contentStyle={styles.attributionCard}>
               <View style={styles.aboutHeader}>
-                <AbideLogo fontSize={16} showIconImage={true} iconSize={24} />
+                <AbideLogo fontSize={17} showIconImage={true} iconSize={26} />
                 <View style={[styles.versionBadge, { backgroundColor: theme.primary + '22', borderColor: theme.primary + '50' }]}>
                   <Text style={[styles.versionText, { color: theme.primary }]}>v1.0.0</Text>
                 </View>
@@ -1273,8 +1273,8 @@ export const MoreScreen: React.FC = React.memo(() => {
                     ? 'பிரசங்கக் குறிப்பை திருத்த'
                     : 'Edit Sermon Note'
                   : isTamil
-                  ? 'பிரசங்கக் குறிப்பு'
-                  : 'Sermon Note'}
+                    ? 'பிரசங்கக் குறிப்பு'
+                    : 'Sermon Note'}
               </Text>
               <TouchableOpacity
                 onPress={() => {
@@ -1332,8 +1332,8 @@ export const MoreScreen: React.FC = React.memo(() => {
                     ? 'மாற்றங்களை சேமிக்க'
                     : 'Update Sermon'
                   : isTamil
-                  ? 'சேமிக்க'
-                  : 'Save'}
+                    ? 'சேமிக்க'
+                    : 'Save'}
               </Text>
             </TouchableOpacity>
           </View>
@@ -1359,8 +1359,8 @@ export const MoreScreen: React.FC = React.memo(() => {
                     ? 'மனன வசனத்தை திருத்த'
                     : 'Edit Memory Card'
                   : isTamil
-                  ? 'மனன வசனம்'
-                  : 'Memory Card'}
+                    ? 'மனன வசனம்'
+                    : 'Memory Card'}
               </Text>
               <TouchableOpacity
                 onPress={() => {
@@ -1411,8 +1411,8 @@ export const MoreScreen: React.FC = React.memo(() => {
                     ? 'மாற்றங்களை சேமிக்க'
                     : 'Update Memory'
                   : isTamil
-                  ? 'சேமிக்க'
-                  : 'Save'}
+                    ? 'சேமிக்க'
+                    : 'Save'}
               </Text>
             </TouchableOpacity>
           </View>
@@ -1537,7 +1537,16 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   attributionCard: {
-    padding: 14,
+    padding: 16,
+    gap: 12,
+  },
+  restoreFullBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 11,
+    width: '100%',
   },
   notifHeaderRow: {
     flexDirection: 'row',

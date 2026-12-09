@@ -145,8 +145,7 @@ export const RootNavigator: React.FC = () => {
           },
           tabBarStyle: {
             backgroundColor: theme.glassTabBar,
-            borderTopWidth: 1,
-            borderTopColor: theme.glassTabBarBorder,
+            borderTopWidth: 0,
             height: 54 + bottomPadding,
             paddingTop: 6,
             paddingBottom: bottomPadding,

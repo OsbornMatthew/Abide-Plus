@@ -108,8 +108,8 @@ export const AddPrayerModal: React.FC<AddPrayerModalProps> = ({ visible, onClose
                     ? 'ஜெபக் குறிப்பை திருத்தவும்'
                     : 'Edit Prayer Request'
                   : isTamil
-                  ? 'புதிய ஜெபக் குறிப்பு'
-                  : 'New Prayer Request'}
+                    ? 'புதிய ஜெபக் குறிப்பு'
+                    : 'New Prayer Request'}
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={[styles.closeBtn, { backgroundColor: theme.cardAlt }]}>
@@ -224,12 +224,12 @@ export const AddPrayerModal: React.FC<AddPrayerModalProps> = ({ visible, onClose
                             ? 'மிக அவசரம்'
                             : 'Urgent'
                           : p === 'High'
-                          ? isTamil
-                            ? 'உயர் முன்னுரிமை'
-                            : 'High'
-                          : isTamil
-                          ? 'வழக்கமான'
-                          : 'Normal'}
+                            ? isTamil
+                              ? 'உயர் முன்னுரிமை'
+                              : 'High'
+                            : isTamil
+                              ? 'வழக்கமான'
+                              : 'Normal'}
                       </Text>
                     </TouchableOpacity>
                   );
@@ -238,23 +238,23 @@ export const AddPrayerModal: React.FC<AddPrayerModalProps> = ({ visible, onClose
             </View>
 
             {/* Submit */}
-              <TouchableOpacity
-                style={[
-                  styles.submitBtn,
-                  { backgroundColor: theme.primary, borderRadius: borderRadius.pill, height: 46, opacity: title.trim() ? 1 : 0.45 },
-                ]}
-                disabled={!title.trim()}
-                onPress={handleSubmit}
-              >
-                <Check size={16} color="#090A0E" />
-                <Text style={[styles.submitBtnText, { color: '#090A0E' }]}>
+            <TouchableOpacity
+              style={[
+                styles.submitBtn,
+                { backgroundColor: theme.primary, borderRadius: borderRadius.pill, height: 46, opacity: title.trim() ? 1 : 0.45 },
+              ]}
+              disabled={!title.trim()}
+              onPress={handleSubmit}
+            >
+              <Check size={16} color="#090A0E" />
+              <Text style={[styles.submitBtnText, { color: '#090A0E' }]}>
                 {initialPrayer
                   ? isTamil
                     ? 'மாற்றங்களை சேமிக்கவும்'
                     : 'Save Changes'
                   : isTamil
-                  ? 'ஜெபத்தை சமர்ப்பிக்கவும்'
-                  : 'Add to Prayer Wall'}
+                    ? 'ஜெபத்தை சமர்ப்பிக்கவும்'
+                    : 'Add to Prayer Wall'}
               </Text>
             </TouchableOpacity>
           </ScrollView>

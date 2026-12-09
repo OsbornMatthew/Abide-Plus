@@ -278,51 +278,63 @@ export const FinanceScreen: React.FC = React.memo(() => {
           </View>
         </GlassCard>
 
-        {/* COMPACT 4-CELL SUMMARY STRIP */}
+        {/* FULL-WIDTH STRETCHED 4-CARD SUMMARY (2x2 GRID) */}
         <View style={styles.miniSummaryGrid}>
-          <GlassCard radius={14} onPress={() => openModal('income')} style={{ flex: 1 }} contentStyle={styles.miniSummaryCell}>
-            <Text style={[styles.miniCellLabel, { color: theme.textMuted }]}>
-              {isTamil ? 'வரவு' : 'Income'}
-            </Text>
-            <Text style={[styles.miniCellVal, { color: theme.incomeColor }]} numberOfLines={1}>
-              +{currencySym}
-              {monthlyMetrics.income.toLocaleString()}
-            </Text>
-          </GlassCard>
+          <View style={styles.miniSummaryRow}>
+            <View style={{ flex: 1 }}>
+              <GlassCard radius={14} onPress={() => openModal('income')} contentStyle={styles.miniSummaryCell}>
+                <Text style={[styles.miniCellLabel, { color: theme.textMuted }]}>
+                  {isTamil ? 'வரவு' : 'Income'}
+                </Text>
+                <Text style={[styles.miniCellVal, { color: theme.incomeColor }]} numberOfLines={1}>
+                  +{currencySym}
+                  {monthlyMetrics.income.toLocaleString()}
+                </Text>
+              </GlassCard>
+            </View>
 
-          <GlassCard radius={14} onPress={() => openModal('expense')} style={{ flex: 1 }} contentStyle={styles.miniSummaryCell}>
-            <Text style={[styles.miniCellLabel, { color: theme.textMuted }]}>
-              {isTamil ? 'செலவு' : 'Expense'}
-            </Text>
-            <Text style={[styles.miniCellVal, { color: theme.expenseColor }]} numberOfLines={1}>
-              -{currencySym}
-              {monthlyMetrics.expense.toLocaleString()}
-            </Text>
-          </GlassCard>
+            <View style={{ flex: 1 }}>
+              <GlassCard radius={14} onPress={() => openModal('expense')} contentStyle={styles.miniSummaryCell}>
+                <Text style={[styles.miniCellLabel, { color: theme.textMuted }]}>
+                  {isTamil ? 'செலவு' : 'Expense'}
+                </Text>
+                <Text style={[styles.miniCellVal, { color: theme.expenseColor }]} numberOfLines={1}>
+                  -{currencySym}
+                  {monthlyMetrics.expense.toLocaleString()}
+                </Text>
+              </GlassCard>
+            </View>
+          </View>
 
-          <GlassCard radius={14} onPress={() => openModal('tithe')} style={{ flex: 1 }} contentStyle={styles.miniSummaryCell}>
-            <Text style={[styles.miniCellLabel, { color: theme.textMuted }]}>
-              {isTamil ? 'தசமபாகம்' : 'Tithe'}
-            </Text>
-            <Text style={[styles.miniCellVal, { color: theme.primary }]} numberOfLines={1}>
-              {currencySym}
-              {monthlyMetrics.totalGiving.toLocaleString()}
-            </Text>
-          </GlassCard>
+          <View style={styles.miniSummaryRow}>
+            <View style={{ flex: 1 }}>
+              <GlassCard radius={14} onPress={() => openModal('tithe')} contentStyle={styles.miniSummaryCell}>
+                <Text style={[styles.miniCellLabel, { color: theme.textMuted }]}>
+                  {isTamil ? 'தசமபாகம்' : 'Tithe'}
+                </Text>
+                <Text style={[styles.miniCellVal, { color: theme.primary }]} numberOfLines={1}>
+                  {currencySym}
+                  {monthlyMetrics.totalGiving.toLocaleString()}
+                </Text>
+              </GlassCard>
+            </View>
 
-          <GlassCard radius={14} onPress={() => openModal('savings')} style={{ flex: 1 }} contentStyle={styles.miniSummaryCell}>
-            <Text style={[styles.miniCellLabel, { color: theme.textMuted }]}>
-              {isTamil ? 'சேமிப்பு' : 'Savings'}
-            </Text>
-            <Text style={[styles.miniCellVal, { color: theme.text }]} numberOfLines={1}>
-              {currencySym}
-              {monthlyMetrics.savings.toLocaleString()}
-            </Text>
-          </GlassCard>
+            <View style={{ flex: 1 }}>
+              <GlassCard radius={14} onPress={() => openModal('savings')} contentStyle={styles.miniSummaryCell}>
+                <Text style={[styles.miniCellLabel, { color: theme.textMuted }]}>
+                  {isTamil ? 'சேமிப்பு' : 'Savings'}
+                </Text>
+                <Text style={[styles.miniCellVal, { color: theme.text }]} numberOfLines={1}>
+                  {currencySym}
+                  {monthlyMetrics.savings.toLocaleString()}
+                </Text>
+              </GlassCard>
+            </View>
+          </View>
         </View>
 
-        {/* FILTER PILLS */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterPillsRow}>
+        {/* FULL-WIDTH STRETCHED FILTER PILLS */}
+        <View style={styles.filterPillsRow}>
           {(
             [
               { key: 'all', en: 'All', ta: 'அனைத்தும்' },
@@ -351,13 +363,14 @@ export const FinanceScreen: React.FC = React.memo(() => {
                     styles.filterPillText,
                     { color: isSel ? theme.pillActiveText : theme.textLight },
                   ]}
+                  numberOfLines={1}
                 >
                   {isTamil ? pill.ta : pill.en}
                 </Text>
               </TouchableOpacity>
             );
           })}
-        </ScrollView>
+        </View>
 
         {/* TRANSACTIONS LIST */}
         {filteredTransactions.length > 0 ? (
@@ -616,36 +629,44 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   miniSummaryGrid: {
+    gap: 8,
+    marginBottom: 12,
+  },
+  miniSummaryRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  miniSummaryCell: {
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  miniCellLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  miniCellVal: {
+    fontSize: 13.5,
+    fontWeight: '800',
+  },
+  filterPillsRow: {
     flexDirection: 'row',
     gap: 6,
     marginBottom: 12,
   },
-  miniSummaryCell: {
-    paddingHorizontal: 8,
-    paddingVertical: 9,
-    alignItems: 'center',
-  },
-  miniCellLabel: {
-    fontSize: 10,
-    fontWeight: '600',
-    marginBottom: 2,
-  },
-  miniCellVal: {
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  filterPillsRow: {
-    gap: 6,
-    marginBottom: 12,
-  },
   filterPill: {
-    paddingHorizontal: 13,
-    paddingVertical: 7,
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 4,
     borderRadius: borderRadius.pill,
     borderWidth: 1,
   },
   filterPillText: {
-    fontSize: 11.5,
+    fontSize: 11,
     fontWeight: '600',
   },
   txList: {

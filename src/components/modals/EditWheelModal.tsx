@@ -134,8 +134,8 @@ export const EditWheelModal: React.FC<EditWheelModalProps> = ({
                     ? 'சக்கரத்தைத் திருத்துக'
                     : 'Edit Decision Wheel'
                   : isTamil
-                  ? 'புதிய தீர்மானச் சக்கரம்'
-                  : 'New Decision Wheel'}
+                    ? 'புதிய தீர்மானச் சக்கரம்'
+                    : 'New Decision Wheel'}
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={[styles.closeBtn, { backgroundColor: theme.cardAlt }]}>
@@ -255,8 +255,8 @@ export const EditWheelModal: React.FC<EditWheelModalProps> = ({
                     ? 'மாற்றங்களைச் சேமிக்க'
                     : 'Save Changes'
                   : isTamil
-                  ? 'சக்கரத்தை உருவாக்குக'
-                  : 'Create Wheel'}
+                    ? 'சக்கரத்தை உருவாக்குக'
+                    : 'Create Wheel'}
               </Text>
             </TouchableOpacity>
           </ScrollView>

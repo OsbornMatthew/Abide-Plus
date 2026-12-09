@@ -205,10 +205,10 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
     type === 'income'
       ? INCOME_CATEGORIES
       : type === 'expense'
-      ? EXPENSE_CATEGORIES
-      : type === 'savings'
-      ? SAVINGS_CATEGORIES
-      : GIVING_CATEGORIES;
+        ? EXPENSE_CATEGORIES
+        : type === 'savings'
+          ? SAVINGS_CATEGORIES
+          : GIVING_CATEGORIES;
 
   const handleSubmit = async () => {
     const numAmount = parseFloat(amount);
@@ -275,17 +275,17 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
                     ? type === 'income'
                       ? (isTamil ? 'வருமானத்தைத் திருத்த' : 'Edit Income')
                       : type === 'expense'
-                      ? (isTamil ? 'செலவைத் திருத்த' : 'Edit Expense')
-                      : type === 'savings'
-                      ? (isTamil ? 'சேமிப்பைத் திருத்த' : 'Edit Savings')
-                      : (isTamil ? 'தசமபாகத்தைத் திருத்த' : 'Edit Tithe & Giving')
+                        ? (isTamil ? 'செலவைத் திருத்த' : 'Edit Expense')
+                        : type === 'savings'
+                          ? (isTamil ? 'சேமிப்பைத் திருத்த' : 'Edit Savings')
+                          : (isTamil ? 'தசமபாகத்தைத் திருத்த' : 'Edit Tithe & Giving')
                     : type === 'income'
-                    ? (isTamil ? 'வருமானம் சேர்க்க' : 'Add Income')
-                    : type === 'expense'
-                    ? (isTamil ? 'செலவு பதிய' : 'Log Expense')
-                    : type === 'savings'
-                    ? (isTamil ? 'சேமிப்பு ஒதுக்கீடு' : 'Add Savings')
-                    : (isTamil ? 'தசமபாகம் / காணிக்கை' : 'Tithe & Giving')}
+                      ? (isTamil ? 'வருமானம் சேர்க்க' : 'Add Income')
+                      : type === 'expense'
+                        ? (isTamil ? 'செலவு பதிய' : 'Log Expense')
+                        : type === 'savings'
+                          ? (isTamil ? 'சேமிப்பு ஒதுக்கீடு' : 'Add Savings')
+                          : (isTamil ? 'தசமபாகம் / காணிக்கை' : 'Tithe & Giving')}
                 </Text>
                 <Text style={[styles.headerSubtitle, { color: theme.textMuted }]}>
                   {isEditing
@@ -419,12 +419,12 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
                           ? 'தசமபாகம் (10%)'
                           : 'Tithe (10%)'
                         : t === 'offering'
-                        ? isTamil
-                          ? 'காணிக்கை'
-                          : 'Offering'
-                        : isTamil
-                        ? 'தர்மம்'
-                        : 'Alms'}
+                          ? isTamil
+                            ? 'காணிக்கை'
+                            : 'Offering'
+                          : isTamil
+                            ? 'தர்மம்'
+                            : 'Alms'}
                     </Text>
                   </TouchableOpacity>
                 ))}
@@ -615,10 +615,10 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
                 {type === 'expense'
                   ? (isTamil ? 'கடை / பெறுநர் (Payee / Store)' : 'Payee / Store / Merchant')
                   : type === 'income'
-                  ? (isTamil ? 'மூலம் / நிறுவனம் (Payer)' : 'Source / Employer / Payer')
-                  : type === 'savings'
-                  ? (isTamil ? 'வங்கி / சேமிப்பு இடம்' : 'Bank / Account / Institution')
-                  : (isTamil ? 'பெறுநர் / திருச்சபை' : 'Recipient / Ministry')}
+                    ? (isTamil ? 'மூலம் / நிறுவனம் (Payer)' : 'Source / Employer / Payer')
+                    : type === 'savings'
+                      ? (isTamil ? 'வங்கி / சேமிப்பு இடம்' : 'Bank / Account / Institution')
+                      : (isTamil ? 'பெறுநர் / திருச்சபை' : 'Recipient / Ministry')}
               </Text>
               <TextInput
                 style={[styles.textInput, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder, color: theme.text }]}
@@ -626,10 +626,10 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
                   type === 'expense'
                     ? (isTamil ? 'எ.கா. சூப்பர் மார்க்கெட், மளிகைக் கடை' : 'e.g. Supermarket, Amazon, Landlord')
                     : type === 'income'
-                    ? (isTamil ? 'எ.கா. நிறுவனம், வாடிக்கையாளர்' : 'e.g. Company, Client')
-                    : type === 'savings'
-                    ? (isTamil ? 'எ.கா. SBI, தபால் சேமிப்பு' : 'e.g. Bank Savings, FD')
-                    : (isTamil ? 'எ.கா. உள்ளூர் சபை, ஊழியர்' : 'e.g. Local Church, Mission')
+                      ? (isTamil ? 'எ.கா. நிறுவனம், வாடிக்கையாளர்' : 'e.g. Company, Client')
+                      : type === 'savings'
+                        ? (isTamil ? 'எ.கா. SBI, தபால் சேமிப்பு' : 'e.g. Bank Savings, FD')
+                        : (isTamil ? 'எ.கா. உள்ளூர் சபை, ஊழியர்' : 'e.g. Local Church, Mission')
                 }
                 placeholderTextColor={theme.textMuted}
                 value={recipientOrSource}
