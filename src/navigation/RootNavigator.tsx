@@ -80,12 +80,12 @@ export const RootNavigator: React.FC = () => {
   const webGlassTabStyle: any =
     Platform.OS === 'web'
       ? {
-          backdropFilter: 'blur(24px)',
-          WebkitBackdropFilter: 'blur(24px)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
         }
       : {};
 
-  const bottomOffset = Math.max(insets.bottom, 12);
+  const bottomPadding = Math.max(insets.bottom, 6);
 
   const renderTabIcon = (IconComponent: any, focused: boolean) => (
     <View
@@ -97,9 +97,9 @@ export const RootNavigator: React.FC = () => {
       ]}
     >
       <IconComponent
-        size={20}
+        size={18}
         strokeWidth={focused ? 2.2 : 1.8}
-        color={focused ? '#090C12' : theme.tabBarInactive}
+        color={focused ? '#090A0E' : theme.tabBarInactive}
       />
     </View>
   );
@@ -144,25 +144,15 @@ export const RootNavigator: React.FC = () => {
             );
           },
           tabBarStyle: {
-            position: 'absolute',
-            left: 16,
-            right: 16,
-            bottom: bottomOffset,
-            height: 64,
-            paddingTop: 0,
-            paddingBottom: 0,
-            paddingHorizontal: 8,
-            borderRadius: 999,
             backgroundColor: theme.glassTabBar,
             borderTopWidth: 1,
-            borderWidth: 1,
-            borderColor: theme.glassTabBarBorder,
             borderTopColor: theme.glassTabBarBorder,
-            shadowColor: theme.isDark ? '#000000' : '#0F172A',
-            shadowOffset: { width: 0, height: 10 },
-            shadowOpacity: theme.isDark ? 0.45 : 0.12,
-            shadowRadius: 20,
-            elevation: 10,
+            height: 54 + bottomPadding,
+            paddingTop: 6,
+            paddingBottom: bottomPadding,
+            paddingHorizontal: 8,
+            elevation: 0,
+            shadowOpacity: 0,
             ...webGlassTabStyle,
           },
         }}
@@ -219,12 +209,11 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    height: 64,
   },
   iconBubble: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import {
   View,
   Text,
@@ -11,6 +11,8 @@ import {
   Alert,
   ActivityIndicator,
   Image,
+  Animated,
+  PanResponder,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
@@ -38,18 +40,80 @@ interface AuthScreenProps {
   isMandatory?: boolean;
 }
 
+const THUMB_SIZE = 44;
+const TRACK_PADDING = 5;
+
 export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMandatory }) => {
   const { theme, settings, loginUser, savedUsers, switchUser, removeSavedUser, user } = useApp();
   const insets = useSafeAreaInsets();
   const isTamil = settings.displayLanguage === 'ta';
 
-  // Show editorial Welcome screen first when mandatory sign-in gate is active
   const [showAuthForm, setShowAuthForm] = useState(!isMandatory);
   const [isRegisterMode, setIsRegisterMode] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // Interactive Slide-to-Unlock ("Begin with Christ") state
+  const slideX = useRef(new Animated.Value(0)).current;
+  const maxTravelRef = useRef(210);
+  const completedSlideRef = useRef(false);
+
+  const completeSlide = () => {
+    if (completedSlideRef.current) return;
+    completedSlideRef.current = true;
+    Animated.timing(slideX, {
+      toValue: maxTravelRef.current,
+      duration: 180,
+      useNativeDriver: true,
+    }).start(() => {
+      setShowAuthForm(true);
+      setTimeout(() => {
+        slideX.setValue(0);
+        completedSlideRef.current = false;
+      }, 250);
+    });
+  };
+
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dx) > 3,
+        onPanResponderMove: (_, gesture) => {
+          const clamped = Math.max(0, Math.min(maxTravelRef.current, gesture.dx));
+          slideX.setValue(clamped);
+        },
+        onPanResponderRelease: (_, gesture) => {
+          if (gesture.dx >= maxTravelRef.current * 0.65) {
+            completeSlide();
+          } else if (Math.abs(gesture.dx) < 6) {
+            // Single tap fallback animates smoothly to open
+            completeSlide();
+          } else {
+            Animated.spring(slideX, {
+              toValue: 0,
+              bounciness: 6,
+              useNativeDriver: true,
+            }).start();
+          }
+        },
+        onPanResponderTerminate: () => {
+          Animated.spring(slideX, {
+            toValue: 0,
+            useNativeDriver: true,
+          }).start();
+        },
+      }),
+    []
+  );
+
+  const labelOpacity = slideX.interpolate({
+    inputRange: [0, 110],
+    outputRange: [1, 0.15],
+    extrapolate: 'clamp',
+  });
 
   const handleAuthSubmit = async () => {
     if (!email.trim() || !password.trim()) {
@@ -144,7 +208,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
     else if (onSuccess) onSuccess();
   };
 
-  // Editorial Welcome View (Matching Reference Screenshot 5)
   if (isMandatory && !showAuthForm) {
     return (
       <GlassBackdrop>
@@ -152,13 +215,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
           style={[
             styles.welcomeContainer,
             {
-              paddingTop: Math.max(insets.top, 24) + 20,
-              paddingBottom: Math.max(insets.bottom, 24) + 12,
+              paddingTop: Math.max(insets.top, 20) + 16,
+              paddingBottom: Math.max(insets.bottom, 20) + 12,
             },
           ]}
         >
           <View style={styles.welcomeLogoWrap}>
-            <AbideLogo fontSize={52} />
+            <AbideLogo fontSize={44} />
           </View>
 
           <View style={styles.welcomeBottomBlock}>
@@ -193,22 +256,43 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
                 : 'Read, pray and give with purpose, one day at a time.'}
             </Text>
 
-            <TouchableOpacity
+            {/* Interactive Slide Track: "Begin with Christ" */}
+            <View
+              onLayout={(e) => {
+                const w = e.nativeEvent.layout.width;
+                maxTravelRef.current = Math.max(100, w - THUMB_SIZE - TRACK_PADDING * 2);
+              }}
               style={[
-                styles.getStartedPill,
-                { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder },
+                styles.slideTrack,
+                {
+                  backgroundColor: theme.glassSurface,
+                  borderColor: theme.primary + '55',
+                },
               ]}
-              onPress={() => setShowAuthForm(true)}
-              activeOpacity={0.85}
             >
-              <View style={[styles.getStartedCircle, { backgroundColor: theme.pillActiveBg }]}>
-                <Check size={20} strokeWidth={2.5} color={theme.pillActiveText} />
+              <Animated.View style={[styles.slideLabelWrap, { opacity: labelOpacity }]}>
+                <Text style={[styles.slideLabelText, { color: theme.text }]}>
+                  {isTamil ? 'கிறிஸ்துவுடன் தொடங்குங்கள்' : 'Begin with Christ'}
+                </Text>
+              </Animated.View>
+
+              <View pointerEvents="none" style={styles.slideChevronRight}>
+                <ChevronsRight size={17} color={theme.primary} />
               </View>
-              <Text style={[styles.getStartedText, { color: theme.text }]}>
-                {isTamil ? 'தொடங்கவும்' : 'Get started'}
-              </Text>
-              <ChevronsRight size={18} color={theme.textMuted} style={{ marginRight: 10 }} />
-            </TouchableOpacity>
+
+              <Animated.View
+                {...panResponder.panHandlers}
+                style={[
+                  styles.slideThumb,
+                  {
+                    backgroundColor: theme.pillActiveBg,
+                    transform: [{ translateX: slideX }],
+                  },
+                ]}
+              >
+                <Check size={18} strokeWidth={2.6} color={theme.pillActiveText} />
+              </Animated.View>
+            </View>
           </View>
         </View>
       </GlassBackdrop>
@@ -235,7 +319,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
               onPress={() => setShowAuthForm(false)}
               activeOpacity={0.75}
             >
-              <ArrowLeft size={15} color={theme.text} />
+              <ArrowLeft size={14} color={theme.text} />
               <Text style={[styles.closePillText, { color: theme.text }]}>
                 {isTamil ? 'பின்செல்' : 'Back'}
               </Text>
@@ -252,7 +336,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
               onPress={handleDismiss}
               activeOpacity={0.75}
             >
-              <X size={15} color={theme.text} />
+              <X size={14} color={theme.text} />
               <Text style={[styles.closePillText, { color: theme.text }]}>
                 {isTamil ? 'மூடு' : 'Close'}
               </Text>
@@ -262,7 +346,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
 
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           <View style={styles.logoHeader}>
-            <AbideLogo fontSize={40} />
+            <AbideLogo fontSize={34} />
             <Text style={[styles.tagline, { color: theme.textMuted }]}>
               {isTamil
                 ? 'கிறிஸ்தவ ஆவிக்குரிய & காரியஸ்த தோழன்'
@@ -273,9 +357,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
           <GlassCard
             elevated
             accentColor={theme.primary}
-            radius={24}
+            radius={22}
             style={styles.authCard}
-            contentStyle={{ padding: spacing.xl }}
+            contentStyle={{ padding: spacing.lg + 2 }}
           >
             <Text style={[styles.authTitle, { color: theme.text }]}>
               {isRegisterMode
@@ -315,7 +399,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
                   { backgroundColor: theme.glassInner, borderColor: theme.glassBorder },
                 ]}
               >
-                <Mail size={16} color={theme.textMuted} />
+                <Mail size={15} color={theme.textMuted} />
                 <TextInput
                   style={[styles.inputInner, { color: theme.text }]}
                   placeholder="servant@abide.plus"
@@ -338,7 +422,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
                   { backgroundColor: theme.glassInner, borderColor: theme.glassBorder },
                 ]}
               >
-                <Lock size={16} color={theme.textMuted} />
+                <Lock size={15} color={theme.textMuted} />
                 <TextInput
                   style={[styles.inputInner, { color: theme.text }]}
                   placeholder="••••••••"
@@ -356,11 +440,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
               disabled={loading}
             >
               {loading ? (
-                <ActivityIndicator size="small" color="#090C12" />
+                <ActivityIndicator size="small" color="#090A0E" />
               ) : isRegisterMode ? (
-                <UserPlus size={16} color="#090C12" />
+                <UserPlus size={15} color="#090A0E" />
               ) : (
-                <LogIn size={16} color="#090C12" />
+                <LogIn size={15} color="#090A0E" />
               )}
               <Text style={styles.submitAuthBtnText}>
                 {loading
@@ -402,7 +486,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
           {savedUsers.length > 0 && (
             <View style={styles.savedUsersSection}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                <Users size={14} color={theme.primary} />
+                <Users size={13} color={theme.primary} />
                 <Text style={[styles.savedUsersTitle, { color: theme.text }]}>
                   {isTamil ? 'சேமிக்கப்பட்ட பயனர்கள்' : 'Saved Accounts'}
                 </Text>
@@ -414,7 +498,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
                   return (
                     <GlassCard
                       key={u.id}
-                      radius={18}
+                      radius={16}
                       accentColor={isActive ? theme.primary : undefined}
                       contentStyle={styles.userCardRow}
                     >
@@ -471,7 +555,7 @@ const styles = StyleSheet.create({
   },
   welcomeContainer: {
     flex: 1,
-    paddingHorizontal: spacing.xl + 4,
+    paddingHorizontal: spacing.xl,
     justifyContent: 'space-between',
   },
   welcomeLogoWrap: {
@@ -481,64 +565,77 @@ const styles = StyleSheet.create({
   },
   welcomeBottomBlock: {
     width: '100%',
-    maxWidth: 440,
+    maxWidth: 420,
     alignSelf: 'center',
   },
   welcomePillsRow: {
     flexDirection: 'row',
     gap: 8,
-    marginBottom: 18,
+    marginBottom: 14,
   },
   welcomePill: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
     borderRadius: borderRadius.pill,
     borderWidth: 1,
   },
   welcomePillText: {
-    fontSize: 12.5,
+    fontSize: 11.5,
     fontWeight: '600',
   },
   welcomeHeadlineLight: {
-    fontSize: 36,
+    fontSize: 30,
     fontWeight: '300',
     fontStyle: 'italic',
-    lineHeight: 42,
-    letterSpacing: -0.6,
+    lineHeight: 36,
+    letterSpacing: -0.5,
   },
   welcomeHeadlineBold: {
-    fontSize: 37,
+    fontSize: 31,
     fontWeight: '800',
     fontStyle: 'italic',
-    lineHeight: 44,
-    letterSpacing: -0.8,
-    marginBottom: 12,
+    lineHeight: 38,
+    letterSpacing: -0.7,
+    marginBottom: 10,
   },
   welcomeSub: {
-    fontSize: 14,
-    lineHeight: 20,
-    marginBottom: 24,
+    fontSize: 13,
+    lineHeight: 19,
+    marginBottom: 20,
   },
-  getStartedPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: 62,
+  slideTrack: {
+    height: THUMB_SIZE + TRACK_PADDING * 2,
     borderRadius: borderRadius.pill,
     borderWidth: 1,
-    paddingHorizontal: 8,
+    padding: TRACK_PADDING,
+    justifyContent: 'center',
+    position: 'relative',
+    overflow: 'hidden',
   },
-  getStartedCircle: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+  slideThumb: {
+    width: THUMB_SIZE,
+    height: THUMB_SIZE,
+    borderRadius: THUMB_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
+    zIndex: 3,
   },
-  getStartedText: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 15.5,
+  slideLabelWrap: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 52,
+  },
+  slideLabelText: {
+    fontSize: 14,
     fontWeight: '600',
+    letterSpacing: 0.1,
+  },
+  slideChevronRight: {
+    position: 'absolute',
+    right: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   topCloseBar: {
     width: '100%',
@@ -546,10 +643,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.sm,
+    paddingBottom: spacing.xs,
   },
   topBarTitle: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: 0.6,
@@ -558,13 +655,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
     borderRadius: borderRadius.pill,
     borderWidth: 1,
   },
   closePillText: {
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: '700',
   },
   scrollContent: {
@@ -577,40 +674,40 @@ const styles = StyleSheet.create({
   },
   logoHeader: {
     alignItems: 'center',
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
     width: '100%',
     maxWidth: 420,
   },
   tagline: {
-    fontSize: 12.5,
-    marginTop: 8,
+    fontSize: 12,
+    marginTop: 6,
     textAlign: 'center',
   },
   authCard: {
     width: '100%',
     maxWidth: 420,
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
   },
   authTitle: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '800',
     marginBottom: spacing.md,
     textAlign: 'center',
   },
   inputGroup: {
-    marginBottom: spacing.md,
+    marginBottom: spacing.sm + 4,
   },
   inputLabel: {
-    fontSize: 11.5,
+    fontSize: 11,
     fontWeight: '600',
-    marginBottom: 6,
+    marginBottom: 5,
   },
   inputField: {
     borderWidth: 1,
     borderRadius: borderRadius.md,
     paddingHorizontal: spacing.md,
-    paddingVertical: 11,
-    fontSize: 13.5,
+    paddingVertical: 9,
+    fontSize: 13,
   },
   inputFieldWithIcon: {
     flexDirection: 'row',
@@ -622,21 +719,21 @@ const styles = StyleSheet.create({
   },
   inputInner: {
     flex: 1,
-    paddingVertical: 11,
-    fontSize: 13.5,
+    paddingVertical: 9,
+    fontSize: 13,
   },
   submitAuthBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: 14,
+    paddingVertical: 12,
     borderRadius: borderRadius.pill,
-    marginTop: spacing.sm,
+    marginTop: spacing.xs,
   },
   submitAuthBtnText: {
-    color: '#090C12',
-    fontSize: 14,
+    color: '#090A0E',
+    fontSize: 13.5,
     fontWeight: '800',
   },
   switchModeRow: {
@@ -644,15 +741,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   switchModeText: {
-    fontSize: 12.5,
+    fontSize: 12,
   },
   savedUsersSection: {
     width: '100%',
     maxWidth: 420,
-    marginTop: spacing.sm,
+    marginTop: spacing.xs,
   },
   savedUsersTitle: {
-    fontSize: 12.5,
+    fontSize: 12,
     fontWeight: '700',
   },
   usersList: {
@@ -665,29 +762,29 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   avatarCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
   avatarImage: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
   },
   avatarInitial: {
-    color: '#090C12',
-    fontSize: 14,
+    color: '#090A0E',
+    fontSize: 13,
     fontWeight: '900',
   },
   userDisplayName: {
-    fontSize: 13.5,
+    fontSize: 13,
     fontWeight: '700',
   },
   userEmail: {
-    fontSize: 11.5,
+    fontSize: 11,
   },
   removeUserBtn: {
     padding: 6,

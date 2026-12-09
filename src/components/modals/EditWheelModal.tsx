@@ -23,14 +23,14 @@ interface EditWheelModalProps {
 }
 
 const COLOR_PALETTE = [
-  '#F59E0B',
-  '#10B981',
-  '#8B5CF6',
-  '#EC4899',
-  '#06B6D4',
-  '#3B82F6',
-  '#EF4444',
-  '#14B8A6',
+  '#D4823A',
+  '#B96620',
+  '#8E4B12',
+  '#E39D5B',
+  '#A65D2E',
+  '#74421A',
+  '#C78A52',
+  '#5E3818',
 ];
 
 export const EditWheelModal: React.FC<EditWheelModalProps> = ({
@@ -245,11 +245,11 @@ export const EditWheelModal: React.FC<EditWheelModalProps> = ({
 
             {/* Save Button */}
             <TouchableOpacity
-              style={[styles.saveBtn, { backgroundColor: theme.primary }, theme.cardShadow]}
+              style={[styles.saveBtn, { backgroundColor: theme.primary, borderRadius: borderRadius.pill }, theme.cardShadow]}
               onPress={handleSaveWheel}
             >
-              <Check size={18} color="#000" />
-              <Text style={styles.saveBtnText}>
+              <Check size={17} color="#090A0E" />
+              <Text style={[styles.saveBtnText, { color: '#090A0E' }]}>
                 {wheelToEdit
                   ? isTamil
                     ? 'மாற்றங்களைச் சேமிக்க'

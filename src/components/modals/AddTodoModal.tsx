@@ -137,8 +137,9 @@ export const AddTodoModal: React.FC<AddTodoModalProps> = ({ visible, onClose }) 
                       style={[
                         styles.categoryChip,
                         {
-                          backgroundColor: isSelected ? theme.primary : theme.cardAlt,
-                          borderColor: isSelected ? theme.primary : theme.cardBorder,
+                          borderRadius: borderRadius.pill,
+                          backgroundColor: isSelected ? theme.pillActiveBg : theme.glassInner,
+                          borderColor: isSelected ? theme.pillActiveBg : theme.glassBorder,
                         },
                       ]}
                       onPress={() => setCategory(cat.key)}
@@ -146,7 +147,7 @@ export const AddTodoModal: React.FC<AddTodoModalProps> = ({ visible, onClose }) 
                       <Text
                         style={[
                           styles.categoryChipText,
-                          { color: isSelected ? '#000' : theme.text },
+                          { color: isSelected ? theme.pillActiveText : theme.textLight },
                         ]}
                       >
                         {isTamil ? cat.labelTa : cat.labelEn}
@@ -165,22 +166,15 @@ export const AddTodoModal: React.FC<AddTodoModalProps> = ({ visible, onClose }) 
               <View style={styles.priorityRow}>
                 {(['low', 'medium', 'high', 'urgent'] as TaskPriority[]).map((p) => {
                   const isSelected = priority === p;
-                  const btnColor =
-                    p === 'urgent'
-                      ? theme.danger
-                      : p === 'high'
-                      ? theme.warning
-                      : p === 'medium'
-                      ? theme.primary
-                      : theme.accentSage;
                   return (
                     <TouchableOpacity
                       key={p}
                       style={[
                         styles.priorityChip,
                         {
-                          backgroundColor: isSelected ? btnColor : theme.cardAlt,
-                          borderColor: isSelected ? btnColor : theme.cardBorder,
+                          borderRadius: borderRadius.pill,
+                          backgroundColor: isSelected ? theme.primary : theme.glassInner,
+                          borderColor: isSelected ? theme.primary : theme.glassBorder,
                         },
                       ]}
                       onPress={() => setPriority(p)}
@@ -188,7 +182,7 @@ export const AddTodoModal: React.FC<AddTodoModalProps> = ({ visible, onClose }) 
                       <Text
                         style={[
                           styles.priorityChipText,
-                          { color: isSelected ? (p === 'medium' ? '#000' : '#FFF') : theme.text },
+                          { color: isSelected ? '#090A0E' : theme.textLight },
                         ]}
                       >
                         {p.toUpperCase()}
@@ -247,10 +241,10 @@ export const AddTodoModal: React.FC<AddTodoModalProps> = ({ visible, onClose }) 
 
             {/* Daily Routine Toggle */}
             <TouchableOpacity
-              style={[styles.routineToggleRow, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder }]}
+              style={[styles.routineToggleRow, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder }]}
               onPress={() => setIsDailyRoutine(!isDailyRoutine)}
             >
-              <Sparkles size={18} color={isDailyRoutine ? theme.primary : theme.textMuted} />
+              <Sparkles size={16} color={isDailyRoutine ? theme.primary : theme.textMuted} />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.routineTitle, { color: theme.text }]}>
                   {isTamil ? 'அன்றாட ஆவிக்குரிய வழக்கம்' : 'Daily Spiritual Habit / Routine'}
@@ -263,12 +257,15 @@ export const AddTodoModal: React.FC<AddTodoModalProps> = ({ visible, onClose }) 
                 style={[
                   styles.checkbox,
                   {
-                    borderColor: isDailyRoutine ? theme.primary : theme.textMuted,
+                    width: 22,
+                    height: 22,
+                    borderRadius: 11,
+                    borderColor: theme.primary,
                     backgroundColor: isDailyRoutine ? theme.primary : 'transparent',
                   },
                 ]}
               >
-                {isDailyRoutine && <Check size={12} color="#000" />}
+                {isDailyRoutine && <Check size={12} strokeWidth={3} color="#090A0E" />}
               </View>
             </TouchableOpacity>
 
@@ -276,13 +273,13 @@ export const AddTodoModal: React.FC<AddTodoModalProps> = ({ visible, onClose }) 
             <TouchableOpacity
               style={[
                 styles.submitBtn,
-                { backgroundColor: theme.primary, opacity: title.trim() ? 1 : 0.6 },
+                { backgroundColor: theme.primary, borderRadius: borderRadius.pill, height: 46, opacity: title.trim() ? 1 : 0.45 },
               ]}
               disabled={!title.trim()}
               onPress={handleSubmit}
             >
-              <Check size={18} color="#000" />
-              <Text style={styles.submitBtnText}>
+              <Check size={16} color="#090A0E" />
+              <Text style={[styles.submitBtnText, { color: '#090A0E' }]}>
                 {isTamil ? 'பணியைச் சேமிக்கவும்' : 'Save Task'}
               </Text>
             </TouchableOpacity>

@@ -64,7 +64,7 @@ export const TodoSection: React.FC = () => {
   return (
     <View style={styles.container}>
       {/* Daily Tasks Completion Card */}
-      <GlassCard elevated accentColor={theme.accentSage} style={{ marginBottom: spacing.md }} contentStyle={{ flexDirection: 'row', alignItems: 'center', padding: spacing.md + 2 }}>
+      <GlassCard elevated accentColor={theme.primary} style={{ marginBottom: spacing.md }} contentStyle={{ flexDirection: 'row', alignItems: 'center', padding: 13 }}>
         <View style={styles.heroLeft}>
           <Text style={[styles.heroHeading, { color: theme.text }]}>
             {isTamil ? 'இன்றைய கடமைகள்' : 'Today’s Discipline'}
@@ -78,22 +78,22 @@ export const TodoSection: React.FC = () => {
         </View>
 
         <ProgressRing
-          size={72}
-          strokeWidth={6}
+          size={62}
+          strokeWidth={5}
           progress={dailyTaskStats.completionRatio}
-          color={theme.accentSage}
+          color={theme.primary}
           bgColor={theme.ringBg}
         />
       </GlassCard>
 
       {/* Add Task Pill CTA */}
       <TouchableOpacity
-        style={[styles.addCta, { backgroundColor: theme.primary, borderRadius: borderRadius.pill, height: 50 }]}
+        style={[styles.addCta, { backgroundColor: theme.primary, borderRadius: borderRadius.pill, height: 46 }]}
         onPress={() => setShowAddModal(true)}
         activeOpacity={0.85}
       >
-        <Plus size={16} color="#090C12" />
-        <Text style={styles.addCtaText}>
+        <Plus size={15} color="#090A0E" />
+        <Text style={[styles.addCtaText, { color: '#090A0E' }]}>
           {isTamil ? 'புதிய பணி சேர்க்க' : 'Add task'}
         </Text>
       </TouchableOpacity>
@@ -195,27 +195,27 @@ export const TodoSection: React.FC = () => {
     return (
       <GlassCard
         key={todo.id}
-        radius={20}
+        radius={16}
         style={{ opacity: isDone ? 0.72 : 1 }}
-        contentStyle={{ padding: spacing.md + 2 }}
+        contentStyle={{ paddingHorizontal: 14, paddingVertical: 11 }}
       >
         <View style={styles.todoMainRow}>
-          {/* Checkbox */}
+          {/* Compact 24px Tick Circle */}
           <TouchableOpacity
             style={[
               styles.todoCheckbox,
               {
-                width: 28,
-                height: 28,
-                borderRadius: 14,
-                borderWidth: 2,
+                width: 24,
+                height: 24,
+                borderRadius: 12,
+                borderWidth: 1.8,
                 borderColor: theme.primary,
                 backgroundColor: isDone ? theme.primary : 'transparent',
               },
             ]}
             onPress={() => toggleTodo(todo.id)}
           >
-            {isDone && <Check size={14} strokeWidth={3} color="#090C12" />}
+            {isDone && <Check size={12} strokeWidth={3} color="#090A0E" />}
           </TouchableOpacity>
 
           {/* Details */}

@@ -5,6 +5,7 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  Modal,
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { Header } from '../components/common/Header';
@@ -18,6 +19,11 @@ import {
   ChevronRight,
   Edit3,
   Plus,
+  ArrowDown,
+  ArrowUp,
+  Heart,
+  Coins,
+  X,
 } from 'lucide-react-native';
 import { spacing, borderRadius } from '../theme/spacing';
 import { formatDateDDMMYYYY, parseDateToISO, getTodayDDMMYYYY } from '../utils/dateUtils';
@@ -32,7 +38,8 @@ export const FinanceScreen: React.FC = React.memo(() => {
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
 
-  const [activeFilter, setActiveFilter] = useState<'income' | 'expense' | 'giving' | 'savings'>('expense');
+  const [activeFilter, setActiveFilter] = useState<'all' | 'income' | 'expense' | 'giving' | 'savings'>('all');
+  const [showFabMenu, setShowFabMenu] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [modalDefaultType, setModalDefaultType] = useState<TransactionType>('expense');
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
@@ -147,6 +154,7 @@ export const FinanceScreen: React.FC = React.memo(() => {
   });
 
   const openModal = (tType: TransactionType) => {
+    setShowFabMenu(false);
     setEditingTransaction(null);
     setModalDefaultType(tType);
     setShowAddModal(true);
@@ -160,27 +168,11 @@ export const FinanceScreen: React.FC = React.memo(() => {
   const isTitheFulfilled =
     monthlyMetrics.expectedTithe > 0 && monthlyMetrics.tithes >= monthlyMetrics.expectedTithe;
 
-  const filterToTxType = (key: 'income' | 'expense' | 'giving' | 'savings'): TransactionType => {
-    if (key === 'giving') return 'tithe';
-    return key;
-  };
-
-  const emptyHintLabel =
-    activeFilter === 'income'
-      ? isTamil
-        ? 'வருமானம் இல்லை. சேர்க்க Income-ஐத் தட்டவும்.'
-        : 'No income yet. Tap Income to add your first one.'
-      : activeFilter === 'giving'
-      ? isTamil
-        ? 'தசமபாகம் இல்லை. சேர்க்க Tithe-ஐத் தட்டவும்.'
-        : 'No tithes yet. Tap Tithe to add your first one.'
-      : activeFilter === 'savings'
-      ? isTamil
-        ? 'சேமிப்பு இல்லை. சேர்க்க Savings-ஐத் தட்டவும்.'
-        : 'No savings yet. Tap Savings to add your first one.'
-      : isTamil
-      ? 'செலவுகள் இல்லை. சேர்க்க Expense-ஐத் தட்டவும்.'
-      : 'No expenses yet. Tap Expense to add your first one.';
+  const outflowTotal = monthlyMetrics.expense + monthlyMetrics.totalGiving + monthlyMetrics.savings;
+  const outflowRatio =
+    monthlyMetrics.income > 0
+      ? Math.min(100, Math.round((outflowTotal / monthlyMetrics.income) * 100))
+      : 0;
 
   return (
     <GlassBackdrop>
@@ -195,46 +187,145 @@ export const FinanceScreen: React.FC = React.memo(() => {
                 onPress={handlePrevMonth}
                 style={[styles.monthArrowBtn, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
               >
-                <ChevronLeft size={14} color={theme.textLight} />
+                <ChevronLeft size={13} color={theme.textLight} />
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleNextMonth}
                 style={[styles.monthArrowBtn, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
               >
-                <ChevronRight size={14} color={theme.textLight} />
+                <ChevronRight size={13} color={theme.textLight} />
               </TouchableOpacity>
             </View>
           </View>
         }
         subtitle={
           !isCurrentMonthNow
-            ? `${selectedYear} · ${isTamil ? 'நடப்பு மாதத்திற்கு தலைப்பைத் தட்டவும்' : 'Tap month to jump to today'}`
+            ? `${selectedYear} · ${isTamil ? 'நடப்பு மாதத்திற்கு தலைப்பைத் தட்டவும்' : 'Tap month for today'}`
             : `${selectedYear}`
         }
       />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        {/* HERO BALANCE DISPLAY (Screenshot 4) */}
-        <View style={styles.heroBalanceBlock}>
-          <Text
-            style={[
-              styles.heroBalanceVal,
-              { color: monthlyMetrics.totalAvailableBalance < 0 ? theme.danger : theme.text },
-            ]}
-          >
-            {monthlyMetrics.totalAvailableBalance < 0 ? '-' : ''}
-            {currencySym}
-            {Math.abs(monthlyMetrics.totalAvailableBalance).toLocaleString()}
-          </Text>
-          <Text style={[styles.heroBalanceLabel, { color: theme.textMuted }]}>
-            {isTamil ? 'இருப்பு' : 'Balance'}
-          </Text>
+        {/* MODERN BRONZE BALANCE HERO GLASS CARD */}
+        <GlassCard elevated accentColor={theme.primary} radius={18} style={{ marginBottom: 12 }} contentStyle={{ padding: 14 }}>
+          <View style={styles.balanceHeroTop}>
+            <View>
+              <Text style={[styles.balanceCaption, { color: theme.textMuted }]}>
+                {isTamil ? 'நிகர இருப்பு' : 'Net Balance'}
+              </Text>
+              <Text
+                style={[
+                  styles.heroBalanceVal,
+                  { color: monthlyMetrics.totalAvailableBalance < 0 ? theme.danger : theme.text },
+                ]}
+              >
+                {monthlyMetrics.totalAvailableBalance < 0 ? '-' : ''}
+                {currencySym}
+                {Math.abs(monthlyMetrics.totalAvailableBalance).toLocaleString()}
+              </Text>
+            </View>
+
+            <View
+              style={[
+                styles.titheStatusPill,
+                {
+                  backgroundColor: isTitheFulfilled ? theme.success + '22' : theme.primary + '22',
+                  borderColor: isTitheFulfilled ? theme.success + '55' : theme.primary + '55',
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.titheStatusText,
+                  { color: isTitheFulfilled ? theme.success : theme.primary },
+                ]}
+              >
+                {isTitheFulfilled
+                  ? isTamil
+                    ? '10% தசமபாகம் ✓'
+                    : '10% Tithe ✓'
+                  : isTamil
+                  ? `தசமபாகம் ${currencySym}${monthlyMetrics.expectedTithe.toLocaleString()}`
+                  : `Tithe goal ${currencySym}${monthlyMetrics.expectedTithe.toLocaleString()}`}
+              </Text>
+            </View>
+          </View>
+
+          {carriedForwardBalance !== 0 && (
+            <Text style={[styles.carryNote, { color: theme.textMuted }]}>
+              {isTamil ? `${prevMonthNameFormatted} முன் இருப்பு:` : `Carried forward from ${prevMonthNameFormatted}:`}{' '}
+              <Text style={{ color: theme.primary, fontWeight: '700' }}>
+                {carriedForwardBalance > 0 ? '+' : '-'}
+                {currencySym}
+                {Math.abs(carriedForwardBalance).toLocaleString()}
+              </Text>
+            </Text>
+          )}
+
+          {/* Sleek Outflow Ratio Bar */}
+          <View style={styles.ratioBarWrap}>
+            <View style={[styles.ratioTrack, { backgroundColor: theme.glassInner }]}>
+              <View
+                style={[
+                  styles.ratioFill,
+                  { width: `${outflowRatio}%`, backgroundColor: theme.primary },
+                ]}
+              />
+            </View>
+            <Text style={[styles.ratioLabel, { color: theme.textMuted }]}>
+              {monthlyMetrics.income > 0 ? `${outflowRatio}% allocated` : isTamil ? 'வரவு-செலவு நிலவரம்' : 'Monthly summary'}
+            </Text>
+          </View>
+        </GlassCard>
+
+        {/* COMPACT 4-CELL SUMMARY STRIP */}
+        <View style={styles.miniSummaryGrid}>
+          <GlassCard radius={14} onPress={() => openModal('income')} style={{ flex: 1 }} contentStyle={styles.miniSummaryCell}>
+            <Text style={[styles.miniCellLabel, { color: theme.textMuted }]}>
+              {isTamil ? 'வரவு' : 'Income'}
+            </Text>
+            <Text style={[styles.miniCellVal, { color: theme.incomeColor }]} numberOfLines={1}>
+              +{currencySym}
+              {monthlyMetrics.income.toLocaleString()}
+            </Text>
+          </GlassCard>
+
+          <GlassCard radius={14} onPress={() => openModal('expense')} style={{ flex: 1 }} contentStyle={styles.miniSummaryCell}>
+            <Text style={[styles.miniCellLabel, { color: theme.textMuted }]}>
+              {isTamil ? 'செலவு' : 'Expense'}
+            </Text>
+            <Text style={[styles.miniCellVal, { color: theme.expenseColor }]} numberOfLines={1}>
+              -{currencySym}
+              {monthlyMetrics.expense.toLocaleString()}
+            </Text>
+          </GlassCard>
+
+          <GlassCard radius={14} onPress={() => openModal('tithe')} style={{ flex: 1 }} contentStyle={styles.miniSummaryCell}>
+            <Text style={[styles.miniCellLabel, { color: theme.textMuted }]}>
+              {isTamil ? 'தசமபாகம்' : 'Tithe'}
+            </Text>
+            <Text style={[styles.miniCellVal, { color: theme.primary }]} numberOfLines={1}>
+              {currencySym}
+              {monthlyMetrics.totalGiving.toLocaleString()}
+            </Text>
+          </GlassCard>
+
+          <GlassCard radius={14} onPress={() => openModal('savings')} style={{ flex: 1 }} contentStyle={styles.miniSummaryCell}>
+            <Text style={[styles.miniCellLabel, { color: theme.textMuted }]}>
+              {isTamil ? 'சேமிப்பு' : 'Savings'}
+            </Text>
+            <Text style={[styles.miniCellVal, { color: theme.text }]} numberOfLines={1}>
+              {currencySym}
+              {monthlyMetrics.savings.toLocaleString()}
+            </Text>
+          </GlassCard>
         </View>
 
-        {/* 4 CLEAN FILTER / ACTION PILLS (Screenshot 4) */}
-        <View style={styles.pillsRow}>
+        {/* FILTER PILLS */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterPillsRow}>
           {(
             [
+              { key: 'all', en: 'All', ta: 'அனைத்தும்' },
               { key: 'income', en: 'Income', ta: 'வரவு' },
               { key: 'expense', en: 'Expense', ta: 'செலவு' },
               { key: 'giving', en: 'Tithe', ta: 'தசமபாகம்' },
@@ -252,19 +343,13 @@ export const FinanceScreen: React.FC = React.memo(() => {
                     borderColor: isSel ? theme.pillActiveBg : theme.glassBorder,
                   },
                 ]}
-                onPress={() => {
-                  if (isSel) {
-                    openModal(filterToTxType(pill.key));
-                  } else {
-                    setActiveFilter(pill.key);
-                  }
-                }}
+                onPress={() => setActiveFilter(pill.key)}
                 activeOpacity={0.82}
               >
                 <Text
                   style={[
                     styles.filterPillText,
-                    { color: isSel ? theme.pillActiveText : theme.text },
+                    { color: isSel ? theme.pillActiveText : theme.textLight },
                   ]}
                 >
                   {isTamil ? pill.ta : pill.en}
@@ -272,181 +357,165 @@ export const FinanceScreen: React.FC = React.memo(() => {
               </TouchableOpacity>
             );
           })}
-        </View>
+        </ScrollView>
 
-        {/* 5 CLEAN SINGLE-ROW BREAKDOWN GLASS CARDS (Screenshot 4) */}
-        <View style={styles.breakdownStack}>
-          <GlassCard radius={18} contentStyle={styles.breakdownRowContent}>
-            <View>
-              <Text style={[styles.breakdownTitle, { color: theme.text }]}>
-                {isTamil ? 'முன் இருப்பு' : 'Carried forward'}
-              </Text>
-              <Text style={[styles.breakdownSub, { color: theme.textMuted }]}>
-                {isTamil ? `${prevMonthNameFormatted} மாதத்திலிருந்து` : `From ${prevMonthNameFormatted}`}
-              </Text>
-            </View>
-            <Text style={[styles.breakdownVal, { color: theme.text }]}>
-              {carriedForwardBalance > 0 ? '+' : carriedForwardBalance < 0 ? '-' : ''}
-              {currencySym}
-              {Math.abs(carriedForwardBalance).toLocaleString()}
-            </Text>
-          </GlassCard>
-
-          <GlassCard
-            radius={18}
-            onPress={() => openModal('income')}
-            contentStyle={styles.breakdownRowContent}
-          >
-            <View>
-              <Text style={[styles.breakdownTitle, { color: theme.text }]}>
-                {isTamil ? 'வருமானம்' : 'Income'}
-              </Text>
-              <Text style={[styles.breakdownSub, { color: theme.textMuted }]}>
-                {isTamil ? 'இந்த மாதம்' : 'This month'}
-              </Text>
-            </View>
-            <Text style={[styles.breakdownVal, { color: theme.text }]}>
-              {currencySym}
-              {monthlyMetrics.income.toLocaleString()}
-            </Text>
-          </GlassCard>
-
-          <GlassCard
-            radius={18}
-            onPress={() => openModal('expense')}
-            contentStyle={styles.breakdownRowContent}
-          >
-            <View>
-              <Text style={[styles.breakdownTitle, { color: theme.text }]}>
-                {isTamil ? 'செலவு' : 'Expense'}
-              </Text>
-              <Text style={[styles.breakdownSub, { color: theme.textMuted }]}>
-                {isTamil ? 'இந்த மாதம்' : 'This month'}
-              </Text>
-            </View>
-            <Text style={[styles.breakdownVal, { color: theme.text }]}>
-              {currencySym}
-              {monthlyMetrics.expense.toLocaleString()}
-            </Text>
-          </GlassCard>
-
-          <GlassCard
-            radius={18}
-            onPress={() => openModal('tithe')}
-            contentStyle={styles.breakdownRowContent}
-          >
-            <View>
-              <Text style={[styles.breakdownTitle, { color: theme.text }]}>
-                {isTamil ? 'தசமபாகம்' : 'Tithe'}
-              </Text>
-              <Text style={[styles.breakdownSub, { color: theme.textMuted }]}>
-                {isTamil
-                  ? `10% இலக்கு ${currencySym}${monthlyMetrics.expectedTithe.toLocaleString()}, ${isTitheFulfilled ? 'நிறைவு' : 'நிலுவை'}`
-                  : `10% goal ${currencySym}${monthlyMetrics.expectedTithe.toLocaleString()}, ${isTitheFulfilled ? 'fulfilled' : 'pending'}`}
-              </Text>
-            </View>
-            <Text style={[styles.breakdownVal, { color: theme.text }]}>
-              {currencySym}
-              {monthlyMetrics.totalGiving.toLocaleString()}
-            </Text>
-          </GlassCard>
-
-          <GlassCard
-            radius={18}
-            onPress={() => openModal('savings')}
-            contentStyle={styles.breakdownRowContent}
-          >
-            <View>
-              <Text style={[styles.breakdownTitle, { color: theme.text }]}>
-                {isTamil ? 'சேமிப்பு' : 'Savings'}
-              </Text>
-              <Text style={[styles.breakdownSub, { color: theme.textMuted }]}>
-                {isTamil ? 'இந்த மாதம்' : 'This month'}
-              </Text>
-            </View>
-            <Text style={[styles.breakdownVal, { color: theme.text }]}>
-              {currencySym}
-              {monthlyMetrics.savings.toLocaleString()}
-            </Text>
-          </GlassCard>
-        </View>
-
-        {/* FILTERED TRANSACTIONS LIST OR EMPTY PROMPT */}
+        {/* TRANSACTIONS LIST */}
         {filteredTransactions.length > 0 ? (
-          <View style={styles.txSection}>
-            <View style={styles.txSectionHeader}>
-              <Text style={[styles.txSectionTitle, { color: theme.text }]}>
-                {isTamil ? 'பரிவர்த்தனைகள்' : 'Transactions'}
+          <View style={styles.txList}>
+            {filteredTransactions.map((tx) => {
+              const isInc = tx.type === 'income';
+              const isSav = tx.type === 'savings';
+              const isGiv = tx.type === 'tithe' || tx.type === 'offering' || tx.type === 'benevolence';
+              const badgeColor = isInc
+                ? theme.incomeColor
+                : isSav
+                ? theme.accentCyan
+                : isGiv
+                ? theme.primary
+                : theme.expenseColor;
+
+              return (
+                <GlassCard
+                  key={tx.id}
+                  radius={15}
+                  onPress={() => handleEditTransaction(tx)}
+                  contentStyle={styles.txRowContent}
+                >
+                  <View style={[styles.txIconCircle, { backgroundColor: badgeColor + '22' }]}>
+                    {isInc ? (
+                      <ArrowDown size={13} color={badgeColor} />
+                    ) : isSav ? (
+                      <Coins size={13} color={badgeColor} />
+                    ) : isGiv ? (
+                      <Heart size={13} color={badgeColor} />
+                    ) : (
+                      <ArrowUp size={13} color={badgeColor} />
+                    )}
+                  </View>
+
+                  <View style={{ flex: 1, paddingRight: 8 }}>
+                    <Text style={[styles.txCategory, { color: theme.text }]} numberOfLines={1}>
+                      {tx.category}
+                    </Text>
+                    <Text style={[styles.txMeta, { color: theme.textMuted }]} numberOfLines={1}>
+                      {formatDateDDMMYYYY(tx.date)}
+                      {tx.recipientOrSource ? ` · ${tx.recipientOrSource}` : ''}
+                      {tx.note ? ` · ${tx.note}` : ''}
+                    </Text>
+                  </View>
+
+                  <View style={styles.txRight}>
+                    <Text style={[styles.txAmount, { color: isInc ? theme.incomeColor : theme.text }]}>
+                      {isInc ? '+' : '-'}
+                      {currencySym}
+                      {tx.amount.toLocaleString()}
+                    </Text>
+                    <TouchableOpacity
+                      onPress={() => handleEditTransaction(tx)}
+                      hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+                    >
+                      <Edit3 size={12} color={theme.textMuted} />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => deleteTransaction(tx.id)}
+                      hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+                    >
+                      <Trash2 size={12} color={theme.textMuted} />
+                    </TouchableOpacity>
+                  </View>
+                </GlassCard>
+              );
+            })}
+          </View>
+        ) : (
+          <GlassCard
+            radius={16}
+            onPress={() => setShowFabMenu(true)}
+            contentStyle={{ paddingVertical: spacing.lg, alignItems: 'center', gap: 6 }}
+          >
+            <Text style={[styles.emptyPromptText, { color: theme.textMuted }]}>
+              {isTamil
+                ? 'பதிவுகள் இல்லை. சேர்க்க கீழே உள்ள + பொத்தானை அழுத்தவும்.'
+                : 'No entries yet. Tap the + button below to log Income, Expense, Tithe, or Savings.'}
+            </Text>
+          </GlassCard>
+        )}
+      </ScrollView>
+
+      {/* FLOATING + BUTTON AT BOTTOM-RIGHT CORNER */}
+      <TouchableOpacity
+        style={[
+          styles.fabButton,
+          { backgroundColor: theme.primary },
+          theme.cardShadow,
+        ]}
+        onPress={() => setShowFabMenu(true)}
+        activeOpacity={0.85}
+      >
+        <Plus size={22} strokeWidth={2.5} color="#090A0E" />
+      </TouchableOpacity>
+
+      {/* MODERN BRONZE QUICK-ADD ACTION SHEET */}
+      <Modal
+        visible={showFabMenu}
+        animationType="fade"
+        transparent
+        onRequestClose={() => setShowFabMenu(false)}
+      >
+        <View style={[styles.fabSheetBackdrop, { backgroundColor: theme.modalBackdrop }]}>
+          <TouchableOpacity
+            style={StyleSheet.absoluteFillObject}
+            activeOpacity={1}
+            onPress={() => setShowFabMenu(false)}
+          />
+          <View
+            style={[
+              styles.fabSheetCard,
+              { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder },
+            ]}
+          >
+            <View style={styles.fabSheetHeader}>
+              <Text style={[styles.fabSheetTitle, { color: theme.text }]}>
+                {isTamil ? 'புதிய பதிவு சேர்க்க' : 'New Entry'}
               </Text>
-              <TouchableOpacity
-                onPress={() => openModal(filterToTxType(activeFilter))}
-                style={[styles.addTxChip, { backgroundColor: theme.primary }]}
-              >
-                <Plus size={12} color="#090C12" />
-                <Text style={styles.addTxChipText}>{isTamil ? 'சேர்' : 'Add'}</Text>
+              <TouchableOpacity onPress={() => setShowFabMenu(false)}>
+                <X size={16} color={theme.textMuted} />
               </TouchableOpacity>
             </View>
 
-            <View style={styles.txList}>
-              {filteredTransactions.map((tx) => {
-                const isInc = tx.type === 'income';
+            <View style={styles.fabActionsGrid}>
+              {(
+                [
+                  { type: 'income', labelEn: 'Income', labelTa: 'வருமானம்', icon: ArrowDown, color: theme.incomeColor },
+                  { type: 'expense', labelEn: 'Expense', labelTa: 'செலவு', icon: ArrowUp, color: theme.expenseColor },
+                  { type: 'tithe', labelEn: 'Tithe', labelTa: 'தசமபாகம்', icon: Heart, color: theme.primary },
+                  { type: 'savings', labelEn: 'Savings', labelTa: 'சேமிப்பு', icon: Coins, color: theme.accentCyan },
+                ] as const
+              ).map((item) => {
+                const Icon = item.icon;
                 return (
-                  <GlassCard
-                    key={tx.id}
-                    radius={18}
-                    onPress={() => handleEditTransaction(tx)}
-                    contentStyle={styles.txRowContent}
+                  <TouchableOpacity
+                    key={item.type}
+                    style={[
+                      styles.fabActionTile,
+                      { backgroundColor: theme.glassInner, borderColor: theme.glassBorder },
+                    ]}
+                    onPress={() => openModal(item.type)}
+                    activeOpacity={0.8}
                   >
-                    <View style={{ flex: 1, paddingRight: 10 }}>
-                      <Text style={[styles.txCategory, { color: theme.text }]}>{tx.category}</Text>
-                      <Text style={[styles.txMeta, { color: theme.textMuted }]} numberOfLines={1}>
-                        {formatDateDDMMYYYY(tx.date)}
-                        {tx.recipientOrSource ? ` · ${tx.recipientOrSource}` : ''}
-                        {tx.note ? ` · ${tx.note}` : ''}
-                      </Text>
+                    <View style={[styles.fabActionIcon, { backgroundColor: item.color + '24' }]}>
+                      <Icon size={17} color={item.color} />
                     </View>
-
-                    <View style={styles.txRight}>
-                      <Text
-                        style={[
-                          styles.txAmount,
-                          { color: isInc ? theme.incomeColor : theme.text },
-                        ]}
-                      >
-                        {isInc ? '+' : '-'}
-                        {currencySym}
-                        {tx.amount.toLocaleString()}
-                      </Text>
-                      <TouchableOpacity
-                        onPress={() => handleEditTransaction(tx)}
-                        hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
-                      >
-                        <Edit3 size={13} color={theme.textMuted} />
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        onPress={() => deleteTransaction(tx.id)}
-                        hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
-                      >
-                        <Trash2 size={13} color={theme.textMuted} />
-                      </TouchableOpacity>
-                    </View>
-                  </GlassCard>
+                    <Text style={[styles.fabActionLabel, { color: theme.text }]}>
+                      {isTamil ? item.labelTa : item.labelEn}
+                    </Text>
+                  </TouchableOpacity>
                 );
               })}
             </View>
           </View>
-        ) : (
-          <TouchableOpacity
-            onPress={() => openModal(filterToTxType(activeFilter))}
-            activeOpacity={0.75}
-            style={styles.emptyPromptWrap}
-          >
-            <Text style={[styles.emptyPromptText, { color: theme.textMuted }]}>
-              {emptyHintLabel}
-            </Text>
-          </TouchableOpacity>
-        )}
-      </ScrollView>
+        </View>
+      </Modal>
 
       <AddTransactionModal
         visible={showAddModal}
@@ -470,115 +539,114 @@ export const FinanceScreen: React.FC = React.memo(() => {
 
 const styles = StyleSheet.create({
   scrollContent: {
-    paddingHorizontal: spacing.lg + 2,
-    paddingTop: spacing.xs,
-    paddingBottom: 112,
+    paddingHorizontal: spacing.lg,
+    paddingTop: 4,
+    paddingBottom: 88,
   },
   monthHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
   },
   editorialMonth: {
-    fontSize: 33,
+    fontSize: 25,
     fontWeight: '800',
     fontStyle: 'italic',
-    letterSpacing: -0.9,
-    lineHeight: 38,
+    letterSpacing: -0.6,
+    lineHeight: 30,
   },
   monthArrowsRow: {
     flexDirection: 'row',
     gap: 5,
-    marginTop: 2,
   },
   monthArrowBtn: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heroBalanceBlock: {
-    marginTop: spacing.sm,
-    marginBottom: spacing.xl,
+  balanceHeroTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  balanceCaption: {
+    fontSize: 11,
+    fontWeight: '600',
+    marginBottom: 2,
   },
   heroBalanceVal: {
-    fontSize: 48,
+    fontSize: 28,
     fontWeight: '800',
-    letterSpacing: -1.5,
-    lineHeight: 54,
+    letterSpacing: -0.8,
+    lineHeight: 33,
   },
-  heroBalanceLabel: {
-    fontSize: 13.5,
-    fontWeight: '400',
-    marginTop: 4,
+  titheStatusPill: {
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: borderRadius.pill,
+    borderWidth: 1,
   },
-  pillsRow: {
+  titheStatusText: {
+    fontSize: 10.5,
+    fontWeight: '700',
+  },
+  carryNote: {
+    fontSize: 11.5,
+    marginTop: 6,
+  },
+  ratioBarWrap: {
+    marginTop: 10,
+    gap: 4,
+  },
+  ratioTrack: {
+    height: 4,
+    borderRadius: 2,
+    overflow: 'hidden',
+  },
+  ratioFill: {
+    height: '100%',
+    borderRadius: 2,
+  },
+  ratioLabel: {
+    fontSize: 10.5,
+    fontWeight: '500',
+  },
+  miniSummaryGrid: {
     flexDirection: 'row',
-    gap: 8,
-    marginBottom: spacing.md + 2,
+    gap: 6,
+    marginBottom: 12,
+  },
+  miniSummaryCell: {
+    paddingHorizontal: 8,
+    paddingVertical: 9,
+    alignItems: 'center',
+  },
+  miniCellLabel: {
+    fontSize: 10,
+    fontWeight: '600',
+    marginBottom: 2,
+  },
+  miniCellVal: {
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  filterPillsRow: {
+    gap: 6,
+    marginBottom: 12,
   },
   filterPill: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 11,
-    borderRadius: 14,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: borderRadius.pill,
     borderWidth: 1,
   },
   filterPillText: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  breakdownStack: {
-    gap: 10,
-  },
-  breakdownRowContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: 14,
-  },
-  breakdownTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    letterSpacing: -0.2,
-  },
-  breakdownSub: {
-    fontSize: 12.5,
-    marginTop: 2,
-  },
-  breakdownVal: {
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  txSection: {
-    marginTop: spacing.xl,
-  },
-  txSectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.sm + 2,
-  },
-  txSectionTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-  },
-  addTxChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: borderRadius.pill,
-  },
-  addTxChipText: {
-    color: '#090C12',
     fontSize: 11.5,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   txList: {
     gap: 8,
@@ -586,32 +654,94 @@ const styles = StyleSheet.create({
   txRowContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    gap: 10,
+  },
+  txIconCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   txCategory: {
-    fontSize: 14.5,
+    fontSize: 13,
     fontWeight: '700',
   },
   txMeta: {
-    fontSize: 12,
-    marginTop: 2,
+    fontSize: 11,
+    marginTop: 1,
   },
   txRight: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
   },
   txAmount: {
-    fontSize: 14.5,
+    fontSize: 13,
     fontWeight: '700',
   },
-  emptyPromptWrap: {
-    marginTop: spacing.lg + 2,
-  },
   emptyPromptText: {
+    fontSize: 12.5,
+    textAlign: 'center',
+    paddingHorizontal: 14,
+    lineHeight: 18,
+  },
+  fabButton: {
+    position: 'absolute',
+    right: 18,
+    bottom: 18,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 20,
+  },
+  fabSheetBackdrop: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    padding: spacing.lg,
+  },
+  fabSheetCard: {
+    borderRadius: 22,
+    borderWidth: 1,
+    padding: spacing.lg,
+  },
+  fabSheetHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 14,
+  },
+  fabSheetTitle: {
+    fontSize: 15.5,
+    fontWeight: '800',
+  },
+  fabActionsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  fabActionTile: {
+    width: '48.5%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+  },
+  fabActionIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fabActionLabel: {
     fontSize: 13.5,
-    lineHeight: 20,
+    fontWeight: '700',
   },
 });

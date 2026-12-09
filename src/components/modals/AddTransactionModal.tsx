@@ -300,50 +300,50 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-            {/* 4 Main Type Selector Tabs: Income | Expense | Tithe | Savings */}
-            <View style={[styles.typeSelector, { backgroundColor: theme.cardAlt }]}>
-              {/* Income (Inflow Arrow) */}
+            {/* 4 Modern Glass Type Selector Pills */}
+            <View style={[styles.typeSelector, { backgroundColor: theme.glassInner, borderRadius: borderRadius.pill, padding: 3, borderWidth: 1, borderColor: theme.glassBorder }]}>
               <TouchableOpacity
                 style={[
                   styles.typeTab,
-                  type === 'income' && { backgroundColor: theme.incomeColor },
+                  { borderRadius: borderRadius.pill },
+                  type === 'income' && { backgroundColor: theme.pillActiveBg },
                 ]}
                 onPress={() => handleTypeChange('income')}
               >
-                <ArrowDown size={14} color={type === 'income' ? '#000' : theme.textMuted} />
+                <ArrowDown size={13} color={type === 'income' ? theme.pillActiveText : theme.textMuted} />
                 <Text
                   style={[
                     styles.typeTabText,
-                    { color: type === 'income' ? '#000' : theme.textMuted },
+                    { color: type === 'income' ? theme.pillActiveText : theme.textMuted },
                   ]}
                 >
-                  {isTamil ? 'வருமானம்' : 'Income'}
+                  {isTamil ? 'வரவு' : 'Income'}
                 </Text>
               </TouchableOpacity>
 
-              {/* Expense (Outflow Arrow) */}
               <TouchableOpacity
                 style={[
                   styles.typeTab,
-                  type === 'expense' && { backgroundColor: theme.expenseColor },
+                  { borderRadius: borderRadius.pill },
+                  type === 'expense' && { backgroundColor: theme.pillActiveBg },
                 ]}
                 onPress={() => handleTypeChange('expense')}
               >
-                <ArrowUp size={14} color={type === 'expense' ? '#FFF' : theme.textMuted} />
+                <ArrowUp size={13} color={type === 'expense' ? theme.pillActiveText : theme.textMuted} />
                 <Text
                   style={[
                     styles.typeTabText,
-                    { color: type === 'expense' ? '#FFF' : theme.textMuted },
+                    { color: type === 'expense' ? theme.pillActiveText : theme.textMuted },
                   ]}
                 >
                   {isTamil ? 'செலவு' : 'Expense'}
                 </Text>
               </TouchableOpacity>
 
-              {/* Tithe */}
               <TouchableOpacity
                 style={[
                   styles.typeTab,
+                  { borderRadius: borderRadius.pill },
                   (type === 'tithe' || type === 'offering' || type === 'benevolence') && {
                     backgroundColor: theme.primary,
                   },
@@ -351,10 +351,10 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
                 onPress={() => handleTypeChange('tithe')}
               >
                 <Heart
-                  size={13}
+                  size={12}
                   color={
                     type === 'tithe' || type === 'offering' || type === 'benevolence'
-                      ? '#000'
+                      ? '#090A0E'
                       : theme.textMuted
                   }
                 />
@@ -364,7 +364,7 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
                     {
                       color:
                         type === 'tithe' || type === 'offering' || type === 'benevolence'
-                          ? '#000'
+                          ? '#090A0E'
                           : theme.textMuted,
                     },
                   ]}
@@ -373,19 +373,19 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
                 </Text>
               </TouchableOpacity>
 
-              {/* Savings */}
               <TouchableOpacity
                 style={[
                   styles.typeTab,
-                  type === 'savings' && { backgroundColor: theme.balanceColor },
+                  { borderRadius: borderRadius.pill },
+                  type === 'savings' && { backgroundColor: theme.pillActiveBg },
                 ]}
                 onPress={() => handleTypeChange('savings')}
               >
-                <Coins size={13} color={type === 'savings' ? '#FFF' : theme.textMuted} />
+                <Coins size={12} color={type === 'savings' ? theme.pillActiveText : theme.textMuted} />
                 <Text
                   style={[
                     styles.typeTabText,
-                    { color: type === 'savings' ? '#FFF' : theme.textMuted },
+                    { color: type === 'savings' ? theme.pillActiveText : theme.textMuted },
                   ]}
                 >
                   {isTamil ? 'சேமிப்பு' : 'Savings'}
@@ -493,10 +493,10 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
               <Text style={[styles.label, { color: theme.textMuted }]}>
                 {isTamil ? 'தொகை' : 'Amount'} ({currencySym})
               </Text>
-              <View style={[styles.amountInputRow, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder }]}>
+              <View style={[styles.amountInputRow, { backgroundColor: theme.glassInner, borderColor: theme.primary + '55', borderRadius: 16 }]}>
                 <Text style={[styles.currencyPrefix, { color: theme.primary }]}>{currencySym}</Text>
                 <TextInput
-                  style={[styles.amountInput, { color: theme.text }]}
+                  style={[styles.amountInput, { color: theme.text, fontSize: 26, fontWeight: '800' }]}
                   placeholder="0.00"
                   placeholderTextColor={theme.textMuted}
                   keyboardType="numeric"
@@ -637,30 +637,25 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
               />
             </View>
 
-            {/* Single Clean Save / Update Button */}
+            {/* Modern Bronze Pill Save / Update Button */}
             <TouchableOpacity
               style={[
                 styles.submitBtn,
                 {
-                  backgroundColor:
-                    type === 'expense'
-                      ? theme.expenseColor
-                      : type === 'income'
-                      ? theme.incomeColor
-                      : type === 'savings'
-                      ? theme.balanceColor
-                      : theme.primary,
-                  opacity: parsedAmount > 0 ? 1 : 0.5,
+                  backgroundColor: theme.primary,
+                  borderRadius: borderRadius.pill,
+                  height: 48,
+                  opacity: parsedAmount > 0 ? 1 : 0.45,
                 },
               ]}
               disabled={parsedAmount <= 0}
               onPress={handleSubmit}
             >
-              <Check size={18} color={type === 'expense' || type === 'savings' ? '#FFF' : '#000'} />
+              <Check size={17} color="#090A0E" />
               <Text
                 style={[
                   styles.submitBtnText,
-                  { color: type === 'expense' || type === 'savings' ? '#FFF' : '#000' },
+                  { color: '#090A0E' },
                 ]}
               >
                 {isEditing

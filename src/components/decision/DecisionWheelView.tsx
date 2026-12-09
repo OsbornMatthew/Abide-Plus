@@ -32,7 +32,18 @@ interface DecisionWheelViewProps {
   onOpenHistory: () => void;
 }
 
-const WHEEL_SIZE = 280;
+const BRONZE_SLICE_PALETTE = [
+  '#D4823A',
+  '#8E4B12',
+  '#B96620',
+  '#5E3818',
+  '#C77B35',
+  '#74421A',
+  '#A65D2E',
+  '#4B2E17',
+];
+
+const WHEEL_SIZE = 264;
 const RADIUS = WHEEL_SIZE / 2;
 
 export const DecisionWheelView: React.FC<DecisionWheelViewProps> = ({
@@ -295,8 +306,8 @@ export const DecisionWheelView: React.FC<DecisionWheelViewProps> = ({
               style={[
                 styles.wheelOuterRing,
                 {
-                  borderColor: theme.primary + '55',
-                  backgroundColor: theme.card,
+                  borderColor: theme.primary + '70',
+                  backgroundColor: theme.glassSurface,
                 },
                 theme.cardShadow,
               ]}
@@ -336,7 +347,12 @@ export const DecisionWheelView: React.FC<DecisionWheelViewProps> = ({
 
                       return (
                         <G key={opt.id || i}>
-                          <Path d={pathData} fill={opt.color || '#F59E0B'} stroke="#070B14" strokeWidth="2.5" />
+                          <Path
+                            d={pathData}
+                            fill={BRONZE_SLICE_PALETTE[i % BRONZE_SLICE_PALETTE.length]}
+                            stroke={theme.background}
+                            strokeWidth="2.5"
+                          />
                           <SvgText
                             x={tx}
                             y={ty}
@@ -394,17 +410,20 @@ export const DecisionWheelView: React.FC<DecisionWheelViewProps> = ({
             </View>
 
             <View style={styles.optionsChipsGrid}>
-              {options.map((opt, idx) => (
-                <View
-                  key={opt.id || idx}
-                  style={[styles.optChip, { backgroundColor: theme.cardAlt, borderColor: opt.color }]}
-                >
-                  <View style={[styles.optDot, { backgroundColor: opt.color }]} />
-                  <Text style={[styles.optChipText, { color: theme.text }]} numberOfLines={1}>
-                    {opt.text}
-                  </Text>
-                </View>
-              ))}
+              {options.map((opt, idx) => {
+                const bronzeTint = BRONZE_SLICE_PALETTE[idx % BRONZE_SLICE_PALETTE.length];
+                return (
+                  <View
+                    key={opt.id || idx}
+                    style={[styles.optChip, { backgroundColor: theme.glassInner, borderColor: bronzeTint + '70' }]}
+                  >
+                    <View style={[styles.optDot, { backgroundColor: bronzeTint }]} />
+                    <Text style={[styles.optChipText, { color: theme.text }]} numberOfLines={1}>
+                      {opt.text}
+                    </Text>
+                  </View>
+                );
+              })}
             </View>
           </GlassCard>
         </>

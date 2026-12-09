@@ -691,12 +691,13 @@ export const MoreScreen: React.FC = React.memo(() => {
         {activeSection === 'sermons' && (
           <View style={styles.sectionContainer}>
             <TouchableOpacity
-              style={[styles.addCtaBtn, { backgroundColor: theme.primary }, theme.cardShadow]}
+              style={[styles.addCtaBtn, { backgroundColor: theme.primary, borderRadius: borderRadius.pill, height: 46 }]}
               onPress={handleOpenNewSermon}
+              activeOpacity={0.85}
             >
-              <Plus size={16} color="#000" />
-              <Text style={styles.addCtaBtnText}>
-                {isTamil ? 'பிரசங்கக் குறிப்பு சேர்க்க' : 'Add Sermon Notes'}
+              <Plus size={15} color="#090A0E" />
+              <Text style={[styles.addCtaBtnText, { color: '#090A0E' }]}>
+                {isTamil ? 'பிரசங்கக் குறிப்பு சேர்க்க' : 'Add sermon note'}
               </Text>
             </TouchableOpacity>
 
@@ -704,36 +705,40 @@ export const MoreScreen: React.FC = React.memo(() => {
               {sermons.map((sermon) => (
                 <GlassCard
                   key={sermon.id}
-                  radius={borderRadius.lg}
-                  contentStyle={{ padding: spacing.md }}
+                  radius={16}
+                  contentStyle={{ padding: 14 }}
                 >
                   <View style={styles.sermonHeader}>
-                    <View style={{ flex: 1 }}>
+                    <View style={{ flex: 1, paddingRight: 8 }}>
                       <Text style={[styles.sermonTitle, { color: theme.text }]}>{sermon.title}</Text>
-                      <Text style={[styles.sermonMeta, { color: theme.primary }]}>
-                        {sermon.preacher} • {sermon.scripturePassage}
-                      </Text>
-                      <Text style={[styles.sermonDate, { color: theme.textMuted }]}>{sermon.date}</Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
+                        <View style={{ backgroundColor: theme.primary + '22', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 }}>
+                          <Text style={{ fontSize: 10.5, fontWeight: '700', color: theme.primary }}>
+                            {sermon.preacher} · {sermon.scripturePassage}
+                          </Text>
+                        </View>
+                        <Text style={[styles.sermonDate, { color: theme.textMuted }]}>{sermon.date}</Text>
+                      </View>
                     </View>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                       <TouchableOpacity onPress={() => handleOpenEditSermon(sermon)}>
-                        <Edit2 size={14} color={theme.primary} />
+                        <Edit2 size={13} color={theme.textLight} />
                       </TouchableOpacity>
                       <TouchableOpacity onPress={() => deleteSermon(sermon.id)}>
-                        <Trash2 size={14} color={theme.textMuted} />
+                        <Trash2 size={13} color={theme.textMuted} />
                       </TouchableOpacity>
                     </View>
                   </View>
 
-                  <Text style={[styles.sermonBody, { color: theme.text }]}>{sermon.notes}</Text>
+                  <Text style={[styles.sermonBody, { color: theme.textLight }]}>{sermon.notes}</Text>
 
                   {sermon.keyTakeaways?.length > 0 && (
-                    <View style={[styles.takeawayBox, { backgroundColor: theme.glassInner }]}>
+                    <View style={[styles.takeawayBox, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder, borderWidth: 1 }]}>
                       <Text style={[styles.takeawayHeading, { color: theme.primary }]}>
-                        💡 {isTamil ? 'முக்கிய போதனைகள்:' : 'Key Takeaways:'}
+                        {isTamil ? 'முக்கிய போதனைகள்' : 'Key Takeaways'}
                       </Text>
                       {sermon.keyTakeaways.map((t, idx) => (
-                        <Text key={idx} style={[styles.takeawayItem, { color: theme.text }]}>
+                        <Text key={idx} style={[styles.takeawayItem, { color: theme.textMuted }]}>
                           • {t}
                         </Text>
                       ))}
@@ -741,6 +746,14 @@ export const MoreScreen: React.FC = React.memo(() => {
                   )}
                 </GlassCard>
               ))}
+              {sermons.length === 0 && (
+                <GlassCard radius={16} contentStyle={{ padding: 20, alignItems: 'center', gap: 6 }}>
+                  <BookMarked size={22} color={theme.primary} />
+                  <Text style={{ fontSize: 12.5, color: theme.textMuted, textAlign: 'center' }}>
+                    {isTamil ? 'பிரசங்கக் குறிப்புகள் இல்லை' : 'No sermon notes yet.'}
+                  </Text>
+                </GlassCard>
+              )}
             </View>
           </View>
         )}
@@ -749,12 +762,13 @@ export const MoreScreen: React.FC = React.memo(() => {
         {activeSection === 'memory' && (
           <View style={styles.sectionContainer}>
             <TouchableOpacity
-              style={[styles.addCtaBtn, { backgroundColor: theme.primary }, theme.cardShadow]}
+              style={[styles.addCtaBtn, { backgroundColor: theme.primary, borderRadius: borderRadius.pill, height: 46 }]}
               onPress={handleOpenNewMemory}
+              activeOpacity={0.85}
             >
-              <Plus size={16} color="#000" />
-              <Text style={styles.addCtaBtnText}>
-                {isTamil ? 'மனன வசனம் சேர்க்க' : 'Add Memory Card'}
+              <Plus size={15} color="#090A0E" />
+              <Text style={[styles.addCtaBtnText, { color: '#090A0E' }]}>
+                {isTamil ? 'மனன வசனம் சேர்க்க' : 'Add memory card'}
               </Text>
             </TouchableOpacity>
 
@@ -762,51 +776,52 @@ export const MoreScreen: React.FC = React.memo(() => {
               {memoryVerses.map((card) => (
                 <GlassCard
                   key={card.id}
-                  radius={borderRadius.lg}
-                  accentColor={card.isMemorized ? theme.success : undefined}
-                  contentStyle={{ padding: spacing.md }}
+                  radius={16}
+                  accentColor={card.isMemorized ? theme.primary : undefined}
+                  contentStyle={{ padding: 14 }}
                 >
                   <View style={styles.memoryHeader}>
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.memoryRefTamil, { color: theme.primary }]}>
-                        {card.verseRefTa}
+                        {isTamil ? card.verseRefTa : card.verseRefEn}
                       </Text>
-                      <Text style={[styles.memoryRefEnglish, { color: theme.primaryLight }]}>
-                        {card.verseRefEn}
+                      <Text style={[styles.memoryRefEnglish, { color: theme.textMuted }]}>
+                        {isTamil ? card.verseRefEn : card.verseRefTa}
                       </Text>
                     </View>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                       <TouchableOpacity onPress={() => handleOpenEditMemory(card)}>
-                        <Edit2 size={14} color={theme.primary} />
+                        <Edit2 size={13} color={theme.textLight} />
                       </TouchableOpacity>
                       <TouchableOpacity onPress={() => deleteMemoryVerse(card.id)}>
-                        <Trash2 size={14} color={theme.textMuted} />
+                        <Trash2 size={13} color={theme.textMuted} />
                       </TouchableOpacity>
                     </View>
                   </View>
 
                   <Text style={[styles.memoryTextTamil, { color: theme.text }]}>
-                    "{card.textTa}"
+                    {isTamil ? card.textTa : card.textEn}
                   </Text>
-                  <Text style={[styles.memoryTextEnglish, { color: theme.textLight }]}>
-                    "{card.textEn}"
+                  <Text style={[styles.memoryTextEnglish, { color: theme.textMuted }]}>
+                    {isTamil ? card.textEn : card.textTa}
                   </Text>
 
                   <TouchableOpacity
                     style={[
                       styles.toggleMemorizedBtn,
                       {
-                        backgroundColor: card.isMemorized ? theme.success : theme.cardAlt,
-                        borderColor: card.isMemorized ? theme.success : theme.cardBorder,
+                        borderRadius: borderRadius.pill,
+                        backgroundColor: card.isMemorized ? theme.primary : theme.glassInner,
+                        borderColor: card.isMemorized ? theme.primary : theme.glassBorder,
                       },
                     ]}
                     onPress={() => toggleMemoryVerse(card.id)}
                   >
-                    <Check size={15} color={card.isMemorized ? '#FFF' : theme.textMuted} />
+                    <Check size={13} color={card.isMemorized ? '#090A0E' : theme.textMuted} />
                     <Text
                       style={[
                         styles.toggleMemorizedText,
-                        { color: card.isMemorized ? '#FFF' : theme.text },
+                        { color: card.isMemorized ? '#090A0E' : theme.text },
                       ]}
                     >
                       {card.isMemorized
@@ -815,11 +830,19 @@ export const MoreScreen: React.FC = React.memo(() => {
                           : 'Memorized ✓'
                         : isTamil
                         ? 'மனப்பாடம் செய்ததாகக் குறிக்க'
-                        : 'Mark as Memorized'}
+                        : 'Mark as memorized'}
                     </Text>
                   </TouchableOpacity>
                 </GlassCard>
               ))}
+              {memoryVerses.length === 0 && (
+                <GlassCard radius={16} contentStyle={{ padding: 20, alignItems: 'center', gap: 6 }}>
+                  <Brain size={22} color={theme.primary} />
+                  <Text style={{ fontSize: 12.5, color: theme.textMuted, textAlign: 'center' }}>
+                    {isTamil ? 'மனன வசனங்கள் இல்லை' : 'No scripture memory cards yet.'}
+                  </Text>
+                </GlassCard>
+              )}
             </View>
           </View>
         )}
@@ -827,34 +850,34 @@ export const MoreScreen: React.FC = React.memo(() => {
         {/* SETTINGS */}
         {activeSection === 'settings' && (
           <View style={styles.sectionContainer}>
-            {/* DAILY VERSE & QUIET TIME NOTIFICATION (ANDROID) */}
+            {/* MORNING NOTIFICATIONS (SIMPLE & CLEAN) */}
             <GlassCard
               elevated
               accentColor={theme.primary}
-              radius={borderRadius.lg}
-              contentStyle={{ padding: spacing.md }}
+              radius={18}
+              contentStyle={{ padding: 14 }}
             >
               <View style={styles.notifHeaderRow}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
                   <View style={[styles.notifIconCircle, { backgroundColor: theme.primary + '24' }]}>
-                    <BellRing size={17} color={theme.primary} />
+                    <BellRing size={15} color={theme.primary} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.settingLabel, { color: theme.text }]}>
-                      {isTamil ? 'தினசரி வசனம் & ஜெப நினைவூட்டல்' : 'Daily Verse & Quiet Time Reminder'}
+                      {isTamil ? 'காலை நினைவூட்டல்கள்' : 'Morning Reminders'}
                     </Text>
                     <Text style={{ fontSize: 11, color: theme.textMuted, marginTop: 1 }}>
                       {Platform.OS === 'android'
                         ? notificationPermission === 'granted'
                           ? isTamil
-                            ? 'Android அறிவிப்புகள் தயார் நிலையில் உள்ளன'
-                            : 'Android native daily notifications active'
+                            ? 'Android அறிவிப்புகள் இயங்கும்'
+                            : 'Android notifications active'
                           : isTamil
                           ? 'அறிவிப்பு அனுமதி தேவை'
-                          : 'Tap switch to grant Android notification permission'
+                          : 'Tap switch to allow notifications'
                         : isTamil
-                        ? 'Android APK-ல் தினசரி அறிவிப்பு இயங்கும்'
-                        : 'Scheduled natively on Android builds'}
+                        ? 'Android APK-ல் தினசரி இயங்கும்'
+                        : 'Native Android schedule'}
                     </Text>
                   </View>
                 </View>
@@ -871,9 +894,9 @@ export const MoreScreen: React.FC = React.memo(() => {
                 <View style={[styles.notifControlsBox, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder }]}>
                   <View style={styles.notifTimeDisplayRow}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <Clock size={14} color={theme.primary} />
-                      <Text style={{ fontSize: 12, fontWeight: '700', color: theme.textMuted }}>
-                        {isTamil ? 'நினைவூட்டல் நேரம்' : 'Reminder Time'}
+                      <Clock size={13} color={theme.primary} />
+                      <Text style={{ fontSize: 12, fontWeight: '700', color: theme.textLight }}>
+                        {isTamil ? 'காலை நேரம்' : 'Morning Time'}
                       </Text>
                     </View>
 
@@ -882,7 +905,7 @@ export const MoreScreen: React.FC = React.memo(() => {
                         style={[styles.stepBtn, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
                         onPress={() => handleShiftReminderTime(-15)}
                       >
-                        <Minus size={13} color={theme.text} />
+                        <Minus size={12} color={theme.text} />
                       </TouchableOpacity>
                       <View style={[styles.timeBadge, { backgroundColor: theme.primary + '22', borderColor: theme.primary + '55' }]}>
                         <Text style={[styles.timeBadgeText, { color: theme.primary }]}>
@@ -893,47 +916,62 @@ export const MoreScreen: React.FC = React.memo(() => {
                         style={[styles.stepBtn, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
                         onPress={() => handleShiftReminderTime(15)}
                       >
-                        <Plus size={13} color={theme.text} />
+                        <Plus size={12} color={theme.text} />
                       </TouchableOpacity>
                     </View>
                   </View>
 
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, marginTop: 10 }}>
-                    {PRESET_REMINDER_TIMES.map((preset) => {
-                      const isSel = settings.dailyReminderTime === preset;
-                      return (
-                        <TouchableOpacity
-                          key={preset}
-                          style={[
-                            styles.currPill,
-                            {
-                              backgroundColor: isSel ? theme.primary : theme.glassSurface,
-                              borderColor: isSel ? theme.primary : theme.glassBorder,
-                            },
-                          ]}
-                          onPress={() => updateSettings({ dailyReminderTime: preset })}
-                        >
-                          <Text style={[styles.currPillText, { color: isSel ? '#000' : theme.text }]}>
-                            {formatReminderTime12h(preset)}
-                          </Text>
-                        </TouchableOpacity>
-                      );
-                    })}
-                  </ScrollView>
+                  <View style={styles.notifSubToggles}>
+                    <View style={[styles.notifSubRow, { borderTopColor: theme.glassBorder }]}>
+                      <Text style={[styles.notifSubLabel, { color: theme.text }]}>
+                        {isTamil ? 'தினசரி வேத வசனம்' : 'Daily Bible Verse'}
+                      </Text>
+                      <Switch
+                        value={settings.verseReminderEnabled !== false}
+                        onValueChange={(v) => updateSettings({ verseReminderEnabled: v })}
+                        trackColor={{ false: theme.glassSurface, true: theme.primary + '70' }}
+                        thumbColor={settings.verseReminderEnabled !== false ? theme.primary : theme.textMuted}
+                      />
+                    </View>
+
+                    <View style={[styles.notifSubRow, { borderTopColor: theme.glassBorder }]}>
+                      <Text style={[styles.notifSubLabel, { color: theme.text }]}>
+                        {isTamil ? 'வேதாகம வாசிப்பு' : 'Bible Reading'}
+                      </Text>
+                      <Switch
+                        value={settings.bibleReminderEnabled !== false}
+                        onValueChange={(v) => updateSettings({ bibleReminderEnabled: v })}
+                        trackColor={{ false: theme.glassSurface, true: theme.primary + '70' }}
+                        thumbColor={settings.bibleReminderEnabled !== false ? theme.primary : theme.textMuted}
+                      />
+                    </View>
+
+                    <View style={[styles.notifSubRow, { borderTopColor: theme.glassBorder }]}>
+                      <Text style={[styles.notifSubLabel, { color: theme.text }]}>
+                        {isTamil ? 'காலை பணிகள்' : 'Morning Tasks'}
+                      </Text>
+                      <Switch
+                        value={settings.taskReminderEnabled !== false}
+                        onValueChange={(v) => updateSettings({ taskReminderEnabled: v })}
+                        trackColor={{ false: theme.glassSurface, true: theme.primary + '70' }}
+                        thumbColor={settings.taskReminderEnabled !== false ? theme.primary : theme.textMuted}
+                      />
+                    </View>
+                  </View>
 
                   <TouchableOpacity
-                    style={[styles.testNotifBtn, { backgroundColor: theme.primary + '20', borderColor: theme.primary + '55' }]}
+                    style={[styles.testNotifBtn, { backgroundColor: theme.primary + '22', borderColor: theme.primary + '55', borderRadius: borderRadius.pill }]}
                     onPress={handleSendTestNotification}
                     disabled={testingNotification}
                   >
-                    <Bell size={14} color={theme.primary} />
+                    <Bell size={13} color={theme.primary} />
                     <Text style={[styles.testNotifBtnText, { color: theme.primary }]}>
                       {testingNotification
                         ? isTamil
                           ? 'அனுப்பப்படுகிறது...'
-                          : 'Scheduling Preview...'
+                          : 'Scheduling...'
                         : isTamil
-                        ? 'சோதனை அறிவிப்பை அனுப்பவும்'
+                        ? 'சோதனை அறிவிப்பு'
                         : 'Send Test Notification'}
                     </Text>
                   </TouchableOpacity>
@@ -941,135 +979,137 @@ export const MoreScreen: React.FC = React.memo(() => {
               )}
             </GlassCard>
 
-            {/* Bible Translation */}
-            <GlassCard radius={borderRadius.lg} contentStyle={{ padding: spacing.md }}>
-              <Text style={[styles.settingLabel, { color: theme.text }]}>
-                📖 {isTamil ? 'வேதாகம மொழிபெயர்ப்பு' : 'Bible Translation'}
-              </Text>
-              <View style={styles.settingOptionsRow}>
-                <TouchableOpacity
-                  style={[
-                    styles.settingChoiceBtn,
-                    settings.bibleTranslation === 'NIV' && { backgroundColor: theme.primary },
-                  ]}
-                  onPress={() => updateSettings({ bibleTranslation: 'NIV' })}
-                >
-                  <Text
-                    style={[
-                      styles.settingChoiceText,
-                      { color: settings.bibleTranslation === 'NIV' ? '#000' : theme.text },
-                    ]}
-                  >
-                    English (NIV)
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={[
-                    styles.settingChoiceBtn,
-                    settings.bibleTranslation === 'TAOVBSI' && { backgroundColor: theme.primary },
-                  ]}
-                  onPress={() => updateSettings({ bibleTranslation: 'TAOVBSI' })}
-                >
-                  <Text
-                    style={[
-                      styles.settingChoiceText,
-                      { color: settings.bibleTranslation === 'TAOVBSI' ? '#000' : theme.text },
-                    ]}
-                  >
-                    தமிழ் (TAOVBSI)
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </GlassCard>
-
-            {/* Currency */}
-            <GlassCard radius={borderRadius.lg} contentStyle={{ padding: spacing.md }}>
-              <Text style={[styles.settingLabel, { color: theme.text }]}>
-                💰 {isTamil ? 'நாணயம்' : 'Currency Symbol'}
-              </Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, marginTop: 8 }}>
-                {SUPPORTED_CURRENCIES.map((curr) => {
-                  const isSel = settings.currency.code === curr.code;
-                  return (
-                    <TouchableOpacity
-                      key={curr.code}
-                      style={[
-                        styles.currPill,
-                        {
-                          backgroundColor: isSel ? theme.primary : theme.cardAlt,
-                          borderColor: isSel ? theme.primary : theme.cardBorder,
-                        },
-                      ]}
-                      onPress={() => setCurrency(curr)}
-                    >
-                      <Text style={[styles.currPillText, { color: isSel ? '#000' : theme.text }]}>
-                        {curr.symbol} {curr.code}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
-            </GlassCard>
-
-            {/* Theme Toggle */}
-            <GlassCard
-              radius={borderRadius.lg}
-              onPress={toggleTheme}
-              contentStyle={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: spacing.md }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                {settings.isDarkMode ? <Moon size={16} color={theme.primary} /> : <Sun size={16} color={theme.primary} />}
-                <Text style={[styles.settingLabel, { color: theme.text }]}>
-                  {settings.isDarkMode ? 'Dark Glass UI (Active)' : 'Light Glass UI (Active)'}
+            {/* Preferences: Translation, Currency & Theme */}
+            <GlassCard radius={18} contentStyle={{ padding: 14, gap: 12 }}>
+              <View>
+                <Text style={[styles.settingLabel, { color: theme.text, marginBottom: 8 }]}>
+                  {isTamil ? 'வேதாகம மொழிபெயர்ப்பு' : 'Bible Translation'}
                 </Text>
+                <View style={styles.settingOptionsRow}>
+                  <TouchableOpacity
+                    style={[
+                      styles.settingChoiceBtn,
+                      { borderRadius: borderRadius.pill, backgroundColor: settings.bibleTranslation === 'NIV' ? theme.pillActiveBg : theme.glassInner },
+                    ]}
+                    onPress={() => updateSettings({ bibleTranslation: 'NIV' })}
+                  >
+                    <Text
+                      style={[
+                        styles.settingChoiceText,
+                        { color: settings.bibleTranslation === 'NIV' ? theme.pillActiveText : theme.text },
+                      ]}
+                    >
+                      English (NIV)
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[
+                      styles.settingChoiceBtn,
+                      { borderRadius: borderRadius.pill, backgroundColor: settings.bibleTranslation === 'TAOVBSI' ? theme.pillActiveBg : theme.glassInner },
+                    ]}
+                    onPress={() => updateSettings({ bibleTranslation: 'TAOVBSI' })}
+                  >
+                    <Text
+                      style={[
+                        styles.settingChoiceText,
+                        { color: settings.bibleTranslation === 'TAOVBSI' ? theme.pillActiveText : theme.text },
+                      ]}
+                    >
+                      தமிழ் (TAOVBSI)
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               </View>
-              <ChevronRight size={15} color={theme.textMuted} />
+
+              <View style={{ height: 1, backgroundColor: theme.glassBorder }} />
+
+              <View>
+                <Text style={[styles.settingLabel, { color: theme.text }]}>
+                  {isTamil ? 'நாணயம்' : 'Currency'}
+                </Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, marginTop: 8 }}>
+                  {SUPPORTED_CURRENCIES.map((curr) => {
+                    const isSel = settings.currency.code === curr.code;
+                    return (
+                      <TouchableOpacity
+                        key={curr.code}
+                        style={[
+                          styles.currPill,
+                          {
+                            backgroundColor: isSel ? theme.pillActiveBg : theme.glassInner,
+                            borderColor: isSel ? theme.pillActiveBg : theme.glassBorder,
+                          },
+                        ]}
+                        onPress={() => setCurrency(curr)}
+                      >
+                        <Text style={[styles.currPillText, { color: isSel ? theme.pillActiveText : theme.text }]}>
+                          {curr.symbol} {curr.code}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </ScrollView>
+              </View>
+
+              <View style={{ height: 1, backgroundColor: theme.glassBorder }} />
+
+              <TouchableOpacity
+                style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+                onPress={toggleTheme}
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  {settings.isDarkMode ? <Moon size={15} color={theme.primary} /> : <Sun size={15} color={theme.primary} />}
+                  <Text style={[styles.settingLabel, { color: theme.text }]}>
+                    {settings.isDarkMode ? 'Dark Bronze Glass' : 'Light Bronze Glass'}
+                  </Text>
+                </View>
+                <ChevronRight size={15} color={theme.textMuted} />
+              </TouchableOpacity>
             </GlassCard>
 
-            {/* Cloud Account & Realtime Sync */}
-            <GlassCard radius={borderRadius.lg} contentStyle={{ padding: spacing.md }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+            {/* Cloud Account & Backup */}
+            <GlassCard radius={18} contentStyle={{ padding: 14, gap: 12 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={[styles.settingLabel, { color: theme.text }]}>
-                  ☁️ {isTamil ? 'கிளவுட் கணக்கு & நிகழ்நேர ஒத்திசைவு' : 'Account & Realtime Cloud Sync'}
+                  {isTamil ? 'கிளவுட் கணக்கு & ஒத்திசைவு' : 'Account & Cloud Sync'}
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                  <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: user ? theme.success : theme.textMuted }} />
-                  <Text style={{ fontSize: 10, fontWeight: '700', color: user ? theme.success : theme.textMuted }}>
-                    {user ? (isTamil ? 'நிகழ்நேரம் இயங்குகிறது' : 'Realtime Active') : (isTamil ? 'இணைக்கப்படவில்லை' : 'Not Connected')}
+                  <View style={{ width: 7, height: 7, borderRadius: 3.5, backgroundColor: user ? theme.success : theme.textMuted }} />
+                  <Text style={{ fontSize: 10.5, fontWeight: '700', color: user ? theme.success : theme.textMuted }}>
+                    {user ? (isTamil ? 'இணைக்கப்பட்டது' : 'Synced') : isTamil ? 'இல்லை' : 'Offline'}
                   </Text>
                 </View>
               </View>
 
               {user ? (
-                <View style={{ gap: 10 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, backgroundColor: theme.cardAlt, borderRadius: borderRadius.md }}>
-                    <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: user.avatarColor || theme.primary, alignItems: 'center', justifyContent: 'center' }}>
-                      <Text style={{ color: '#000', fontWeight: '900', fontSize: 14 }}>{user.displayName.charAt(0).toUpperCase()}</Text>
+                <View style={{ gap: 8 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, backgroundColor: theme.glassInner, borderRadius: 12 }}>
+                    <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: user.avatarColor || theme.primary, alignItems: 'center', justifyContent: 'center' }}>
+                      <Text style={{ color: '#090A0E', fontWeight: '900', fontSize: 13 }}>{user.displayName.charAt(0).toUpperCase()}</Text>
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ fontSize: 13, fontWeight: '800', color: theme.text }}>{user.displayName}</Text>
+                      <Text style={{ fontSize: 13, fontWeight: '700', color: theme.text }}>{user.displayName}</Text>
                       <Text style={{ fontSize: 11, color: theme.textMuted }}>{user.email}</Text>
                     </View>
                   </View>
 
                   <View style={{ flexDirection: 'row', gap: 8 }}>
                     <TouchableOpacity
-                      style={[styles.accountActionBtn, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder, borderWidth: 1 }]}
+                      style={[styles.accountActionBtn, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder, borderWidth: 1, borderRadius: borderRadius.pill }]}
                       onPress={() => setShowAccountDetailsModal(true)}
                     >
-                      <Shield size={14} color={theme.primary} />
+                      <Shield size={13} color={theme.primary} />
                       <Text style={[styles.accountActionBtnText, { color: theme.text }]}>
-                        {isTamil ? 'கணக்கு விவரங்கள்' : 'Account Details'}
+                        {isTamil ? 'விவரங்கள்' : 'Details'}
                       </Text>
-                      <ChevronRight size={13} color={theme.textMuted} />
                     </TouchableOpacity>
 
                     <TouchableOpacity
-                      style={[styles.accountActionBtn, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder, borderWidth: 1 }]}
+                      style={[styles.accountActionBtn, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder, borderWidth: 1, borderRadius: borderRadius.pill }]}
                       onPress={() => setShowAuthModal(true)}
                     >
-                      <User size={14} color={theme.text} />
+                      <User size={13} color={theme.text} />
                       <Text style={[styles.accountActionBtnText, { color: theme.text }]}>
                         {isTamil ? 'மாற்று' : 'Switch'}
                       </Text>
@@ -1078,103 +1118,66 @@ export const MoreScreen: React.FC = React.memo(() => {
                 </View>
               ) : (
                 <TouchableOpacity
-                  style={[styles.backupBtn, { backgroundColor: theme.primary, width: '100%' }]}
+                  style={[styles.backupBtn, { backgroundColor: theme.primary, borderRadius: borderRadius.pill, width: '100%' }]}
                   onPress={() => setShowAuthModal(true)}
                 >
-                  <Text style={styles.backupBtnText}>
+                  <Text style={[styles.backupBtnText, { color: '#090A0E' }]}>
                     {isTamil ? 'மின்னஞ்சல் மூலம் உள்நுழைக' : 'Sign In with Email'}
                   </Text>
                 </TouchableOpacity>
               )}
-            </GlassCard>
 
-            {/* 1-Click Emergency Data Restore */}
-            <GlassCard radius={borderRadius.lg} accentColor="#10B981" contentStyle={{ padding: spacing.md }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Shield size={16} color="#10B981" />
-                  <Text style={[styles.settingLabel, { color: theme.text, fontWeight: '700' }]}>
-                    {isTamil ? '1-கிளிக் முழு தரவு மீட்டெடுப்பு' : '1-Click Cloud & Local Data Restore'}
-                  </Text>
-                </View>
-                <Text style={{ fontSize: 10, color: '#10B981', fontWeight: '800', textTransform: 'uppercase' }}>
-                  {isTamil ? 'பாதுகாப்பானது' : 'Always Safe'}
-                </Text>
-              </View>
-              <Text style={{ fontSize: 11, color: theme.textMuted, marginBottom: 12 }}>
-                {isTamil
-                  ? 'உங்கள் ஜெபங்கள், வரவு செலவுகள், பழக்கங்கள் மற்றும் வேதாகம வாசிப்பு பதிவுகள் எதுவும் எப்போதும் அழியாது. 1-கிளிக்கில் கிளவுட் மற்றும் உள்ளூர் சேமிப்பகத்திலிருந்து மீட்டெடுக்கவும்.'
-                  : 'Your data is permanently protected. Tap below to instantly refresh and restore all your prayers, transactions, habits, and Bible progress from cloud and local backups.'}
-              </Text>
-              <TouchableOpacity
-                style={[styles.backupBtn, { backgroundColor: '#10B981', width: '100%' }]}
-                onPress={handleRestoreUserData}
-                disabled={restoring}
-              >
-                <Shield size={15} color="#000" />
-                <Text style={[styles.backupBtnText, { color: '#000', fontWeight: '800' }]}>
-                  {restoring
-                    ? isTamil
-                      ? 'மீட்டெடுக்கப்படுகிறது...'
-                      : 'Restoring Data...'
-                    : isTamil
-                    ? 'எனது அனைத்து தரவையும் மீட்டெடு'
-                    : 'Restore All My Data Now'}
-                </Text>
-              </TouchableOpacity>
-            </GlassCard>
+              <View style={{ height: 1, backgroundColor: theme.glassBorder }} />
 
-            {/* Offline JSON Backup */}
-            <GlassCard radius={borderRadius.lg} contentStyle={{ padding: spacing.md }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                <Text style={[styles.settingLabel, { color: theme.text }]}>
-                  🔒 {isTamil ? 'ஆஃப்லைன் காப்புப்பிரதி (JSON)' : 'Offline Backup (JSON)'}
-                </Text>
-                <Text style={{ fontSize: 10.5, color: theme.primary, fontWeight: '700' }}>
-                  {isTamil ? 'பதிவிறக்கம் / பதிவேற்றம்' : 'Export / Import File'}
-                </Text>
-              </View>
-              <Text style={{ fontSize: 11, color: theme.textMuted, marginBottom: 10 }}>
-                {isTamil
-                  ? 'உங்கள் அனைத்து ஜெபங்கள், வரவு செலவு, பழக்கங்கள் மற்றும் சக்கரங்களை JSON கோப்பாக பாதுகாப்பாக சேமிக்கவும்.'
-                  : 'Download or upload your complete prayers, transactions, habits, and decision wheels as a JSON backup file.'}
-              </Text>
               <View style={styles.backupBtnsRow}>
                 <TouchableOpacity
-                  style={[styles.backupBtn, { backgroundColor: theme.primary }]}
-                  onPress={handleExport}
+                  style={[styles.backupBtn, { backgroundColor: theme.primary, borderRadius: borderRadius.pill }]}
+                  onPress={handleRestoreUserData}
+                  disabled={restoring}
                 >
-                  <Download size={15} color="#000" />
-                  <Text style={styles.backupBtnText}>{isTamil ? 'கோப்பு பதிவிறக்கம்' : 'Download File'}</Text>
+                  <Shield size={13} color="#090A0E" />
+                  <Text style={[styles.backupBtnText, { color: '#090A0E' }]}>
+                    {restoring ? (isTamil ? 'மீட்டெடுப்பு...' : 'Restoring...') : isTamil ? 'மீட்டெடு' : 'Restore'}
+                  </Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={[styles.backupBtn, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder, borderWidth: 1 }]}
+                  style={[styles.backupBtn, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder, borderWidth: 1, borderRadius: borderRadius.pill }]}
+                  onPress={handleExport}
+                >
+                  <Download size={13} color={theme.text} />
+                  <Text style={[styles.backupBtnText, { color: theme.text }]}>
+                    {isTamil ? 'ஏற்றுமதி' : 'Export'}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.backupBtn, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder, borderWidth: 1, borderRadius: borderRadius.pill }]}
                   onPress={handleWebFileSelect}
                 >
-                  <Upload size={15} color={theme.text} />
+                  <Upload size={13} color={theme.text} />
                   <Text style={[styles.backupBtnText, { color: theme.text }]}>
-                    {isTamil ? 'கோப்பு பதிவேற்று' : 'Upload File'}
+                    {isTamil ? 'இறக்குமதி' : 'Import'}
                   </Text>
                 </TouchableOpacity>
               </View>
             </GlassCard>
 
-            {/* About & Developer Attribution */}
-            <GlassCard radius={borderRadius.lg} contentStyle={{ padding: spacing.md }}>
+            {/* Modern Developer Attribution Card */}
+            <GlassCard accentColor={theme.primary} radius={18} contentStyle={styles.attributionCard}>
               <View style={styles.aboutHeader}>
-                <AbideLogo fontSize={17} showIconImage={true} iconSize={26} />
-                <View style={[styles.versionBadge, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder }]}>
-                  <Text style={[styles.versionText, { color: theme.textMuted }]}>v1.0.0</Text>
+                <AbideLogo fontSize={16} showIconImage={true} iconSize={24} />
+                <View style={[styles.versionBadge, { backgroundColor: theme.primary + '22', borderColor: theme.primary + '50' }]}>
+                  <Text style={[styles.versionText, { color: theme.primary }]}>v1.0.0</Text>
                 </View>
               </View>
 
-              <View style={[styles.aboutDivider, { backgroundColor: theme.cardBorder }]} />
+              <View style={[styles.aboutDivider, { backgroundColor: theme.glassBorder }]} />
 
               <View style={styles.aboutCreditRow}>
-                <Heart size={14} color="#EC4899" fill="#EC4899" />
+                <Heart size={13} color={theme.primary} fill={theme.primary} />
                 <Text style={[styles.aboutCreditLabel, { color: theme.textMuted }]}>
-                  {isTamil ? 'உருவாக்கியவர்' : 'Made by'}:{' '}
+                  {isTamil ? 'உருவாக்கியவர்' : 'Crafted by'}{' '}
                   <Text style={[styles.aboutCreditAuthor, { color: theme.text }]}>
                     Osborn Matthew | JoyfulTurn
                   </Text>
@@ -1516,8 +1519,25 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: 112,
+    paddingTop: spacing.sm,
+    paddingBottom: 28,
+  },
+  notifSubToggles: {
+    marginTop: 10,
+  },
+  notifSubRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 7,
+    borderTopWidth: 1,
+  },
+  notifSubLabel: {
+    fontSize: 12.5,
+    fontWeight: '600',
+  },
+  attributionCard: {
+    padding: 14,
   },
   notifHeaderRow: {
     flexDirection: 'row',

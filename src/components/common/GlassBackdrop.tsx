@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Defs, RadialGradient, Stop, Ellipse } from 'react-native-svg';
 import { useApp } from '../../context/AppContext';
 
 interface GlassBackdropProps {
@@ -10,8 +9,8 @@ interface GlassBackdropProps {
 }
 
 /**
- * Deep obsidian/pearl atmospheric canvas with a warm amber-gold top-center
- * sunrise glow that refracts smoothly through smoked glass surfaces.
+ * Rich burnished-bronze top gradient fading smoothly into deep obsidian (Dark UI)
+ * or warm alabaster (Light UI), reliably rendered across Android & Web.
  */
 export const GlassBackdrop: React.FC<GlassBackdropProps> = ({ children, style }) => {
   const { theme } = useApp();
@@ -20,33 +19,23 @@ export const GlassBackdrop: React.FC<GlassBackdropProps> = ({ children, style })
     <View style={[styles.root, { backgroundColor: theme.background }, style]}>
       <LinearGradient
         colors={theme.backgroundGradient}
+        locations={[0, 0.14, 0.32, 0.58]}
         start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 0.55 }}
+        end={{ x: 0.5, y: 1 }}
         style={StyleSheet.absoluteFillObject}
       />
-
-      {/* Warm golden top-center radial aura */}
-      <View pointerEvents="none" style={StyleSheet.absoluteFillObject}>
-        <Svg width="100%" height="100%" style={StyleSheet.absoluteFillObject}>
-          <Defs>
-            <RadialGradient id="topAmberAura" cx="50%" cy="0%" rx="65%" ry="38%">
-              <Stop
-                offset="0%"
-                stopColor={theme.primary}
-                stopOpacity={theme.isDark ? 0.52 : 0.36}
-              />
-              <Stop
-                offset="45%"
-                stopColor={theme.primaryDark}
-                stopOpacity={theme.isDark ? 0.18 : 0.12}
-              />
-              <Stop offset="100%" stopColor={theme.background} stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Ellipse cx="50%" cy="2%" rx="78%" ry="34%" fill="url(#topAmberAura)" />
-        </Svg>
-      </View>
-
+      {/* Subtle lateral vignette for centered warm bronze spotlight feel */}
+      <LinearGradient
+        pointerEvents="none"
+        colors={[
+          theme.isDark ? 'rgba(8, 10, 15, 0.45)' : 'rgba(244, 243, 241, 0.25)',
+          'transparent',
+          theme.isDark ? 'rgba(8, 10, 15, 0.45)' : 'rgba(244, 243, 241, 0.25)',
+        ]}
+        start={{ x: 0, y: 0.1 }}
+        end={{ x: 1, y: 0.1 }}
+        style={styles.topVignette}
+      />
       {children}
     </View>
   );
@@ -55,5 +44,12 @@ export const GlassBackdrop: React.FC<GlassBackdropProps> = ({ children, style })
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+  },
+  topVignette: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 280,
   },
 });

@@ -27,6 +27,10 @@ import {
   Clock,
   Share2,
   Plus,
+  BookOpen,
+  Zap,
+  CheckSquare,
+  Heart,
 } from 'lucide-react-native';
 import { spacing, borderRadius } from '../theme/spacing';
 import { typography } from '../theme/typography';
@@ -109,12 +113,17 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
       })
     : '';
 
+  const titheProgress =
+    financialSummary.expectedTithe > 0
+      ? Math.min(100, Math.round((financialSummary.monthlyTithes / financialSummary.expectedTithe) * 100))
+      : 0;
+
   return (
     <GlassBackdrop>
       <Header
         compactUtilityOnly
         leftSlot={
-          <Text style={[styles.topDateText, { color: theme.textMuted }]} numberOfLines={1}>
+          <Text style={[styles.topDateText, { color: theme.textLight }]} numberOfLines={1}>
             {todayFormatted}
           </Text>
         }
@@ -125,17 +134,16 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
         contentContainerStyle={styles.scrollBody}
         removeClippedSubviews={Platform.OS === 'android'}
       >
-        {/* ACTIVE LIVE PRAYER TIMER BANNER */}
         {(prayerTimer.isRunning ||
           (prayerTimer.secondsLeft < prayerTimer.totalSeconds && prayerTimer.secondsLeft > 0)) && (
           <GlassCard
             onPress={() => setShowPrayerTimerModal(true)}
             accentColor={theme.primary}
-            radius={20}
-            style={{ marginBottom: spacing.md }}
+            radius={16}
+            style={{ marginBottom: spacing.sm }}
             contentStyle={styles.bannerContent}
           >
-            <Clock size={16} color={theme.primary} />
+            <Clock size={14} color={theme.primary} />
             <View style={{ flex: 1 }}>
               <Text style={[styles.bannerTitle, { color: theme.text }]}>
                 {prayerTimer.isRunning
@@ -154,50 +162,49 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
                 {isTamil ? 'மீதமுள்ளது' : 'remaining'}
               </Text>
             </View>
-            <ChevronRight size={16} color={theme.textMuted} />
+            <ChevronRight size={15} color={theme.textMuted} />
           </GlassCard>
         )}
 
-        {/* ACTIVE FASTING BANNER */}
         {activeFast && (
           <GlassCard
             onPress={() => navigation.navigate('More')}
             accentColor={theme.primary}
-            radius={20}
-            style={{ marginBottom: spacing.md }}
+            radius={16}
+            style={{ marginBottom: spacing.sm }}
             contentStyle={styles.bannerContent}
           >
-            <Clock size={16} color={theme.primary} />
+            <Clock size={14} color={theme.primary} />
             <View style={{ flex: 1 }}>
               <Text style={[styles.bannerTitle, { color: theme.primary }]}>
                 {isTamil ? 'செயலில் உள்ள உபவாசம்' : 'Active Fasting Session'}
               </Text>
               <Text style={[styles.bannerSub, { color: theme.textMuted }]}>
-                {fastStartDate} • {activeFast.targetHours}h
+                {fastStartDate} · {activeFast.targetHours}h
               </Text>
             </View>
-            <ChevronRight size={16} color={theme.primary} />
+            <ChevronRight size={15} color={theme.primary} />
           </GlassCard>
         )}
 
-        {/* HERO GLASS VERSE OF THE DAY CARD (Screenshot 2) */}
+        {/* COMPACT HERO VERSE GLASS CARD */}
         <GlassCard
           elevated
           accentColor={theme.primary}
-          radius={26}
+          radius={20}
           onPress={() => setShowPreviousVersesModal(true)}
           activeOpacity={0.88}
-          style={{ marginBottom: spacing.xl }}
-          contentStyle={{ padding: spacing.xl }}
+          style={{ marginBottom: spacing.md }}
+          contentStyle={{ padding: spacing.md + 2 }}
         >
           <View style={styles.vodHeaderRow}>
-            <AbideLogo fontSize={23} />
+            <AbideLogo fontSize={19} />
             <TouchableOpacity
               onPress={handleShareVerse}
               style={[styles.shareIconBtn, { backgroundColor: theme.glassInner }]}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <Share2 size={14} color={theme.textMuted} />
+              <Share2 size={13} color={theme.textMuted} />
             </TouchableOpacity>
           </View>
 
@@ -238,37 +245,127 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
           </View>
         </GlassCard>
 
-        {/* 4 CLEAN BARE KPI METRICS (Screenshot 2) */}
-        <View style={styles.kpiRow}>
-          <TouchableOpacity style={styles.kpiCol} onPress={() => navigation.navigate('Bible')} activeOpacity={0.7}>
-            <Text style={[styles.kpiValue, { color: theme.text }]}>{bibleProgress.totalPercentage}%</Text>
-            <Text style={[styles.kpiLabel, { color: theme.textMuted }]}>{isTamil ? 'வேதம்' : 'Bible'}</Text>
-          </TouchableOpacity>
+        {/* HABIT-TRACKER STYLE 2x2 TRACKER GRID (Bible, Habits, Tasks, Tithe) */}
+        <View style={styles.trackerGrid}>
+          <View style={styles.trackerRow}>
+            <View style={{ flex: 1 }}>
+              <GlassCard
+                radius={16}
+                onPress={() => navigation.navigate('Bible')}
+                contentStyle={styles.trackerTile}
+              >
+                <View style={styles.trackerTop}>
+                  <View style={[styles.trackerIconBox, { backgroundColor: theme.primary + '22' }]}>
+                    <BookOpen size={13} color={theme.primary} />
+                  </View>
+                  <Text style={[styles.trackerMetric, { color: theme.text }]}>
+                    {bibleProgress.totalPercentage}%
+                  </Text>
+                </View>
+                <Text style={[styles.trackerLabel, { color: theme.textMuted }]}>
+                  {isTamil ? 'வேதாகமம்' : 'Bible'} · {bibleProgress.readChaptersCount} chs
+                </Text>
+                <View style={[styles.progressTrack, { backgroundColor: theme.glassInner }]}>
+                  <View
+                    style={[
+                      styles.progressFill,
+                      { width: `${bibleProgress.totalPercentage}%`, backgroundColor: theme.primary },
+                    ]}
+                  />
+                </View>
+              </GlassCard>
+            </View>
 
-          <TouchableOpacity style={styles.kpiCol} onPress={() => navigation.navigate('Habits')} activeOpacity={0.7}>
-            <Text style={[styles.kpiValue, { color: theme.text }]}>
-              {habitStats.completedToday}/{habitStats.totalHabits}
-            </Text>
-            <Text style={[styles.kpiLabel, { color: theme.textMuted }]}>{isTamil ? 'பழக்கம்' : 'Habits'}</Text>
-          </TouchableOpacity>
+            <View style={{ flex: 1 }}>
+              <GlassCard
+                radius={16}
+                onPress={() => navigation.navigate('Habits')}
+                contentStyle={styles.trackerTile}
+              >
+                <View style={styles.trackerTop}>
+                  <View style={[styles.trackerIconBox, { backgroundColor: theme.primary + '22' }]}>
+                    <Zap size={13} color={theme.primary} />
+                  </View>
+                  <Text style={[styles.trackerMetric, { color: theme.text }]}>
+                    {habitStats.completedToday}/{habitStats.totalHabits}
+                  </Text>
+                </View>
+                <Text style={[styles.trackerLabel, { color: theme.textMuted }]}>
+                  {isTamil ? 'பழக்கங்கள்' : 'Habits'} · {habitStats.overallBestStreak}d best
+                </Text>
+                <View style={[styles.progressTrack, { backgroundColor: theme.glassInner }]}>
+                  <View
+                    style={[
+                      styles.progressFill,
+                      { width: `${habitStats.completionRatio}%`, backgroundColor: theme.primary },
+                    ]}
+                  />
+                </View>
+              </GlassCard>
+            </View>
+          </View>
 
-          <TouchableOpacity style={styles.kpiCol} onPress={() => navigation.navigate('More')} activeOpacity={0.7}>
-            <Text style={[styles.kpiValue, { color: theme.text }]}>
-              {dailyTaskStats.completedToday}/{dailyTaskStats.totalToday}
-            </Text>
-            <Text style={[styles.kpiLabel, { color: theme.textMuted }]}>{isTamil ? 'பணிகள்' : 'Tasks'}</Text>
-          </TouchableOpacity>
+          <View style={styles.trackerRow}>
+            <View style={{ flex: 1 }}>
+              <GlassCard
+                radius={16}
+                onPress={() => navigation.navigate('More')}
+                contentStyle={styles.trackerTile}
+              >
+                <View style={styles.trackerTop}>
+                  <View style={[styles.trackerIconBox, { backgroundColor: theme.primary + '22' }]}>
+                    <CheckSquare size={13} color={theme.primary} />
+                  </View>
+                  <Text style={[styles.trackerMetric, { color: theme.text }]}>
+                    {dailyTaskStats.completedToday}/{dailyTaskStats.totalToday}
+                  </Text>
+                </View>
+                <Text style={[styles.trackerLabel, { color: theme.textMuted }]}>
+                  {isTamil ? 'பணிகள்' : 'Tasks'} · {dailyTaskStats.completionRatio}%
+                </Text>
+                <View style={[styles.progressTrack, { backgroundColor: theme.glassInner }]}>
+                  <View
+                    style={[
+                      styles.progressFill,
+                      { width: `${dailyTaskStats.completionRatio}%`, backgroundColor: theme.primary },
+                    ]}
+                  />
+                </View>
+              </GlassCard>
+            </View>
 
-          <TouchableOpacity style={styles.kpiCol} onPress={() => navigation.navigate('Finance')} activeOpacity={0.7}>
-            <Text style={[styles.kpiValue, { color: theme.text }]} numberOfLines={1}>
-              {currencySym}
-              {financialSummary.monthlyTithes.toLocaleString()}
-            </Text>
-            <Text style={[styles.kpiLabel, { color: theme.textMuted }]}>{isTamil ? 'தசமபாகம்' : 'Tithe'}</Text>
-          </TouchableOpacity>
+            <View style={{ flex: 1 }}>
+              <GlassCard
+                radius={16}
+                onPress={() => navigation.navigate('Finance')}
+                contentStyle={styles.trackerTile}
+              >
+                <View style={styles.trackerTop}>
+                  <View style={[styles.trackerIconBox, { backgroundColor: theme.primary + '22' }]}>
+                    <Heart size={13} color={theme.primary} />
+                  </View>
+                  <Text style={[styles.trackerMetric, { color: theme.text }]} numberOfLines={1}>
+                    {currencySym}
+                    {financialSummary.monthlyTithes.toLocaleString()}
+                  </Text>
+                </View>
+                <Text style={[styles.trackerLabel, { color: theme.textMuted }]}>
+                  {isTamil ? 'தசமபாகம்' : 'Tithe'} · {titheProgress}%
+                </Text>
+                <View style={[styles.progressTrack, { backgroundColor: theme.glassInner }]}>
+                  <View
+                    style={[
+                      styles.progressFill,
+                      { width: `${titheProgress}%`, backgroundColor: theme.primary },
+                    ]}
+                  />
+                </View>
+              </GlassCard>
+            </View>
+          </View>
         </View>
 
-        {/* TODAY SECTION (Screenshot 2) */}
+        {/* TODAY TASKS */}
         <View style={styles.sectionHeaderRow}>
           <Text style={[styles.sectionTitle, { color: theme.text }]}>
             {isTamil ? 'இன்று' : 'Today'}
@@ -277,7 +374,7 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
             onPress={() => setShowTodoModal(true)}
             style={[styles.miniAddPill, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
           >
-            <Plus size={13} color={theme.primary} />
+            <Plus size={12} color={theme.primary} />
             <Text style={[styles.miniAddText, { color: theme.textLight }]}>{isTamil ? 'சேர்' : 'Add'}</Text>
           </TouchableOpacity>
         </View>
@@ -287,12 +384,12 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
             todayTodos.map((todo) => (
               <GlassCard
                 key={todo.id}
-                radius={20}
+                radius={15}
                 onPress={() => toggleTodo(todo.id)}
                 activeOpacity={0.8}
                 contentStyle={styles.circleRowContent}
               >
-                <View style={{ flex: 1, paddingRight: 12 }}>
+                <View style={{ flex: 1, paddingRight: 10 }}>
                   <Text
                     style={[
                       styles.rowTitle,
@@ -316,20 +413,20 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
 
                 <View
                   style={[
-                    styles.amberRingCircle,
+                    styles.smallTickCircle,
                     {
-                      borderColor: todo.isCompleted ? theme.primary : theme.primary,
+                      borderColor: theme.primary,
                       backgroundColor: todo.isCompleted ? theme.primary : 'transparent',
                     },
                   ]}
                 >
-                  {todo.isCompleted && <Check size={16} strokeWidth={3} color="#090C12" />}
+                  {todo.isCompleted && <Check size={12} strokeWidth={3} color="#090A0E" />}
                 </View>
               </GlassCard>
             ))
           ) : (
-            <GlassCard radius={20} contentStyle={{ paddingVertical: spacing.lg, alignItems: 'center' }}>
-              <Text style={{ fontSize: 13, color: theme.textMuted }}>
+            <GlassCard radius={15} contentStyle={{ paddingVertical: spacing.md, alignItems: 'center' }}>
+              <Text style={{ fontSize: 12, color: theme.textMuted }}>
                 {isTamil ? 'இன்றைய பணிகள் எதுவும் இல்லை' : 'No tasks scheduled for today.'}
               </Text>
             </GlassCard>
@@ -339,7 +436,7 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
         {/* HABITS QUICK CHECK-IN */}
         {publicHabits.length > 0 && (
           <>
-            <View style={[styles.sectionHeaderRow, { marginTop: spacing.xl }]}>
+            <View style={[styles.sectionHeaderRow, { marginTop: spacing.md + 4 }]}>
               <Text style={[styles.sectionTitle, { color: theme.text }]}>
                 {isTamil ? 'பழக்கங்கள்' : 'Habits'}
               </Text>
@@ -356,14 +453,14 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
                 return (
                   <GlassCard
                     key={h.id}
-                    radius={20}
+                    radius={15}
                     onPress={() => {
                       setSelectedHabitForHistory(h);
                       setShowHabitHistoryModal(true);
                     }}
                     contentStyle={styles.circleRowContent}
                   >
-                    <View style={{ flex: 1, paddingRight: 12 }}>
+                    <View style={{ flex: 1, paddingRight: 10 }}>
                       <Text
                         style={[
                           styles.rowTitle,
@@ -384,14 +481,14 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
                       onPress={() => toggleHabit(h.id)}
                       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                       style={[
-                        styles.amberRingCircle,
+                        styles.smallTickCircle,
                         {
                           borderColor: theme.primary,
                           backgroundColor: isDone ? theme.primary : 'transparent',
                         },
                       ]}
                     >
-                      {isDone && <Check size={16} strokeWidth={3} color="#090C12" />}
+                      {isDone && <Check size={12} strokeWidth={3} color="#090A0E" />}
                     </TouchableOpacity>
                   </GlassCard>
                 );
@@ -400,8 +497,8 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
           </>
         )}
 
-        {/* QUICK EXPENSE / STEWARDSHIP PILLS */}
-        <View style={[styles.sectionHeaderRow, { marginTop: spacing.xl }]}>
+        {/* QUICK LOG PILLS */}
+        <View style={[styles.sectionHeaderRow, { marginTop: spacing.md + 4 }]}>
           <Text style={[styles.sectionTitle, { color: theme.text }]}>
             {isTamil ? 'கணக்கு பதிவு' : 'Quick Log'}
           </Text>
@@ -463,137 +560,161 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
 
 const styles = StyleSheet.create({
   scrollBody: {
-    paddingHorizontal: spacing.lg + 2,
-    paddingTop: spacing.xs,
-    paddingBottom: 112,
+    paddingHorizontal: spacing.lg,
+    paddingTop: 4,
+    paddingBottom: 28,
   },
   topDateText: {
-    fontSize: 13,
-    fontWeight: '500',
+    fontSize: 12,
+    fontWeight: '600',
   },
   bannerContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    padding: spacing.md,
+    gap: 8,
+    padding: 11,
   },
   bannerTitle: {
-    fontSize: 13.5,
+    fontSize: 12.5,
     fontWeight: '700',
   },
   bannerSub: {
-    fontSize: 11.5,
+    fontSize: 11,
     marginTop: 1,
   },
   vodHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing.md + 2,
+    marginBottom: 10,
   },
   shareIconBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
   },
   heroVerseText: {
-    fontSize: 21,
+    fontSize: 16.5,
     fontWeight: '500',
-    lineHeight: 30,
-    letterSpacing: -0.3,
+    lineHeight: 23,
+    letterSpacing: -0.2,
   },
   parallelVerseText: {
-    fontSize: 13.5,
-    lineHeight: 19,
-    marginTop: 14,
+    fontSize: 12,
+    lineHeight: 17,
+    marginTop: 8,
   },
   vodFooterRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 12,
+    marginTop: 10,
   },
   referenceText: {
-    fontSize: 13,
+    fontSize: 11.5,
     fontWeight: '700',
   },
   archiveHint: {
-    fontSize: 11.5,
+    fontSize: 11,
     fontWeight: '600',
   },
-  kpiRow: {
+  trackerGrid: {
+    gap: 8,
+    marginBottom: spacing.md + 2,
+  },
+  trackerRow: {
     flexDirection: 'row',
+    gap: 8,
+  },
+  trackerTile: {
+    padding: 11,
+  },
+  trackerTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 4,
-    marginBottom: spacing.xl + 2,
+    marginBottom: 6,
   },
-  kpiCol: {
-    alignItems: 'flex-start',
+  trackerIconBox: {
+    width: 24,
+    height: 24,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  kpiValue: {
-    fontSize: 25,
+  trackerMetric: {
+    fontSize: 16,
     fontWeight: '800',
-    letterSpacing: -0.6,
+    letterSpacing: -0.4,
   },
-  kpiLabel: {
-    fontSize: 12.5,
-    fontWeight: '500',
-    marginTop: 2,
+  trackerLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    marginBottom: 6,
+  },
+  progressTrack: {
+    height: 4,
+    borderRadius: 2,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: 2,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing.sm + 4,
+    marginBottom: 8,
   },
   sectionTitle: {
-    fontSize: 20,
+    fontSize: 16,
     fontWeight: '700',
-    letterSpacing: -0.3,
+    letterSpacing: -0.2,
   },
   seeAllText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '600',
   },
   miniAddPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    gap: 3,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
     borderRadius: borderRadius.pill,
     borderWidth: 1,
   },
   miniAddText: {
-    fontSize: 11.5,
+    fontSize: 11,
     fontWeight: '600',
   },
   cardsStack: {
-    gap: 10,
+    gap: 8,
   },
   circleRowContent: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: 15,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
   },
   rowTitle: {
-    fontSize: 15.5,
+    fontSize: 13.5,
     fontWeight: '700',
-    letterSpacing: -0.2,
+    letterSpacing: -0.1,
   },
   rowSubtitle: {
-    fontSize: 12.5,
-    marginTop: 3,
+    fontSize: 11,
+    marginTop: 2,
   },
-  amberRingCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 2,
+  smallTickCircle: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1.8,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -604,12 +725,12 @@ const styles = StyleSheet.create({
   quickPill: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 11,
+    paddingVertical: 9,
     borderRadius: borderRadius.pill,
     borderWidth: 1,
   },
   quickPillText: {
-    fontSize: 12.5,
+    fontSize: 11.5,
     fontWeight: '600',
   },
 });

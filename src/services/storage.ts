@@ -12,7 +12,10 @@ export interface AppSettings {
   displayLanguage: 'en' | 'ta';
   currency: CurrencySetting;
   dailyReminderEnabled: boolean;
-  dailyReminderTime: string; // "07:00"
+  dailyReminderTime: string; // "06:30"
+  verseReminderEnabled?: boolean;
+  bibleReminderEnabled?: boolean;
+  taskReminderEnabled?: boolean;
   userName: string;
 }
 
@@ -23,6 +26,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   currency: SUPPORTED_CURRENCIES[0], // INR by default
   dailyReminderEnabled: true,
   dailyReminderTime: '06:30',
+  verseReminderEnabled: true,
+  bibleReminderEnabled: true,
+  taskReminderEnabled: true,
   userName: 'Faithful Servant',
 };
 

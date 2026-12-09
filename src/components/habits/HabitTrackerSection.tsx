@@ -8,6 +8,7 @@ import {
   Modal,
   ScrollView,
   Platform,
+  Switch,
 } from 'react-native';
 import { useApp } from '../../context/AppContext';
 import { GlassCard } from '../common/GlassCard';
@@ -20,7 +21,7 @@ import {
   X,
   Zap,
   Lock,
-  Eye,
+  Plus,
 } from 'lucide-react-native';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { getLocalDateString, getPastNDays } from '../../utils/dateUtils';
@@ -34,7 +35,7 @@ const CATEGORIES: { label: string; labelTa: string; key: HabitCategory | 'All' }
   { label: 'Relationships', labelTa: 'உறவுகள்', key: 'Relationships' },
 ];
 
-const PRESET_COLORS = ['#F5A623', '#10B981', '#38BDF8', '#A78BFA', '#FB7185', '#06B6D4', '#EAB308'];
+const PRESET_COLORS = ['#D4823A', '#B96620', '#2EA87E', '#5EB6D9', '#9F86E0', '#F06A7E'];
 
 export const HabitTrackerSection: React.FC = () => {
   const { theme, settings, habits, toggleHabit, addHabit, updateHabit, deleteHabit } = useApp();
@@ -50,7 +51,7 @@ export const HabitTrackerSection: React.FC = () => {
   const [habitTitle, setHabitTitle] = useState('');
   const [habitTitleTa, setHabitTitleTa] = useState('');
   const [habitCategory, setHabitCategory] = useState<HabitCategory>('Spiritual');
-  const [habitColor, setHabitColor] = useState('#F5A623');
+  const [habitColor, setHabitColor] = useState('#D4823A');
   const [habitIsPrivate, setHabitIsPrivate] = useState(false);
 
   const todayStr = getLocalDateString();
@@ -66,7 +67,7 @@ export const HabitTrackerSection: React.FC = () => {
     setHabitTitle('');
     setHabitTitleTa('');
     setHabitCategory('Spiritual');
-    setHabitColor('#F5A623');
+    setHabitColor('#D4823A');
     setHabitIsPrivate(false);
     setShowAddModal(true);
   };
@@ -76,7 +77,7 @@ export const HabitTrackerSection: React.FC = () => {
     setHabitTitle(habit.title);
     setHabitTitleTa(habit.titleTa || '');
     setHabitCategory(habit.category);
-    setHabitColor(habit.color || '#F5A623');
+    setHabitColor(habit.color || '#D4823A');
     setHabitIsPrivate(habit.isPrivate || false);
     setShowAddModal(true);
   };
@@ -124,7 +125,7 @@ export const HabitTrackerSection: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      {/* Clean 7-Day Strip with White Pill Today (Screenshot 3) */}
+      {/* Compact 7-Day Strip with Pill Today */}
       <View style={styles.daysRow}>
         {past7Days.map((d) => (
           <View
@@ -185,20 +186,20 @@ export const HabitTrackerSection: React.FC = () => {
         </ScrollView>
       )}
 
-      {/* Clean Smoked Glass Habit Rows (Screenshot 3) */}
+      {/* Compact Smoked Glass Habit Rows with Small Tick Circle */}
       <View style={styles.habitsList}>
         {filteredHabits.map((habit) => {
           const isDoneToday = habit.completedDates?.includes(todayStr);
           return (
             <GlassCard
               key={habit.id}
-              radius={20}
+              radius={16}
               onPress={() => handleOpenHistory(habit)}
               activeOpacity={0.82}
               contentStyle={styles.habitRowContent}
             >
               <View style={{ flex: 1, paddingRight: 10 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                   <Text
                     style={[
                       styles.habitTitle,
@@ -211,11 +212,11 @@ export const HabitTrackerSection: React.FC = () => {
                   >
                     {isTamil && habit.titleTa ? habit.titleTa : habit.title}
                   </Text>
-                  {habit.isPrivate && <Lock size={11} color={theme.primary} />}
+                  {habit.isPrivate && <Lock size={10} color={theme.primary} />}
                 </View>
 
                 <Text style={[styles.habitSubMeta, { color: theme.textMuted }]}>
-                  {habit.category}, {habit.currentStreak || 0} {isTamil ? 'நாள் தொடர்' : 'day streak'}
+                  {habit.category} · {habit.currentStreak || 0}d {isTamil ? 'தொடர்' : 'streak'}
                 </Text>
               </View>
 
@@ -225,19 +226,19 @@ export const HabitTrackerSection: React.FC = () => {
                   hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
                   style={styles.subtleIconBtn}
                 >
-                  <Edit2 size={13} color={theme.textMuted} />
+                  <Edit2 size={12} color={theme.textMuted} />
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => handleDeleteHabitPrompt(habit.id, habit.title)}
                   hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
                   style={styles.subtleIconBtn}
                 >
-                  <Trash2 size={13} color={theme.textMuted} />
+                  <Trash2 size={12} color={theme.textMuted} />
                 </TouchableOpacity>
 
                 <TouchableOpacity
                   style={[
-                    styles.amberRingCircle,
+                    styles.smallTickCircle,
                     {
                       borderColor: theme.primary,
                       backgroundColor: isDoneToday ? theme.primary : 'transparent',
@@ -246,7 +247,7 @@ export const HabitTrackerSection: React.FC = () => {
                   onPress={() => toggleHabit(habit.id)}
                   activeOpacity={0.75}
                 >
-                  {isDoneToday && <Check size={16} strokeWidth={3} color="#090C12" />}
+                  {isDoneToday && <Check size={12} strokeWidth={3} color="#090A0E" />}
                 </TouchableOpacity>
               </View>
             </GlassCard>
@@ -254,8 +255,8 @@ export const HabitTrackerSection: React.FC = () => {
         })}
 
         {filteredHabits.length === 0 && (
-          <GlassCard radius={20} contentStyle={{ padding: spacing.xl, alignItems: 'center', gap: 8 }}>
-            <Zap size={28} color={theme.primary} />
+          <GlassCard radius={16} contentStyle={{ padding: spacing.lg, alignItems: 'center', gap: 6 }}>
+            <Zap size={24} color={theme.primary} />
             <Text style={[styles.emptyHabitsTitle, { color: theme.text }]}>
               {isTamil ? 'பழக்கங்கள் எதுவும் இல்லை' : 'No habits added yet'}
             </Text>
@@ -268,58 +269,83 @@ export const HabitTrackerSection: React.FC = () => {
         )}
       </View>
 
-      {/* Big Full-Width Solid Amber Pill CTA (Screenshot 3) */}
+      {/* Compact Bronze Pill CTA */}
       <TouchableOpacity
         style={[styles.addHabitPillBtn, { backgroundColor: theme.primary }]}
         onPress={handleOpenAdd}
         activeOpacity={0.85}
       >
+        <Plus size={15} color="#090A0E" />
         <Text style={styles.addHabitPillText}>
           {isTamil ? 'புதிய பழக்கம் சேர்க்க' : 'Add habit'}
         </Text>
       </TouchableOpacity>
 
-      {/* Add / Edit Habit Modal */}
+      {/* Modern Add / Edit Habit Bottom Sheet */}
       <Modal visible={showAddModal} animationType="slide" transparent onRequestClose={() => setShowAddModal(false)}>
         <View style={[styles.modalBackdrop, { backgroundColor: theme.modalBackdrop }]}>
+          <TouchableOpacity
+            style={StyleSheet.absoluteFillObject}
+            activeOpacity={1}
+            onPress={() => setShowAddModal(false)}
+          />
           <View
             style={[
               styles.modalCard,
               { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder },
             ]}
           >
+            <View style={styles.sheetHandleBar}>
+              <View style={[styles.sheetHandle, { backgroundColor: theme.textMuted + '40' }]} />
+            </View>
+
             <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>
-                {editingHabit
-                  ? isTamil
-                    ? 'பழக்கத்தைத் திருத்த'
-                    : 'Edit Habit'
-                  : isTamil
-                  ? 'புதிய பழக்கம்'
-                  : 'New Habit'}
-              </Text>
-              <TouchableOpacity onPress={() => setShowAddModal(false)}>
-                <X size={18} color={theme.textMuted} />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <View style={[styles.modalIconBadge, { backgroundColor: theme.primary + '24' }]}>
+                  <Zap size={15} color={theme.primary} />
+                </View>
+                <Text style={[styles.modalTitle, { color: theme.text }]}>
+                  {editingHabit
+                    ? isTamil
+                      ? 'பழக்கத்தைத் திருத்த'
+                      : 'Edit Habit'
+                    : isTamil
+                    ? 'புதிய பழக்கம்'
+                    : 'New Habit'}
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => setShowAddModal(false)}
+                style={[styles.modalClosePill, { backgroundColor: theme.glassInner }]}
+              >
+                <X size={15} color={theme.textLight} />
               </TouchableOpacity>
             </View>
 
+            <Text style={[styles.inputGroupLabel, { color: theme.textMuted }]}>
+              {isTamil ? 'பழக்கத்தின் பெயர்' : 'Habit Name'}
+            </Text>
             <TextInput
               style={[
                 styles.modalInput,
                 { backgroundColor: theme.glassInner, borderColor: theme.glassBorder, color: theme.text },
               ]}
-              placeholder="Habit Title (e.g. Morning prayer)"
+              placeholder="e.g. Morning prayer, Bible reading"
               placeholderTextColor={theme.textMuted}
               value={habitTitle}
               onChangeText={setHabitTitle}
+              autoFocus
             />
 
+            <Text style={[styles.inputGroupLabel, { color: theme.textMuted }]}>
+              {isTamil ? 'தமிழ் பெயர் (விருப்பம்)' : 'Tamil Title (Optional)'}
+            </Text>
             <TextInput
               style={[
                 styles.modalInput,
                 { backgroundColor: theme.glassInner, borderColor: theme.glassBorder, color: theme.text },
               ]}
-              placeholder="தமிழ் தலைப்பு (விருப்பமானது)"
+              placeholder="எ.கா. காலை ஜெபம்"
               placeholderTextColor={theme.textMuted}
               value={habitTitleTa}
               onChangeText={setHabitTitleTa}
@@ -328,7 +354,7 @@ export const HabitTrackerSection: React.FC = () => {
             <Text style={[styles.inputGroupLabel, { color: theme.textMuted }]}>
               {isTamil ? 'பிரிவு' : 'Category'}
             </Text>
-            <View style={styles.catPickerRow}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catPickerRow}>
               {(['Spiritual', 'Health', 'Stewardship', 'Mindset', 'Relationships'] as HabitCategory[]).map((cat) => (
                 <TouchableOpacity
                   key={cat}
@@ -351,10 +377,10 @@ export const HabitTrackerSection: React.FC = () => {
                   </Text>
                 </TouchableOpacity>
               ))}
-            </View>
+            </ScrollView>
 
             <Text style={[styles.inputGroupLabel, { color: theme.textMuted }]}>
-              {isTamil ? 'வண்ணம்' : 'Accent'}
+              {isTamil ? 'நிறம்' : 'Accent Color'}
             </Text>
             <View style={styles.colorPaletteRow}>
               {PRESET_COLORS.map((c) => (
@@ -363,44 +389,47 @@ export const HabitTrackerSection: React.FC = () => {
                   style={[
                     styles.colorCircle,
                     { backgroundColor: c },
-                    habitColor === c && { borderWidth: 3, borderColor: '#FFF' },
+                    habitColor === c && { borderWidth: 2.5, borderColor: '#FFF' },
                   ]}
                   onPress={() => setHabitColor(c)}
                 />
               ))}
             </View>
 
-            <TouchableOpacity
+            <View
               style={[
-                styles.privacyToggleBtn,
-                {
-                  backgroundColor: habitIsPrivate ? theme.primary + '18' : theme.glassInner,
-                  borderColor: habitIsPrivate ? theme.primary : theme.glassBorder,
-                },
+                styles.privacyRowCard,
+                { backgroundColor: theme.glassInner, borderColor: theme.glassBorder },
               ]}
-              onPress={() => setHabitIsPrivate(!habitIsPrivate)}
-              activeOpacity={0.8}
             >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                {habitIsPrivate ? <Lock size={15} color={theme.primary} /> : <Eye size={15} color={theme.textMuted} />}
-                <View>
-                  <Text style={[styles.privacyToggleTitle, { color: habitIsPrivate ? theme.primary : theme.text }]}>
-                    {habitIsPrivate
-                      ? isTamil
-                        ? 'தனிப்பட்ட பழக்கம் (முகப்பில் மறைக்கப்படும்)'
-                        : 'Private Habit (Hidden from Home)'
-                      : isTamil
-                      ? 'பொது பழக்கம் (முகப்பில் காண்பிக்கப்படும்)'
-                      : 'Public Habit (Shown on Home)'}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+                <Lock size={14} color={habitIsPrivate ? theme.primary : theme.textMuted} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.privacyToggleTitle, { color: theme.text }]}>
+                    {isTamil ? 'தனிப்பட்ட பழக்கம்' : 'Private Habit'}
+                  </Text>
+                  <Text style={{ fontSize: 10.5, color: theme.textMuted }}>
+                    {isTamil ? 'முகப்புத் திரையில் மறைக்கப்படும்' : 'Hide from Home dashboard'}
                   </Text>
                 </View>
               </View>
-            </TouchableOpacity>
+              <Switch
+                value={habitIsPrivate}
+                onValueChange={setHabitIsPrivate}
+                trackColor={{ false: theme.glassSurface, true: theme.primary + '70' }}
+                thumbColor={habitIsPrivate ? theme.primary : theme.textMuted}
+              />
+            </View>
 
             <TouchableOpacity
-              style={[styles.saveModalBtn, { backgroundColor: theme.primary }]}
+              style={[
+                styles.saveModalBtn,
+                { backgroundColor: theme.primary, opacity: habitTitle.trim() ? 1 : 0.45 },
+              ]}
+              disabled={!habitTitle.trim()}
               onPress={handleSaveHabit}
             >
+              <Check size={15} color="#090A0E" />
               <Text style={styles.saveModalBtnText}>
                 {editingHabit ? (isTamil ? 'புதுப்பிக்க' : 'Update Habit') : isTamil ? 'சேர்க்க' : 'Save Habit'}
               </Text>
@@ -420,65 +449,65 @@ export const HabitTrackerSection: React.FC = () => {
 
 const styles = StyleSheet.create({
   container: {
-    paddingBottom: spacing.lg,
+    paddingBottom: spacing.sm,
   },
   daysRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: spacing.xs,
-    marginBottom: spacing.lg,
+    marginTop: 2,
+    marginBottom: 12,
     paddingHorizontal: 2,
   },
   dayPill: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderRadius: 18,
-    minWidth: 44,
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+    borderRadius: 14,
+    minWidth: 38,
   },
   dayPillName: {
-    fontSize: 11.5,
+    fontSize: 10.5,
     fontWeight: '500',
   },
   dayPillNum: {
-    fontSize: 14,
+    fontSize: 12.5,
     fontWeight: '800',
-    marginTop: 2,
+    marginTop: 1,
   },
   categoryScroll: {
-    gap: 8,
-    marginBottom: spacing.md,
+    gap: 6,
+    marginBottom: 10,
   },
   categoryChip: {
-    paddingHorizontal: 13,
-    paddingVertical: 7,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
     borderRadius: borderRadius.pill,
     borderWidth: 1,
   },
   categoryChipText: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '600',
   },
   habitsList: {
-    gap: 10,
+    gap: 8,
   },
   habitRowContent: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: 15,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
   },
   habitTitle: {
-    fontSize: 15.5,
+    fontSize: 13.5,
     fontWeight: '700',
-    letterSpacing: -0.2,
+    letterSpacing: -0.1,
   },
   habitSubMeta: {
-    fontSize: 12.5,
-    marginTop: 3,
+    fontSize: 11,
+    marginTop: 2,
   },
   rightControls: {
     flexDirection: 'row',
@@ -489,117 +518,147 @@ const styles = StyleSheet.create({
     padding: 4,
     opacity: 0.75,
   },
-  amberRingCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 2,
+  smallTickCircle: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1.8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   addHabitPillBtn: {
-    marginTop: spacing.lg,
-    height: 54,
+    marginTop: 14,
+    height: 46,
     borderRadius: borderRadius.pill,
+    flexDirection: 'row',
+    gap: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
   addHabitPillText: {
-    color: '#090C12',
-    fontSize: 15.5,
-    fontWeight: '700',
+    color: '#090A0E',
+    fontSize: 13.5,
+    fontWeight: '800',
   },
   emptyHabitsTitle: {
-    fontSize: 16,
+    fontSize: 14.5,
     fontWeight: '800',
     textAlign: 'center',
   },
   emptyHabitsDesc: {
-    fontSize: 13,
+    fontSize: 12,
     textAlign: 'center',
-    lineHeight: 19,
+    lineHeight: 17,
   },
   modalBackdrop: {
     flex: 1,
     justifyContent: 'flex-end',
   },
   modalCard: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     borderWidth: 1,
-    padding: spacing.lg + 2,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xl,
+    paddingTop: 10,
+  },
+  sheetHandleBar: {
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  sheetHandle: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
   },
   modalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing.md,
+    marginBottom: 14,
+  },
+  modalIconBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   modalTitle: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '800',
+  },
+  modalClosePill: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  inputGroupLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    marginBottom: 5,
+    marginTop: 4,
   },
   modalInput: {
     borderWidth: 1,
-    borderRadius: borderRadius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 11,
-    fontSize: 13.5,
-    marginBottom: spacing.sm,
-  },
-  inputGroupLabel: {
-    fontSize: 11.5,
-    fontWeight: '600',
-    marginBottom: 6,
-    marginTop: 4,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 13,
+    marginBottom: 8,
   },
   catPickerRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: 6,
-    marginBottom: spacing.sm,
+    marginBottom: 10,
   },
   catPickerChip: {
     paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingVertical: 6,
     borderRadius: borderRadius.pill,
     borderWidth: 1,
   },
   catPickerChipText: {
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: '600',
   },
   colorPaletteRow: {
     flexDirection: 'row',
     gap: 10,
-    marginBottom: spacing.md,
-    marginTop: 4,
+    marginBottom: 12,
+    marginTop: 2,
   },
   colorCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
   },
-  privacyToggleBtn: {
-    padding: spacing.md,
-    borderRadius: borderRadius.md,
+  privacyRowCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 14,
     borderWidth: 1,
-    marginBottom: spacing.md,
+    marginBottom: 14,
   },
   privacyToggleTitle: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   saveModalBtn: {
-    height: 50,
+    height: 46,
     borderRadius: borderRadius.pill,
+    flexDirection: 'row',
+    gap: 6,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 4,
   },
   saveModalBtnText: {
-    color: '#090C12',
-    fontSize: 14.5,
+    color: '#090A0E',
+    fontSize: 14,
     fontWeight: '800',
   },
 });

@@ -5,7 +5,6 @@ import { VerseOfTheDay } from '../types/spiritual';
 
 export const DAILY_QUIET_TIME_CHANNEL_ID = 'daily-quiet-time';
 
-// Configure foreground presentation on Android
 if (Platform.OS === 'android') {
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
@@ -42,15 +41,23 @@ export const formatReminderTime12h = (timeStr?: string): string => {
   return `${hour12}:${String(minute).padStart(2, '0')} ${period}`;
 };
 
+const shiftHourMinute = (hour: number, minute: number, offsetMinutes: number) => {
+  const total = ((hour * 60 + minute + offsetMinutes) % 1440 + 1440) % 1440;
+  return {
+    hour: Math.floor(total / 60),
+    minute: total % 60,
+  };
+};
+
 export const configureAndroidNotificationChannel = async (): Promise<void> => {
   if (Platform.OS !== 'android') return;
 
   await Notifications.setNotificationChannelAsync(DAILY_QUIET_TIME_CHANNEL_ID, {
-    name: 'Daily Verse & Quiet Time',
-    description: 'Morning Daily Scripture & Quiet Time reminder from Abide+',
+    name: 'Abide+ Morning Reminders',
+    description: 'Daily Verse, Bible Reading, and Morning Tasks reminders from Abide+',
     importance: Notifications.AndroidImportance.HIGH,
     vibrationPattern: [0, 220, 120, 220],
-    lightColor: '#F59E0B',
+    lightColor: '#D4823A',
     sound: 'default',
     enableVibrate: true,
     showBadge: false,
@@ -84,32 +91,66 @@ export const requestAndroidNotificationPermission = async (): Promise<boolean> =
   }
 };
 
-const buildReminderCopy = (language: 'en' | 'ta', verse: VerseOfTheDay) => {
+const buildVerseCopy = (language: 'en' | 'ta', verse: VerseOfTheDay) => {
   if (language === 'ta') {
     return {
-      title: `✨ Abide+ • இன்றைய வசனம் (${verse.referenceTa})`,
-      body: `"${verse.textTa}"\n🙏 உங்களின் தனி ஜெபம் மற்றும் வேத தியான நேரம் அழைக்கிறது.`,
+      title: `Abide+ • இன்றைய வசனம் (${verse.referenceTa})`,
+      body: `"${verse.textTa}"`,
     };
   }
   return {
-    title: `✨ Abide+ • Daily Verse & Quiet Time (${verse.referenceEn})`,
-    body: `"${verse.textEn}"\n🙏 Pause for your Quiet Time and prayer with God today.`,
+    title: `Abide+ • Verse of the Day (${verse.referenceEn})`,
+    body: `"${verse.textEn}"`,
+  };
+};
+
+const buildBibleReadingCopy = (language: 'en' | 'ta') => {
+  if (language === 'ta') {
+    return {
+      title: 'Abide+ • காலை வேதாகம வாசிப்பு',
+      body: 'உங்கள் இன்றைய வேதாகம அதிகாரங்களை வாசித்து தேவ வார்த்தையில் நிலைத்திருங்கள்.',
+    };
+  }
+  return {
+    title: 'Abide+ • Daily Bible Reading',
+    body: 'Take a quiet moment to read your daily Scripture chapters and meditate in God’s Word.',
+  };
+};
+
+const buildTasksCopy = (language: 'en' | 'ta') => {
+  if (language === 'ta') {
+    return {
+      title: 'Abide+ • இன்றைய பணிகள் & ஜெபம்',
+      body: 'இன்றைய ஆவிக்குரிய பணிகள், ஜெபம் மற்றும் பழக்கங்களை நோக்கத்துடன் தொடங்குங்கள்.',
+    };
+  }
+  return {
+    title: 'Abide+ • Morning Tasks & Disciplines',
+    body: 'Start your day with purpose — check your daily tasks, prayer focus, and habits.',
   };
 };
 
 /**
- * Synchronizes the Android daily repeating local notification for
- * Verse of the Day & Quiet Time at the user's configured HH:mm time.
+ * Schedules clean morning Android repeating local notifications:
+ * 1. Daily Verse at HH:mm
+ * 2. Bible Reading at HH:mm + 2 min
+ * 3. Morning Tasks at HH:mm + 5 min
  */
 export const syncDailyQuietTimeNotification = async ({
   enabled,
   time,
   language,
+  verseEnabled = true,
+  bibleEnabled = true,
+  taskEnabled = true,
   askPermissionIfNeeded = false,
 }: {
   enabled: boolean;
   time: string;
   language: 'en' | 'ta';
+  verseEnabled?: boolean;
+  bibleEnabled?: boolean;
+  taskEnabled?: boolean;
   askPermissionIfNeeded?: boolean;
 }): Promise<{ scheduled: boolean; permissionGranted: boolean }> => {
   if (Platform.OS !== 'android') {
@@ -118,11 +159,10 @@ export const syncDailyQuietTimeNotification = async ({
 
   try {
     await configureAndroidNotificationChannel();
-
-    // Always clear previous schedules so time/language edits never create duplicates
     await Notifications.cancelAllScheduledNotificationsAsync();
 
-    if (!enabled) {
+    const anyEnabled = enabled && (verseEnabled || bibleEnabled || taskEnabled);
+    if (!anyEnabled) {
       const status = await getAndroidNotificationPermissionStatus();
       return { scheduled: false, permissionGranted: status === 'granted' };
     }
@@ -141,7 +181,6 @@ export const syncDailyQuietTimeNotification = async ({
 
     const { hour, minute } = parseReminderTime(time);
 
-    // Compute the verse for the next trigger occurrence (today if before reminder time, else tomorrow)
     const now = new Date();
     const nextTriggerDate = new Date(now);
     nextTriggerDate.setHours(hour, minute, 0, 0);
@@ -149,37 +188,70 @@ export const syncDailyQuietTimeNotification = async ({
       nextTriggerDate.setDate(nextTriggerDate.getDate() + 1);
     }
 
-    const verse = getVerseForDate(nextTriggerDate);
-    const { title, body } = buildReminderCopy(language, verse);
-
-    await Notifications.scheduleNotificationAsync({
-      content: {
-        title,
-        body,
-        sound: 'default',
-        data: {
-          screen: 'Home',
-          type: 'daily_quiet_time',
+    if (verseEnabled) {
+      const verse = getVerseForDate(nextTriggerDate);
+      const copy = buildVerseCopy(language, verse);
+      await Notifications.scheduleNotificationAsync({
+        content: {
+          title: copy.title,
+          body: copy.body,
+          sound: 'default',
+          data: { screen: 'Home', type: 'daily_verse' },
         },
-      },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.DAILY,
-        channelId: DAILY_QUIET_TIME_CHANNEL_ID,
-        hour,
-        minute,
-      },
-    });
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DAILY,
+          channelId: DAILY_QUIET_TIME_CHANNEL_ID,
+          hour,
+          minute,
+        },
+      });
+    }
+
+    if (bibleEnabled) {
+      const bibleTime = shiftHourMinute(hour, minute, 2);
+      const copy = buildBibleReadingCopy(language);
+      await Notifications.scheduleNotificationAsync({
+        content: {
+          title: copy.title,
+          body: copy.body,
+          sound: 'default',
+          data: { screen: 'Bible', type: 'daily_bible_reading' },
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DAILY,
+          channelId: DAILY_QUIET_TIME_CHANNEL_ID,
+          hour: bibleTime.hour,
+          minute: bibleTime.minute,
+        },
+      });
+    }
+
+    if (taskEnabled) {
+      const taskTime = shiftHourMinute(hour, minute, 5);
+      const copy = buildTasksCopy(language);
+      await Notifications.scheduleNotificationAsync({
+        content: {
+          title: copy.title,
+          body: copy.body,
+          sound: 'default',
+          data: { screen: 'More', type: 'daily_tasks' },
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DAILY,
+          channelId: DAILY_QUIET_TIME_CHANNEL_ID,
+          hour: taskTime.hour,
+          minute: taskTime.minute,
+        },
+      });
+    }
 
     return { scheduled: true, permissionGranted: true };
   } catch (err) {
-    console.warn('Failed to schedule daily notification:', err);
+    console.warn('Failed to schedule daily notifications:', err);
     return { scheduled: false, permissionGranted: false };
   }
 };
 
-/**
- * Triggers a local preview notification in 2 seconds on Android.
- */
 export const sendTestQuietTimeNotification = async (language: 'en' | 'ta'): Promise<boolean> => {
   if (Platform.OS !== 'android') return false;
 
@@ -188,17 +260,14 @@ export const sendTestQuietTimeNotification = async (language: 'en' | 'ta'): Prom
     if (!granted) return false;
 
     const verse = getVerseForDate(new Date());
-    const { title, body } = buildReminderCopy(language, verse);
+    const copy = buildVerseCopy(language, verse);
 
     await Notifications.scheduleNotificationAsync({
       content: {
-        title,
-        body,
+        title: copy.title,
+        body: copy.body,
         sound: 'default',
-        data: {
-          screen: 'Home',
-          type: 'daily_quiet_time_test',
-        },
+        data: { screen: 'Home', type: 'daily_quiet_time_test' },
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,

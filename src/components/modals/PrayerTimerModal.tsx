@@ -128,8 +128,8 @@ export const PrayerTimerModal: React.FC<PrayerTimerModalProps> = ({ visible, onC
             style={[
               styles.timerRing,
               {
-                borderColor: prayerTimer.isRunning ? theme.primary : theme.cardBorder,
-                backgroundColor: theme.card,
+                borderColor: prayerTimer.isRunning ? theme.primary : theme.glassBorder,
+                backgroundColor: theme.glassSurface,
                 shadowColor: theme.primary,
                 shadowOpacity: prayerTimer.isRunning ? 0.35 : 0.05,
                 shadowRadius: 20,
@@ -153,7 +153,7 @@ export const PrayerTimerModal: React.FC<PrayerTimerModalProps> = ({ visible, onC
           </View>
 
           {/* Scripture Encouragement Box */}
-          <View style={[styles.promptCard, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder }]}>
+          <View style={[styles.promptCard, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}>
             <Heart size={18} color={theme.primary} style={{ alignSelf: 'center', marginBottom: 8 }} />
             <Text style={[styles.promptText, { color: theme.text }]}>
               {isTamil ? currentPrompt.ta : currentPrompt.en}
@@ -164,7 +164,7 @@ export const PrayerTimerModal: React.FC<PrayerTimerModalProps> = ({ visible, onC
         {/* Controls */}
         <View style={styles.controlsRow}>
           <TouchableOpacity
-            style={[styles.controlBtnSecondary, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}
+            style={[styles.controlBtnSecondary, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
             onPress={() => resetPrayerTimer(prayerTimer.selectedMinutes)}
           >
             <RotateCcw size={22} color={theme.textMuted} />

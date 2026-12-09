@@ -24,6 +24,8 @@ import {
   Trash2,
   Plus,
   Edit3,
+  ChevronDown,
+  ChevronRight,
 } from 'lucide-react-native';
 import { spacing, borderRadius } from '../theme/spacing';
 
@@ -59,14 +61,14 @@ export const BibleScreen: React.FC = React.memo(() => {
   const [manualReferenceInput, setManualReferenceInput] = useState('Genesis 1:1');
   const [manualVerseText, setManualVerseText] = useState('');
   const [noteBody, setNoteBody] = useState('');
-  const [noteHighlightColor, setNoteHighlightColor] = useState('#F5A623');
+  const [noteHighlightColor, setNoteHighlightColor] = useState('#D4823A');
 
   const handleOpenEditNote = (note: VerseNote) => {
     setEditingNote(note);
     setManualReferenceInput(note.verseRefEn || note.verseRefTa || 'Genesis 1:1');
     setManualVerseText(note.verseText || '');
     setNoteBody(note.noteText || '');
-    setNoteHighlightColor(note.colorHighlight || '#F5A623');
+    setNoteHighlightColor(note.colorHighlight || '#D4823A');
     setShowGlobalNoteModal(true);
   };
 
@@ -75,7 +77,7 @@ export const BibleScreen: React.FC = React.memo(() => {
     setManualReferenceInput('Genesis 1:1');
     setManualVerseText('');
     setNoteBody('');
-    setNoteHighlightColor('#F5A623');
+    setNoteHighlightColor('#D4823A');
     setShowGlobalNoteModal(true);
   };
 
@@ -163,14 +165,56 @@ export const BibleScreen: React.FC = React.memo(() => {
   };
 
   const subtitleText = isTamil
-    ? `${bibleProgress?.readChaptersCount || 0} / ${bibleProgress?.totalChapters || 1189} அதிகாரங்கள். பழைய ${bibleProgress?.otPercentage || 0}%, புதிய ${bibleProgress?.ntPercentage || 0}%.`
-    : `${bibleProgress?.readChaptersCount || 0} of ${bibleProgress?.totalChapters || 1189} chapters read. Old ${bibleProgress?.otPercentage || 0}%, New ${bibleProgress?.ntPercentage || 0}%.`;
+    ? `${bibleProgress?.readChaptersCount || 0} / ${bibleProgress?.totalChapters || 1189} அதிகாரங்கள் வாசிப்பு`
+    : `${bibleProgress?.readChaptersCount || 0} of ${bibleProgress?.totalChapters || 1189} chapters read`;
 
   return (
     <GlassBackdrop>
       <Header title={isTamil ? 'வேதாகமம்' : 'Bible'} subtitle={subtitleText} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        {/* Modern Compact Reading Progress Overview */}
+        <GlassCard elevated accentColor={theme.primary} radius={16} style={{ marginBottom: 12 }} contentStyle={styles.progressSummaryCard}>
+          <View style={styles.progressSummaryTop}>
+            <View>
+              <Text style={[styles.progressPctBig, { color: theme.text }]}>
+                {bibleProgress?.totalPercentage || 0}%
+              </Text>
+              <Text style={[styles.progressSubLabel, { color: theme.textMuted }]}>
+                {isTamil ? 'முழு வேதாகம நிறைவு' : 'Overall Scripture'}
+              </Text>
+            </View>
+
+            <View style={styles.otNtSplitRow}>
+              <View style={[styles.testamentMiniBox, { backgroundColor: theme.glassInner }]}>
+                <Text style={[styles.testamentMiniTitle, { color: theme.textMuted }]}>
+                  {isTamil ? 'பழைய' : 'Old'}
+                </Text>
+                <Text style={[styles.testamentMiniPct, { color: theme.primary }]}>
+                  {bibleProgress?.otPercentage || 0}%
+                </Text>
+              </View>
+              <View style={[styles.testamentMiniBox, { backgroundColor: theme.glassInner }]}>
+                <Text style={[styles.testamentMiniTitle, { color: theme.textMuted }]}>
+                  {isTamil ? 'புதிய' : 'New'}
+                </Text>
+                <Text style={[styles.testamentMiniPct, { color: theme.primary }]}>
+                  {bibleProgress?.ntPercentage || 0}%
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={[styles.overallTrack, { backgroundColor: theme.glassInner }]}>
+            <View
+              style={[
+                styles.overallFill,
+                { width: `${bibleProgress?.totalPercentage || 0}%`, backgroundColor: theme.primary },
+              ]}
+            />
+          </View>
+        </GlassCard>
+
         {/* Clean Pill Tabs + Search Toggle */}
         <View style={styles.filterRow}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pillsRow}>
@@ -226,9 +270,9 @@ export const BibleScreen: React.FC = React.memo(() => {
             }}
           >
             {showSearch ? (
-              <X size={15} color={theme.pillActiveText} />
+              <X size={14} color={theme.pillActiveText} />
             ) : (
-              <Search size={15} color={theme.textLight} />
+              <Search size={14} color={theme.textLight} />
             )}
           </TouchableOpacity>
         </View>
@@ -240,7 +284,7 @@ export const BibleScreen: React.FC = React.memo(() => {
               { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder },
             ]}
           >
-            <Search size={15} color={theme.textMuted} />
+            <Search size={14} color={theme.textMuted} />
             <TextInput
               style={[styles.searchInput, { color: theme.text }]}
               placeholder={
@@ -260,22 +304,22 @@ export const BibleScreen: React.FC = React.memo(() => {
           </View>
         )}
 
-        {/* BIBLE BOOKS (OT / NT) WITH INLINE EXPANDABLE CHAPTER GRID (Screenshot 1) */}
+        {/* BIBLE BOOKS (OT / NT) */}
         {(activeTab === 'OT' || activeTab === 'NT') && (
           <View style={styles.booksStack}>
             {filteredBooks.map((book) => {
               const readCount = book.readChapters?.length || 0;
               const isExpanded = expandedBookId === book.id || Boolean(searchQuery.trim());
               const isAllRead = readCount === book.totalChapters && book.totalChapters > 0;
+              const bookPct = book.totalChapters > 0 ? Math.round((readCount / book.totalChapters) * 100) : 0;
 
               if (isExpanded) {
                 return (
                   <GlassCard
                     key={book.id}
                     elevated
-                    radius={22}
-                    style={{ marginBottom: 2 }}
-                    contentStyle={{ padding: spacing.lg }}
+                    radius={18}
+                    contentStyle={{ padding: 14 }}
                   >
                     <TouchableOpacity
                       style={styles.expandedBookHeader}
@@ -283,11 +327,14 @@ export const BibleScreen: React.FC = React.memo(() => {
                       activeOpacity={0.8}
                     >
                       <View style={{ flex: 1 }}>
-                        <Text style={[styles.expandedBookTamil, { color: theme.text }]}>
-                          {book.nameTa}
-                        </Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          <Text style={[styles.expandedBookTamil, { color: theme.text }]}>
+                            {book.nameTa}
+                          </Text>
+                          <ChevronDown size={14} color={theme.textMuted} />
+                        </View>
                         <Text style={[styles.expandedBookMeta, { color: theme.textMuted }]}>
-                          {book.nameEn}, {readCount} of {book.totalChapters} {isTamil ? 'அதிகாரங்கள்' : 'chapters'}
+                          {book.nameEn} · {readCount}/{book.totalChapters} ({bookPct}%)
                         </Text>
                       </View>
 
@@ -299,7 +346,7 @@ export const BibleScreen: React.FC = React.memo(() => {
                           ]}
                           onPress={() => markAllChaptersRead(book.id, !isAllRead)}
                         >
-                          <CheckCheck size={12} color={isAllRead ? theme.primary : theme.textLight} />
+                          <CheckCheck size={11} color={isAllRead ? theme.primary : theme.textLight} />
                           <Text style={[styles.miniActionText, { color: theme.textLight }]}>
                             {isAllRead ? (isTamil ? 'அழி' : 'Reset') : isTamil ? 'அனைத்து' : 'All'}
                           </Text>
@@ -312,7 +359,7 @@ export const BibleScreen: React.FC = React.memo(() => {
                           ]}
                           onPress={() => openBookReader(book, 1)}
                         >
-                          <BookOpen size={12} color={theme.primary} />
+                          <BookOpen size={11} color={theme.primary} />
                           <Text style={[styles.miniActionText, { color: theme.primary }]}>
                             {isTamil ? 'குறிப்பு' : 'Notes'}
                           </Text>
@@ -320,7 +367,7 @@ export const BibleScreen: React.FC = React.memo(() => {
                       </View>
                     </TouchableOpacity>
 
-                    {/* 10-Column Chapter Tiles Grid (Screenshot 1) */}
+                    {/* 10-Column Centered Chapter Tiles Grid */}
                     <View style={styles.chapterGrid}>
                       {Array.from({ length: book.totalChapters }, (_, i) => i + 1).map((ch) => {
                         const isRead = book.readChapters?.includes(ch);
@@ -340,7 +387,7 @@ export const BibleScreen: React.FC = React.memo(() => {
                             <Text
                               style={[
                                 styles.chapterTileText,
-                                { color: isRead ? '#090C12' : theme.textLight },
+                                { color: isRead ? '#090A0E' : theme.textLight },
                               ]}
                             >
                               {ch}
@@ -356,28 +403,53 @@ export const BibleScreen: React.FC = React.memo(() => {
               return (
                 <GlassCard
                   key={book.id}
-                  radius={20}
+                  radius={16}
                   onPress={() => setExpandedBookId(book.id)}
                   activeOpacity={0.78}
                   contentStyle={styles.collapsedBookContent}
                 >
                   <View style={{ flex: 1, paddingRight: 12 }}>
-                    <Text style={[styles.collapsedBookTamil, { color: theme.text }]}>
-                      {book.nameTa}
-                    </Text>
-                    <Text style={[styles.collapsedBookEn, { color: theme.textMuted }]}>
-                      {book.nameEn}
-                    </Text>
-                  </View>
+                    <View style={styles.collapsedTopLine}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={[styles.collapsedBookTamil, { color: theme.text }]} numberOfLines={1}>
+                          {book.nameTa}
+                        </Text>
+                        <Text style={[styles.collapsedBookEn, { color: theme.textMuted }]}>
+                          {book.nameEn}
+                        </Text>
+                      </View>
 
-                  <Text
-                    style={[
-                      styles.collapsedBookCount,
-                      { color: isAllRead ? theme.primary : theme.textMuted },
-                    ]}
-                  >
-                    {readCount} of {book.totalChapters}
-                  </Text>
+                      <View style={styles.collapsedRightMeta}>
+                        <View
+                          style={[
+                            styles.bookCountPill,
+                            {
+                              backgroundColor: isAllRead ? theme.primary + '25' : theme.glassInner,
+                            },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.collapsedBookCount,
+                              { color: isAllRead ? theme.primary : theme.textLight },
+                            ]}
+                          >
+                            {readCount}/{book.totalChapters}
+                          </Text>
+                        </View>
+                        <ChevronRight size={14} color={theme.textMuted} />
+                      </View>
+                    </View>
+
+                    <View style={[styles.miniBookTrack, { backgroundColor: theme.glassInner }]}>
+                      <View
+                        style={[
+                          styles.miniBookFill,
+                          { width: `${bookPct}%`, backgroundColor: theme.primary },
+                        ]}
+                      />
+                    </View>
+                  </View>
                 </GlassCard>
               );
             })}
@@ -392,9 +464,9 @@ export const BibleScreen: React.FC = React.memo(() => {
               const planPercent = Math.round((completedCount / plan.daysTotal) * 100);
 
               return (
-                <GlassCard key={plan.id} radius={22} contentStyle={{ padding: spacing.lg }}>
+                <GlassCard key={plan.id} radius={18} contentStyle={{ padding: 14 }}>
                   <View style={styles.planHeader}>
-                    <View style={{ flex: 1, paddingRight: 12 }}>
+                    <View style={{ flex: 1, paddingRight: 10 }}>
                       <Text style={[styles.planTitle, { color: theme.text }]}>
                         {isTamil ? plan.titleTa : plan.titleEn}
                       </Text>
@@ -429,7 +501,7 @@ export const BibleScreen: React.FC = React.memo(() => {
                               },
                             ]}
                           >
-                            <Text style={[styles.planDayNumber, { color: isDone ? '#090C12' : theme.text }]}>
+                            <Text style={[styles.planDayNumber, { color: isDone ? '#090A0E' : theme.text }]}>
                               {reading.day}
                             </Text>
                           </View>
@@ -449,14 +521,14 @@ export const BibleScreen: React.FC = React.memo(() => {
 
                           <View
                             style={[
-                              styles.circleCheck,
+                              styles.smallTickCircle,
                               {
                                 borderColor: theme.primary,
                                 backgroundColor: isDone ? theme.primary : 'transparent',
                               },
                             ]}
                           >
-                            {isDone && <Check size={12} strokeWidth={3} color="#090C12" />}
+                            {isDone && <Check size={12} strokeWidth={3} color="#090A0E" />}
                           </View>
                         </TouchableOpacity>
                       );
@@ -468,7 +540,7 @@ export const BibleScreen: React.FC = React.memo(() => {
           </View>
         )}
 
-        {/* VERSE NOTES ARCHIVE */}
+        {/* MODERN STRUCTURED NOTES TABLE UI */}
         {activeTab === 'Notes' && (
           <View style={styles.notesContainer}>
             <TouchableOpacity
@@ -476,64 +548,93 @@ export const BibleScreen: React.FC = React.memo(() => {
               onPress={handleOpenNewNote}
               activeOpacity={0.85}
             >
-              <Plus size={16} color="#090C12" />
+              <Plus size={15} color="#090A0E" />
               <Text style={styles.amberPillCtaText}>
                 {isTamil ? 'வசனக் குறிப்பு எழுதுக' : 'Add scripture note'}
               </Text>
             </TouchableOpacity>
 
             {filteredNotes.length > 0 ? (
-              filteredNotes.map((note) => {
-                const targetBook = bibleBooks.find((b) => b.id === note.bookId);
-                return (
-                  <GlassCard
-                    key={note.id}
-                    radius={20}
-                    accentColor={note.colorHighlight || theme.primary}
-                    contentStyle={{ padding: spacing.lg }}
-                  >
-                    <View style={styles.noteCardHeader}>
+              <GlassCard radius={18} noPadding>
+                {/* Table Header */}
+                <View style={[styles.notesTableHeader, { borderBottomColor: theme.glassBorder, backgroundColor: theme.glassInner }]}>
+                  <Text style={[styles.tableColHead, { flex: 1.1, color: theme.textMuted }]}>
+                    {isTamil ? 'வசனம்' : 'VERSE'}
+                  </Text>
+                  <Text style={[styles.tableColHead, { flex: 2.1, color: theme.textMuted }]}>
+                    {isTamil ? 'குறிப்பு' : 'REFLECTION'}
+                  </Text>
+                  <Text style={[styles.tableColHead, { width: 48, textAlign: 'right', color: theme.textMuted }]}>
+                    {isTamil ? 'செயல்' : 'ACT'}
+                  </Text>
+                </View>
+
+                {filteredNotes.map((note, index) => {
+                  const targetBook = bibleBooks.find((b) => b.id === note.bookId);
+                  const isLast = index === filteredNotes.length - 1;
+                  return (
+                    <View
+                      key={note.id}
+                      style={[
+                        styles.notesTableRow,
+                        !isLast && { borderBottomWidth: 1, borderBottomColor: theme.glassBorder },
+                      ]}
+                    >
                       <TouchableOpacity
+                        style={styles.tableRefCol}
                         onPress={() => {
                           if (targetBook) openBookReader(targetBook, note.chapter);
                         }}
                       >
-                        <Text style={[styles.noteRefText, { color: theme.primary }]}>
+                        <View
+                          style={[
+                            styles.tableAccentDot,
+                            { backgroundColor: note.colorHighlight || theme.primary },
+                          ]}
+                        />
+                        <Text style={[styles.tableRefText, { color: theme.primary }]} numberOfLines={2}>
                           {note.verseRefEn || note.verseRefTa}
                         </Text>
                       </TouchableOpacity>
 
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                        <TouchableOpacity onPress={() => handleOpenEditNote(note)}>
-                          <Edit3 size={15} color={theme.textLight} />
+                      <View style={styles.tableContentCol}>
+                        {note.verseText ? (
+                          <Text style={[styles.tableVerseSnippet, { color: theme.text }]} numberOfLines={2}>
+                            "{note.verseText}"
+                          </Text>
+                        ) : null}
+                        {note.noteText ? (
+                          <Text style={[styles.tableNoteText, { color: theme.textMuted }]} numberOfLines={3}>
+                            {note.noteText}
+                          </Text>
+                        ) : null}
+                      </View>
+
+                      <View style={styles.tableActionsCol}>
+                        <TouchableOpacity
+                          onPress={() => handleOpenEditNote(note)}
+                          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                        >
+                          <Edit3 size={13} color={theme.textLight} />
                         </TouchableOpacity>
-                        <TouchableOpacity onPress={() => deleteVerseNote(note.id)}>
-                          <Trash2 size={14} color={theme.textMuted} />
+                        <TouchableOpacity
+                          onPress={() => deleteVerseNote(note.id)}
+                          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                        >
+                          <Trash2 size={13} color={theme.textMuted} />
                         </TouchableOpacity>
                       </View>
                     </View>
-
-                    {note.verseText ? (
-                      <Text style={[styles.noteVerseQuote, { color: theme.text }]}>
-                        {note.verseText}
-                      </Text>
-                    ) : null}
-
-                    {note.noteText ? (
-                      <Text style={[styles.noteBodyText, { color: theme.textMuted }]}>
-                        {note.noteText}
-                      </Text>
-                    ) : null}
-                  </GlassCard>
-                );
-              })
+                  );
+                })}
+              </GlassCard>
             ) : (
-              <GlassCard radius={20} contentStyle={{ padding: spacing.xl, alignItems: 'center', gap: 8 }}>
-                <StickyNote size={28} color={theme.primary} />
+              <GlassCard radius={18} contentStyle={{ padding: spacing.lg, alignItems: 'center', gap: 8 }}>
+                <StickyNote size={24} color={theme.primary} />
                 <Text style={[styles.emptyText, { color: theme.textMuted }]}>
                   {isTamil
                     ? 'குறிப்புகள் எதுவும் இல்லை.'
-                    : 'No verse notes yet. Tap above to add your first study reflection.'}
+                    : 'No verse notes yet. Tap above to add your first study note.'}
                 </Text>
               </GlassCard>
             )}
@@ -614,7 +715,7 @@ export const BibleScreen: React.FC = React.memo(() => {
                 {isTamil ? 'வண்ணக் குறிப்பான்:' : 'Highlight Color:'}
               </Text>
               <View style={styles.colorPickerRow}>
-                {['#F5A623', '#10B981', '#38BDF8', '#A78BFA', '#FB7185'].map((c) => (
+                {['#D4823A', '#2EA87E', '#5EB6D9', '#9F86E0', '#F06A7E'].map((c) => (
                   <TouchableOpacity
                     key={c}
                     style={[
@@ -647,7 +748,7 @@ export const BibleScreen: React.FC = React.memo(() => {
                 style={[styles.amberPillCta, { backgroundColor: theme.primary, marginTop: 4 }]}
                 onPress={handleGlobalNoteSubmit}
               >
-                <Check size={16} color="#090C12" />
+                <Check size={15} color="#090A0E" />
                 <Text style={styles.amberPillCtaText}>
                   {editingNote ? (isTamil ? 'மாற்றங்களைச் சேமிக்க' : 'Update Note') : isTamil ? 'சேமிக்க' : 'Save Note'}
                 </Text>
@@ -669,34 +770,79 @@ export const BibleScreen: React.FC = React.memo(() => {
 
 const styles = StyleSheet.create({
   scrollContent: {
-    paddingHorizontal: spacing.lg + 2,
-    paddingTop: spacing.xs,
-    paddingBottom: 112,
+    paddingHorizontal: spacing.lg,
+    paddingTop: 4,
+    paddingBottom: 28,
+  },
+  progressSummaryCard: {
+    padding: 13,
+  },
+  progressSummaryTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  progressPctBig: {
+    fontSize: 22,
+    fontWeight: '800',
+    letterSpacing: -0.5,
+  },
+  progressSubLabel: {
+    fontSize: 11,
+    fontWeight: '500',
+  },
+  otNtSplitRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  testamentMiniBox: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  testamentMiniTitle: {
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  testamentMiniPct: {
+    fontSize: 12.5,
+    fontWeight: '800',
+  },
+  overallTrack: {
+    height: 4,
+    borderRadius: 2,
+    overflow: 'hidden',
+  },
+  overallFill: {
+    height: '100%',
+    borderRadius: 2,
   },
   filterRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginBottom: spacing.md,
+    marginBottom: 12,
   },
   pillsRow: {
-    gap: 8,
+    gap: 6,
     alignItems: 'center',
   },
   filterPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderRadius: borderRadius.pill,
     borderWidth: 1,
   },
   filterPillText: {
-    fontSize: 12.5,
+    fontSize: 11.5,
     fontWeight: '600',
   },
   searchToggleBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -705,50 +851,50 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
-    paddingVertical: 10,
+    paddingVertical: 8,
     borderRadius: borderRadius.pill,
     borderWidth: 1,
     gap: 8,
-    marginBottom: spacing.md,
+    marginBottom: 12,
   },
   searchInput: {
     flex: 1,
-    fontSize: 13.5,
+    fontSize: 13,
   },
   booksStack: {
-    gap: 10,
+    gap: 8,
   },
   expandedBookHeader: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    marginBottom: spacing.md,
-    gap: 10,
+    marginBottom: 12,
+    gap: 8,
   },
   expandedBookTamil: {
-    fontSize: 22,
+    fontSize: 17,
     fontWeight: '800',
-    letterSpacing: -0.3,
+    letterSpacing: -0.2,
   },
   expandedBookMeta: {
-    fontSize: 13,
+    fontSize: 11.5,
     marginTop: 2,
   },
   expandedQuickActions: {
     flexDirection: 'row',
-    gap: 6,
+    gap: 5,
   },
   miniActionPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: borderRadius.pill,
     borderWidth: 1,
   },
   miniActionText: {
-    fontSize: 11,
+    fontSize: 10.5,
     fontWeight: '700',
   },
   chapterGrid: {
@@ -759,139 +905,203 @@ const styles = StyleSheet.create({
   chapterTile: {
     width: '9.0%',
     minWidth: 26,
-    aspectRatio: 1.05,
-    borderRadius: 8,
+    height: 29,
+    borderRadius: 7,
     alignItems: 'center',
     justifyContent: 'center',
   },
   chapterTileText: {
-    fontSize: 11.5,
+    fontSize: 11,
     fontWeight: '700',
+    lineHeight: 14,
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    includeFontPadding: false,
   },
   collapsedBookContent: {
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+  },
+  collapsedTopLine: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: 15,
+    marginBottom: 7,
   },
   collapsedBookTamil: {
-    fontSize: 16.5,
+    fontSize: 14.5,
     fontWeight: '700',
   },
   collapsedBookEn: {
-    fontSize: 12.5,
-    marginTop: 2,
+    fontSize: 11.5,
+    marginTop: 1,
+  },
+  collapsedRightMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  bookCountPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
   },
   collapsedBookCount: {
-    fontSize: 13,
-    fontWeight: '500',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  miniBookTrack: {
+    height: 3,
+    borderRadius: 1.5,
+    overflow: 'hidden',
+  },
+  miniBookFill: {
+    height: '100%',
+    borderRadius: 1.5,
   },
   plansContainer: {
-    gap: 12,
+    gap: 10,
   },
   planHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing.md,
+    marginBottom: 10,
   },
   planTitle: {
-    fontSize: 16,
+    fontSize: 14.5,
     fontWeight: '700',
   },
   planDesc: {
-    fontSize: 12.5,
+    fontSize: 11.5,
     marginTop: 2,
   },
   planPercentBig: {
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: '800',
   },
   planReadingsList: {
-    gap: 8,
+    gap: 6,
   },
   planDayRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    padding: 10,
-    borderRadius: 14,
+    padding: 9,
+    borderRadius: 12,
     borderWidth: 1,
   },
   planDayCircle: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   planDayNumber: {
-    fontSize: 11.5,
+    fontSize: 11,
     fontWeight: '700',
   },
   planPassageText: {
-    fontSize: 13.5,
+    fontSize: 12.5,
     fontWeight: '600',
   },
-  circleCheck: {
+  smallTickCircle: {
     width: 22,
     height: 22,
     borderRadius: 11,
-    borderWidth: 1.5,
+    borderWidth: 1.8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   notesContainer: {
-    gap: 12,
+    gap: 10,
   },
   amberPillCta: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    height: 52,
+    height: 46,
     borderRadius: borderRadius.pill,
   },
   amberPillCtaText: {
-    color: '#090C12',
-    fontSize: 14.5,
+    color: '#090A0E',
+    fontSize: 13.5,
     fontWeight: '800',
   },
-  noteCardHeader: {
+  notesTableHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderBottomWidth: 1,
   },
-  noteRefText: {
-    fontSize: 14.5,
-    fontWeight: '800',
+  tableColHead: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.6,
   },
-  noteVerseQuote: {
-    fontSize: 14,
-    lineHeight: 20,
-    marginBottom: 6,
+  notesTableRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    gap: 10,
   },
-  noteBodyText: {
-    fontSize: 13,
-    lineHeight: 19,
+  tableRefCol: {
+    flex: 1.1,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 6,
+  },
+  tableAccentDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    marginTop: 4,
+  },
+  tableRefText: {
+    fontSize: 12,
+    fontWeight: '700',
+    flex: 1,
+  },
+  tableContentCol: {
+    flex: 2.1,
+    gap: 2,
+  },
+  tableVerseSnippet: {
+    fontSize: 12,
+    fontStyle: 'italic',
+    lineHeight: 16,
+  },
+  tableNoteText: {
+    fontSize: 11.5,
+    lineHeight: 16,
+  },
+  tableActionsCol: {
+    width: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: 10,
+    paddingTop: 2,
   },
   emptyText: {
-    fontSize: 13,
+    fontSize: 12.5,
     textAlign: 'center',
-    lineHeight: 19,
+    lineHeight: 18,
   },
   chapterModalBackdrop: {
     flex: 1,
     justifyContent: 'flex-end',
   },
   chapterModalCard: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     borderWidth: 1,
-    padding: spacing.lg + 2,
+    padding: spacing.lg,
     maxHeight: '85%',
   },
   chapterModalHeader: {
@@ -901,32 +1111,32 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   chapterModalBookName: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '800',
   },
   pickerLabel: {
-    fontSize: 11.5,
+    fontSize: 11,
     fontWeight: '600',
-    marginBottom: 6,
-    marginTop: 6,
+    marginBottom: 5,
+    marginTop: 5,
   },
   referenceTextInput: {
     borderWidth: 1,
     borderRadius: borderRadius.md,
     paddingHorizontal: spacing.md,
-    paddingVertical: 10,
-    fontSize: 13.5,
-    marginBottom: 6,
+    paddingVertical: 9,
+    fontSize: 13,
+    marginBottom: 5,
   },
   verseTextInputArea: {
     borderWidth: 1,
     borderRadius: borderRadius.md,
     paddingHorizontal: spacing.md,
-    paddingVertical: 10,
-    fontSize: 13.5,
-    minHeight: 56,
+    paddingVertical: 9,
+    fontSize: 13,
+    minHeight: 52,
     textAlignVertical: 'top',
-    marginBottom: 6,
+    marginBottom: 5,
   },
   colorPickerRow: {
     flexDirection: 'row',
@@ -934,9 +1144,9 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   colorDot: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
   },
   colorDotSelected: {
     borderWidth: 2.5,
@@ -946,9 +1156,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: borderRadius.md,
     paddingHorizontal: spacing.md,
-    paddingVertical: 10,
-    fontSize: 13.5,
-    minHeight: 88,
+    paddingVertical: 9,
+    fontSize: 13,
+    minHeight: 80,
     textAlignVertical: 'top',
     marginBottom: spacing.md,
   },

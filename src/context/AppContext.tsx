@@ -717,17 +717,24 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     await updateSettings({ currency: curr });
   };
 
-  // Sync Android native daily local notification whenever settings or app foreground state changes
+  // Sync Android native daily local notifications whenever settings or app foreground state changes
   useEffect(() => {
     if (isLoading || Platform.OS !== 'android') return;
 
     let cancelled = false;
     const syncSchedule = async () => {
+      const verseOn = settings.verseReminderEnabled !== false;
+      const bibleOn = settings.bibleReminderEnabled !== false;
+      const taskOn = settings.taskReminderEnabled !== false;
+      const shouldAsk = settings.dailyReminderEnabled && (verseOn || bibleOn || taskOn);
       const result = await syncDailyQuietTimeNotification({
         enabled: settings.dailyReminderEnabled,
         time: settings.dailyReminderTime,
         language: settings.displayLanguage,
-        askPermissionIfNeeded: settings.dailyReminderEnabled,
+        verseEnabled: verseOn,
+        bibleEnabled: bibleOn,
+        taskEnabled: taskOn,
+        askPermissionIfNeeded: shouldAsk,
       });
       if (!cancelled) {
         const status = await getAndroidNotificationPermissionStatus();
@@ -751,6 +758,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     isLoading,
     settings.dailyReminderEnabled,
     settings.dailyReminderTime,
+    settings.verseReminderEnabled,
+    settings.bibleReminderEnabled,
+    settings.taskReminderEnabled,
     settings.displayLanguage,
   ]);
 

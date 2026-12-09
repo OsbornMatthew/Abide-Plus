@@ -213,8 +213,8 @@ export const BibleReaderModal: React.FC<BibleReaderModalProps> = ({
         {/* Chapter Workspace Body */}
         <ScrollView style={styles.scrollView} contentContainerStyle={styles.scriptureScrollContent} showsVerticalScrollIndicator={false}>
           {/* Chapter Header Card */}
-          <View style={[styles.chapterHeaderCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
-            <BookOpen size={24} color={theme.primary} style={{ marginBottom: 4 }} />
+          <View style={[styles.chapterHeaderCard, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}>
+            <BookOpen size={20} color={theme.primary} style={{ marginBottom: 4 }} />
             <Text style={[styles.chapterHeadingText, { color: theme.text }]}>
               {isTamil ? liveBook.nameTa : liveBook.nameEn}
             </Text>
@@ -232,10 +232,10 @@ export const BibleReaderModal: React.FC<BibleReaderModalProps> = ({
                   style={[
                     styles.manualVerseCard,
                     {
-                      backgroundColor: theme.card,
-                      borderColor: item.colorHighlight || theme.cardBorder,
+                      backgroundColor: theme.glassSurface,
+                      borderColor: theme.glassBorder,
                       borderLeftColor: item.colorHighlight || theme.primary,
-                      borderLeftWidth: 4,
+                      borderLeftWidth: 3,
                     },
                   ]}
                 >
@@ -274,7 +274,7 @@ export const BibleReaderModal: React.FC<BibleReaderModalProps> = ({
 
                   {/* Study Reflection / Notes */}
                   {item.noteText ? (
-                    <View style={[styles.noteContentBox, { backgroundColor: theme.cardAlt }]}>
+                    <View style={[styles.noteContentBox, { backgroundColor: theme.glassInner }]}>
                       <Text style={[styles.noteBodyText, { color: theme.textLight, fontSize: fontSize - 1 }]}>
                         {item.noteText}
                       </Text>
@@ -285,7 +285,7 @@ export const BibleReaderModal: React.FC<BibleReaderModalProps> = ({
 
               {/* Add another note button (clean without duplicate +) */}
               <TouchableOpacity
-                style={[styles.addAnotherBtn, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder }]}
+                style={[styles.addAnotherBtn, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
                 onPress={handleOpenNewNote}
               >
                 <Plus size={15} color={theme.primary} />
@@ -296,7 +296,7 @@ export const BibleReaderModal: React.FC<BibleReaderModalProps> = ({
             </View>
           ) : (
             /* Clean Blank Workspace */
-            <View style={[styles.blankCanvasCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+            <View style={[styles.blankCanvasCard, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}>
               <PenTool size={36} color={theme.primary} style={{ opacity: 0.8, marginBottom: 8 }} />
               <Text style={[styles.blankTitle, { color: theme.text }]}>
                 {isTamil ? 'வெற்று பக்கத்தில் குறிப்பு எழுதுக' : 'Blank Chapter Canvas'}
@@ -326,16 +326,17 @@ export const BibleReaderModal: React.FC<BibleReaderModalProps> = ({
               style={[
                 styles.markReadBtn,
                 {
-                  backgroundColor: isRead ? '#10B981' : theme.cardAlt,
-                  borderColor: isRead ? '#10B981' : theme.primary,
+                  backgroundColor: isRead ? theme.primary : theme.glassSurface,
+                  borderColor: theme.primary,
                   borderWidth: 1.5,
+                  borderRadius: borderRadius.pill,
                 },
               ]}
               onPress={() => toggleChapterRead(liveBook.id, currentChapter)}
               activeOpacity={0.8}
             >
-              <CheckCircle2 size={17} color={isRead ? '#FFF' : theme.primary} />
-              <Text style={[styles.markReadBtnText, { color: isRead ? '#FFF' : theme.text, fontWeight: '800' }]}>
+              <CheckCircle2 size={16} color={isRead ? '#090A0E' : theme.primary} />
+              <Text style={[styles.markReadBtnText, { color: isRead ? '#090A0E' : theme.text, fontWeight: '800' }]}>
                 {isRead
                   ? isTamil
                     ? 'வாசித்து முடிக்கப்பட்டது ✓ (நீக்க மீண்டும் தட்டவும்)'
@@ -387,8 +388,8 @@ export const BibleReaderModal: React.FC<BibleReaderModalProps> = ({
           transparent
           onRequestClose={() => setShowNoteEditor(false)}
         >
-          <View style={styles.modalBackdrop}>
-            <View style={[styles.noteModalCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+          <View style={[styles.modalBackdrop, { backgroundColor: theme.modalBackdrop }]}>
+            <View style={[styles.noteModalCard, { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder }]}>
               {/* Modal Header */}
               <View style={styles.noteModalHeader}>
                 <Text style={[styles.noteModalTitle, { color: theme.text }]}>

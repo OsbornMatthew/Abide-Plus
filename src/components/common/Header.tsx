@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Modal, Image } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../../context/AppContext';
 import { AuthScreen } from '../../screens/AuthScreen';
-import { Moon, Sun, Globe, User } from 'lucide-react-native';
+import { Moon, Sun, User } from 'lucide-react-native';
 import { spacing, borderRadius } from '../../theme/spacing';
 
 interface HeaderProps {
@@ -31,32 +31,58 @@ export const Header: React.FC<HeaderProps> = ({
       {showLanguageToggle && (
         <TouchableOpacity
           style={[
-            styles.utilPill,
+            styles.langSegmented,
             {
               backgroundColor: theme.glassSurface,
               borderColor: theme.glassBorder,
             },
           ]}
           onPress={toggleLanguage}
-          activeOpacity={0.75}
+          activeOpacity={0.8}
         >
-          <Globe size={12} color={theme.textMuted} />
-          <Text style={[styles.utilText, { color: theme.textLight }]}>
-            {isTamil ? 'தமிழ்' : 'EN'}
-          </Text>
+          <View
+            style={[
+              styles.langSegmentChip,
+              !isTamil && { backgroundColor: theme.primary },
+            ]}
+          >
+            <Text
+              style={[
+                styles.langSegmentText,
+                { color: !isTamil ? '#090A0E' : theme.textMuted },
+              ]}
+            >
+              E
+            </Text>
+          </View>
+          <View
+            style={[
+              styles.langSegmentChip,
+              isTamil && { backgroundColor: theme.primary },
+            ]}
+          >
+            <Text
+              style={[
+                styles.langSegmentText,
+                { color: isTamil ? '#090A0E' : theme.textMuted },
+              ]}
+            >
+              த
+            </Text>
+          </View>
         </TouchableOpacity>
       )}
 
       <TouchableOpacity
         style={[
-          styles.utilIconBtn,
+          styles.themePill,
           {
             backgroundColor: theme.glassSurface,
             borderColor: theme.glassBorder,
           },
         ]}
         onPress={toggleTheme}
-        activeOpacity={0.75}
+        activeOpacity={0.8}
       >
         {settings.isDarkMode ? (
           <Sun size={13} color={theme.primary} />
@@ -74,14 +100,14 @@ export const Header: React.FC<HeaderProps> = ({
           },
         ]}
         onPress={() => setShowAuthModal(true)}
-        activeOpacity={0.75}
+        activeOpacity={0.8}
       >
         {user?.photoURL ? (
           <Image source={{ uri: user.photoURL }} style={styles.avatarImage} />
         ) : user ? (
           <Text style={styles.userInitial}>{user.displayName.charAt(0).toUpperCase()}</Text>
         ) : (
-          <User size={12} color="#090C12" />
+          <User size={12} color="#090A0E" />
         )}
       </TouchableOpacity>
     </View>
@@ -92,8 +118,8 @@ export const Header: React.FC<HeaderProps> = ({
       style={[
         styles.container,
         {
-          paddingTop: Math.max(insets.top, 12) + 8,
-          paddingBottom: compactUtilityOnly ? spacing.xs : spacing.sm,
+          paddingTop: Math.max(insets.top, 10) + 6,
+          paddingBottom: compactUtilityOnly ? 4 : 8,
         },
       ]}
     >
@@ -123,7 +149,7 @@ export const Header: React.FC<HeaderProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: spacing.lg + 2,
+    paddingHorizontal: spacing.lg,
     zIndex: 10,
   },
   topRow: {
@@ -136,37 +162,43 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   editorialTitle: {
-    fontSize: 33,
+    fontSize: 25,
     fontWeight: '800',
     fontStyle: 'italic',
-    letterSpacing: -0.9,
-    lineHeight: 38,
+    letterSpacing: -0.6,
+    lineHeight: 30,
   },
   subtitle: {
-    fontSize: 13.5,
+    fontSize: 12,
     fontWeight: '400',
-    marginTop: 4,
-    lineHeight: 19,
+    marginTop: 2,
+    lineHeight: 17,
   },
   rightActions: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  utilPill: {
+  langSegmented: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 9,
-    height: 28,
+    padding: 2,
     borderRadius: borderRadius.pill,
     borderWidth: 1,
+    height: 28,
   },
-  utilText: {
+  langSegmentChip: {
+    paddingHorizontal: 7,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  langSegmentText: {
     fontSize: 10.5,
-    fontWeight: '700',
+    fontWeight: '800',
   },
-  utilIconBtn: {
+  themePill: {
     width: 28,
     height: 28,
     borderRadius: 14,
@@ -189,8 +221,8 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   userInitial: {
-    color: '#090C12',
-    fontSize: 11.5,
+    color: '#090A0E',
+    fontSize: 11,
     fontWeight: '900',
   },
 });

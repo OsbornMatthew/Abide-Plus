@@ -11,8 +11,8 @@ export const HabitsScreen: React.FC = React.memo(() => {
   const isTamil = settings.displayLanguage === 'ta';
 
   const subtitleText = isTamil
-    ? `இன்று ${habitStats.completedToday} / ${habitStats.totalHabits} முடிந்தது. சிறந்த தொடர் ${habitStats.overallBestStreak} நாட்கள்.`
-    : `${habitStats.completedToday} of ${habitStats.totalHabits} done today. Best streak ${habitStats.overallBestStreak} days.`;
+    ? `இன்று ${habitStats.completedToday} / ${habitStats.totalHabits} முடிந்தது · சிறந்த தொடர் ${habitStats.overallBestStreak} நாட்கள்`
+    : `${habitStats.completedToday} of ${habitStats.totalHabits} done today · Best streak ${habitStats.overallBestStreak}d`;
 
   return (
     <GlassBackdrop>
@@ -32,8 +32,8 @@ export const HabitsScreen: React.FC = React.memo(() => {
 
 const styles = StyleSheet.create({
   scrollContent: {
-    paddingHorizontal: spacing.lg + 2,
-    paddingTop: spacing.xs,
-    paddingBottom: 112,
+    paddingHorizontal: spacing.lg,
+    paddingTop: 4,
+    paddingBottom: 28,
   },
 });

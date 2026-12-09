@@ -26,6 +26,7 @@ import {
   X,
   Edit2,
   ChevronRight,
+  Plus,
 } from 'lucide-react-native';
 import { spacing, borderRadius } from '../theme/spacing';
 
@@ -82,26 +83,28 @@ export const PrayerScreen: React.FC = React.memo(() => {
   };
 
   const subtitleText = isTamil
-    ? `${activeCount} செயல் ஜெபங்கள். ${answeredCount} பதில்கள்.`
-    : `${activeCount} active requests. ${answeredCount} answered.`;
+    ? `${activeCount} செயல் ஜெபங்கள் · ${answeredCount} பதில்கள்`
+    : `${activeCount} active · ${answeredCount} answered`;
 
   return (
     <GlassBackdrop>
       <Header title={isTamil ? 'ஜெபம்' : 'Prayers'} subtitle={subtitleText} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        {/* Quick Top Action Cards: Quiet Time Timer & 1000 Praises */}
+        {/* Modern Compact Quick Feature Cards */}
         <View style={styles.topCardsRow}>
           <View style={{ flex: 1 }}>
             <GlassCard
-              radius={20}
+              radius={16}
               accentColor={prayerTimer.isRunning ? theme.primary : undefined}
               onPress={() => setShowPrayerTimerModal(true)}
               contentStyle={styles.quickFeatureCard}
             >
               <View style={styles.quickFeatureTop}>
-                <Timer size={16} color={theme.primary} />
-                <ChevronRight size={14} color={theme.textMuted} />
+                <View style={[styles.featureIconPill, { backgroundColor: theme.primary + '22' }]}>
+                  <Timer size={14} color={theme.primary} />
+                </View>
+                <ChevronRight size={13} color={theme.textMuted} />
               </View>
               <Text style={[styles.quickFeatureTitle, { color: theme.text }]}>
                 {prayerTimer.isRunning
@@ -113,20 +116,22 @@ export const PrayerScreen: React.FC = React.memo(() => {
                   : 'Prayer timer'}
               </Text>
               <Text style={[styles.quickFeatureSub, { color: theme.textMuted }]}>
-                {isTamil ? 'அமைதி நேரம்' : 'Secret place'}
+                {isTamil ? 'அமைதி நேரம்' : 'Quiet sanctuary'}
               </Text>
             </GlassCard>
           </View>
 
           <View style={{ flex: 1 }}>
             <GlassCard
-              radius={20}
+              radius={16}
               onPress={() => setShowThousandPraisesModal(true)}
               contentStyle={styles.quickFeatureCard}
             >
               <View style={styles.quickFeatureTop}>
-                <Sparkles size={16} color={theme.primary} />
-                <ChevronRight size={14} color={theme.textMuted} />
+                <View style={[styles.featureIconPill, { backgroundColor: theme.primary + '22' }]}>
+                  <Sparkles size={14} color={theme.primary} />
+                </View>
+                <ChevronRight size={13} color={theme.textMuted} />
               </View>
               <Text style={[styles.quickFeatureTitle, { color: theme.text }]}>
                 {isTamil ? '1000 ஸ்தோத்திரம்' : '1000 Praises'}
@@ -192,9 +197,9 @@ export const PrayerScreen: React.FC = React.memo(() => {
             }}
           >
             {showSearch ? (
-              <X size={15} color={theme.pillActiveText} />
+              <X size={14} color={theme.pillActiveText} />
             ) : (
-              <Search size={15} color={theme.textLight} />
+              <Search size={14} color={theme.textLight} />
             )}
           </TouchableOpacity>
         </View>
@@ -206,7 +211,7 @@ export const PrayerScreen: React.FC = React.memo(() => {
               { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder },
             ]}
           >
-            <Search size={15} color={theme.textMuted} />
+            <Search size={14} color={theme.textMuted} />
             <TextInput
               style={[styles.searchInput, { color: theme.text }]}
               placeholder={isTamil ? 'ஜெபங்களைத் தேடுக...' : 'Search prayers...'}
@@ -218,7 +223,7 @@ export const PrayerScreen: React.FC = React.memo(() => {
           </View>
         )}
 
-        {/* Prayers Stack */}
+        {/* Compact Prayers Stack */}
         <View style={styles.prayersList}>
           {filteredPrayers.length > 0 ? (
             filteredPrayers.map((prayer) => {
@@ -231,18 +236,13 @@ export const PrayerScreen: React.FC = React.memo(() => {
               return (
                 <GlassCard
                   key={prayer.id}
-                  radius={20}
+                  radius={16}
                   accentColor={isAnswered ? theme.primary : undefined}
                   contentStyle={styles.prayerCardContent}
                 >
                   <View style={styles.prayerTopRow}>
                     <View style={{ flex: 1, paddingRight: 10 }}>
-                      <Text
-                        style={[
-                          styles.prayerTitle,
-                          { color: theme.text },
-                        ]}
-                      >
+                      <Text style={[styles.prayerTitle, { color: theme.text }]}>
                         {prayer.title}
                       </Text>
                       <Text style={[styles.prayerMeta, { color: theme.textMuted }]}>
@@ -259,18 +259,18 @@ export const PrayerScreen: React.FC = React.memo(() => {
                         }}
                         hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
                       >
-                        <Edit2 size={13} color={theme.textMuted} />
+                        <Edit2 size={12} color={theme.textMuted} />
                       </TouchableOpacity>
                       <TouchableOpacity
                         onPress={() => deletePrayer(prayer.id)}
                         hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
                       >
-                        <Trash2 size={13} color={theme.textMuted} />
+                        <Trash2 size={12} color={theme.textMuted} />
                       </TouchableOpacity>
 
                       <TouchableOpacity
                         style={[
-                          styles.amberRingCircle,
+                          styles.smallTickCircle,
                           {
                             borderColor: theme.primary,
                             backgroundColor: isAnswered ? theme.primary : 'transparent',
@@ -279,7 +279,7 @@ export const PrayerScreen: React.FC = React.memo(() => {
                         onPress={() => !isAnswered && handleOpenAnswerModal(prayer.id)}
                         disabled={isAnswered}
                       >
-                        {isAnswered && <Check size={16} strokeWidth={3} color="#090C12" />}
+                        {isAnswered && <Check size={12} strokeWidth={3} color="#090A0E" />}
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -297,9 +297,15 @@ export const PrayerScreen: React.FC = React.memo(() => {
                   ) : null}
 
                   {isAnswered && (
-                    <View style={[styles.testimonyBox, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder }]}>
+                    <View
+                      style={[
+                        styles.testimonyBox,
+                        { backgroundColor: theme.glassInner, borderColor: theme.glassBorder },
+                      ]}
+                    >
                       <Text style={[styles.testimonyText, { color: theme.textLight }]}>
-                        {prayer.testimony || (isTamil ? 'தேவன் இந்த ஜெபத்திற்கு பதில் அளித்தார்.' : 'Answered prayer.')}
+                        {prayer.testimony ||
+                          (isTamil ? 'தேவன் இந்த ஜெபத்திற்கு பதில் அளித்தார்.' : 'Answered prayer.')}
                       </Text>
                     </View>
                   )}
@@ -307,8 +313,8 @@ export const PrayerScreen: React.FC = React.memo(() => {
               );
             })
           ) : (
-            <GlassCard radius={20} contentStyle={styles.emptyCard}>
-              <Heart size={28} color={theme.primary} />
+            <GlassCard radius={16} contentStyle={styles.emptyCard}>
+              <Heart size={24} color={theme.primary} />
               <Text style={[styles.emptyText, { color: theme.textMuted }]}>
                 {isTamil ? 'ஜெப விண்ணப்பங்கள் எதுவும் இல்லை' : 'No prayer requests yet.'}
               </Text>
@@ -316,7 +322,6 @@ export const PrayerScreen: React.FC = React.memo(() => {
           )}
         </View>
 
-        {/* Big Amber Pill CTA (Screenshot 3 style) */}
         <TouchableOpacity
           style={[styles.addPrayerPillBtn, { backgroundColor: theme.primary }]}
           onPress={() => {
@@ -325,6 +330,7 @@ export const PrayerScreen: React.FC = React.memo(() => {
           }}
           activeOpacity={0.85}
         >
+          <Plus size={15} color="#090A0E" />
           <Text style={styles.addPrayerPillText}>
             {isTamil ? 'புதிய ஜெபம் சேர்க்க' : 'Add prayer'}
           </Text>
@@ -395,59 +401,66 @@ export const PrayerScreen: React.FC = React.memo(() => {
 
 const styles = StyleSheet.create({
   scrollContent: {
-    paddingHorizontal: spacing.lg + 2,
-    paddingTop: spacing.xs,
-    paddingBottom: 112,
+    paddingHorizontal: spacing.lg,
+    paddingTop: 4,
+    paddingBottom: 28,
   },
   topCardsRow: {
     flexDirection: 'row',
-    gap: 10,
-    marginBottom: spacing.md,
+    gap: 8,
+    marginBottom: 12,
   },
   quickFeatureCard: {
-    padding: spacing.md + 2,
+    padding: 12,
   },
   quickFeatureTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    marginBottom: 8,
+  },
+  featureIconPill: {
+    width: 26,
+    height: 26,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   quickFeatureTitle: {
-    fontSize: 15,
+    fontSize: 13.5,
     fontWeight: '700',
   },
   quickFeatureSub: {
-    fontSize: 12,
-    marginTop: 2,
+    fontSize: 11,
+    marginTop: 1,
   },
   filterRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
-    marginBottom: spacing.md,
+    marginBottom: 10,
   },
   pillsGroup: {
     flex: 1,
     flexDirection: 'row',
-    gap: 8,
+    gap: 6,
   },
   filterPill: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 9,
+    paddingVertical: 7,
     borderRadius: borderRadius.pill,
     borderWidth: 1,
   },
   filterPillText: {
-    fontSize: 12.5,
+    fontSize: 11.5,
     fontWeight: '600',
   },
   searchToggleBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -456,22 +469,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
-    paddingVertical: 10,
+    paddingVertical: 8,
     borderRadius: borderRadius.pill,
     borderWidth: 1,
     gap: 8,
-    marginBottom: spacing.md,
+    marginBottom: 10,
   },
   searchInput: {
     flex: 1,
-    fontSize: 13.5,
+    fontSize: 13,
   },
   prayersList: {
-    gap: 10,
+    gap: 8,
   },
   prayerCardContent: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: 15,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
   },
   prayerTopRow: {
     flexDirection: 'row',
@@ -479,66 +492,68 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   prayerTitle: {
-    fontSize: 15.5,
+    fontSize: 13.5,
     fontWeight: '700',
-    letterSpacing: -0.2,
+    letterSpacing: -0.1,
   },
   prayerMeta: {
-    fontSize: 12.5,
-    marginTop: 3,
+    fontSize: 11,
+    marginTop: 2,
   },
   rightActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
   },
-  amberRingCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 2,
+  smallTickCircle: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1.8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   prayerDetails: {
-    fontSize: 13,
-    lineHeight: 19,
-    marginTop: 8,
-  },
-  linkedVerse: {
     fontSize: 12,
-    fontWeight: '600',
+    lineHeight: 17,
     marginTop: 6,
   },
+  linkedVerse: {
+    fontSize: 11,
+    fontWeight: '600',
+    marginTop: 5,
+  },
   testimonyBox: {
-    marginTop: 10,
-    padding: 10,
-    borderRadius: 12,
+    marginTop: 8,
+    padding: 9,
+    borderRadius: 10,
     borderWidth: 1,
   },
   testimonyText: {
-    fontSize: 12.5,
-    lineHeight: 18,
+    fontSize: 11.5,
+    lineHeight: 16,
   },
   emptyCard: {
-    paddingVertical: spacing.xl,
+    paddingVertical: spacing.lg,
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
   },
   emptyText: {
-    fontSize: 13,
+    fontSize: 12,
   },
   addPrayerPillBtn: {
-    marginTop: spacing.lg,
-    height: 54,
+    marginTop: 14,
+    height: 46,
     borderRadius: borderRadius.pill,
+    flexDirection: 'row',
+    gap: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
   addPrayerPillText: {
-    color: '#090C12',
-    fontSize: 15.5,
-    fontWeight: '700',
+    color: '#090A0E',
+    fontSize: 13.5,
+    fontWeight: '800',
   },
   modalBackdrop: {
     flex: 1,
@@ -547,37 +562,37 @@ const styles = StyleSheet.create({
   },
   modalBox: {
     padding: spacing.lg,
-    borderRadius: 24,
+    borderRadius: 20,
     borderWidth: 1,
   },
   modalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   modalTitle: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '800',
   },
   modalTextArea: {
     borderWidth: 1,
-    borderRadius: borderRadius.md,
+    borderRadius: 12,
     padding: spacing.md,
-    fontSize: 13.5,
-    minHeight: 88,
+    fontSize: 13,
+    minHeight: 80,
     textAlignVertical: 'top',
     marginBottom: spacing.md,
   },
   saveTestimonyBtn: {
-    height: 48,
+    height: 44,
     borderRadius: borderRadius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   saveTestimonyBtnText: {
-    color: '#090C12',
-    fontSize: 14.5,
+    color: '#090A0E',
+    fontSize: 13.5,
     fontWeight: '800',
   },
 });

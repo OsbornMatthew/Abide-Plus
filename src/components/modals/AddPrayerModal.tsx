@@ -238,16 +238,16 @@ export const AddPrayerModal: React.FC<AddPrayerModalProps> = ({ visible, onClose
             </View>
 
             {/* Submit */}
-            <TouchableOpacity
-              style={[
-                styles.submitBtn,
-                { backgroundColor: theme.primary, opacity: title.trim() ? 1 : 0.6 },
-              ]}
-              disabled={!title.trim()}
-              onPress={handleSubmit}
-            >
-              <Check size={18} color="#000" />
-              <Text style={styles.submitBtnText}>
+              <TouchableOpacity
+                style={[
+                  styles.submitBtn,
+                  { backgroundColor: theme.primary, borderRadius: borderRadius.pill, height: 46, opacity: title.trim() ? 1 : 0.45 },
+                ]}
+                disabled={!title.trim()}
+                onPress={handleSubmit}
+              >
+                <Check size={16} color="#090A0E" />
+                <Text style={[styles.submitBtnText, { color: '#090A0E' }]}>
                 {initialPrayer
                   ? isTamil
                     ? 'மாற்றங்களை சேமிக்கவும்'

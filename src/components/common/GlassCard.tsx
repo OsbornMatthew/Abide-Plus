@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useApp } from '../../context/AppContext';
-import { borderRadius } from '../../theme/spacing';
 
 interface GlassCardProps {
   children: React.ReactNode;
@@ -24,8 +23,7 @@ interface GlassCardProps {
 }
 
 /**
- * Smoked frosted glass card with subtle gradient sheen, 1px luminous border,
- * and optional top warm amber/accent wash.
+ * Compact smoked frosted glass card with crisp hairline border and subtle sheen.
  */
 export const GlassCard: React.FC<GlassCardProps> = ({
   children,
@@ -35,7 +33,7 @@ export const GlassCard: React.FC<GlassCardProps> = ({
   activeOpacity = 0.84,
   accentColor,
   elevated = false,
-  radius = 20,
+  radius = 16,
   noPadding = false,
 }) => {
   const { theme } = useApp();
@@ -43,13 +41,13 @@ export const GlassCard: React.FC<GlassCardProps> = ({
   const webBlurStyle: any =
     Platform.OS === 'web'
       ? {
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
+          backdropFilter: 'blur(18px)',
+          WebkitBackdropFilter: 'blur(18px)',
         }
       : {};
 
   const surfaceColor = elevated ? theme.glassSurfaceStrong : theme.glassSurface;
-  const borderColor = accentColor ? `${accentColor}40` : theme.glassBorder;
+  const borderColor = accentColor ? `${accentColor}48` : theme.glassBorder;
 
   const inner = (
     <View
@@ -75,7 +73,7 @@ export const GlassCard: React.FC<GlassCardProps> = ({
       {accentColor ? (
         <LinearGradient
           pointerEvents="none"
-          colors={[`${accentColor}26`, 'transparent']}
+          colors={[`${accentColor}22`, 'transparent']}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 0.65 }}
           style={[StyleSheet.absoluteFillObject, { borderRadius: radius }]}
@@ -103,6 +101,6 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   contentPadding: {
-    padding: 16,
+    padding: 13,
   },
 });
