@@ -245,8 +245,8 @@ export const FinanceScreen: React.FC = React.memo(() => {
                     ? '10% தசமபாகம் ✓'
                     : '10% Tithe ✓'
                   : isTamil
-                  ? `தசமபாகம் ${currencySym}${monthlyMetrics.expectedTithe.toLocaleString()}`
-                  : `Tithe goal ${currencySym}${monthlyMetrics.expectedTithe.toLocaleString()}`}
+                    ? `தசமபாகம் ${currencySym}${monthlyMetrics.expectedTithe.toLocaleString()}`
+                    : `Tithe goal ${currencySym}${monthlyMetrics.expectedTithe.toLocaleString()}`}
               </Text>
             </View>
           </View>
@@ -382,10 +382,10 @@ export const FinanceScreen: React.FC = React.memo(() => {
               const badgeColor = isInc
                 ? theme.incomeColor
                 : isSav
-                ? theme.accentCyan
-                : isGiv
-                ? theme.primary
-                : theme.expenseColor;
+                  ? theme.accentCyan
+                  : isGiv
+                    ? theme.primary
+                    : theme.expenseColor;
 
               return (
                 <GlassCard
@@ -541,8 +541,8 @@ export const FinanceScreen: React.FC = React.memo(() => {
           editingTransaction
             ? formatDateDDMMYYYY(editingTransaction.date)
             : isCurrentMonthNow
-            ? getTodayDDMMYYYY()
-            : formatDateDDMMYYYY(currentViewDate)
+              ? getTodayDDMMYYYY()
+              : formatDateDDMMYYYY(currentViewDate)
         }
         transactionToEdit={editingTransaction}
       />

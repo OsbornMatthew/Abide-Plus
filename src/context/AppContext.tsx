@@ -362,6 +362,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
             dueDate: todayStr,
             isCompleted: false,
             createdAt: new Date().toISOString(),
+
             isDailyRoutine: true,
             subTasks: [
               { id: 'sub-bible-1', title: 'Old Testament Chapter', isDone: false },
@@ -896,10 +897,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = verseNotes.map((n) =>
       n.id === id
         ? {
-            ...n,
-            ...updates,
-            updatedAt: new Date().toISOString(),
-          }
+          ...n,
+          ...updates,
+          updatedAt: new Date().toISOString(),
+        }
         : n
     );
     setVerseNotes(updated);
