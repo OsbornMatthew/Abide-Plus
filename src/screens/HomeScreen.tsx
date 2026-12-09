@@ -10,9 +10,9 @@ import {
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { Header } from '../components/common/Header';
+import { AbideLogo } from '../components/common/AbideLogo';
 import { GlassBackdrop } from '../components/common/GlassBackdrop';
 import { GlassCard } from '../components/common/GlassCard';
-import { ProgressRing } from '../components/common/ProgressRing';
 import { PreviousVersesModal } from '../components/modals/PreviousVersesModal';
 import { AddTransactionModal } from '../components/modals/AddTransactionModal';
 import { AddPrayerModal } from '../components/modals/AddPrayerModal';
@@ -22,22 +22,11 @@ import { HabitHistoryModal } from '../components/modals/HabitHistoryModal';
 import { Habit } from '../types/habit';
 import { TransactionType } from '../types/finance';
 import {
-  Sparkles,
-  TrendingUp,
-  TrendingDown,
-  Heart,
-  Coins,
   Check,
   ChevronRight,
   Clock,
-  Wallet,
-  ArrowUp,
-  ArrowDown,
   Share2,
-  History,
-  Zap,
-  Flame,
-  Calendar,
+  Plus,
 } from 'lucide-react-native';
 import { spacing, borderRadius } from '../theme/spacing';
 import { typography } from '../theme/typography';
@@ -72,23 +61,26 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
   const [showPrayerModal, setShowPrayerModal] = useState(false);
   const [showTodoModal, setShowTodoModal] = useState(false);
 
-  // Habit history modal
   const [selectedHabitForHistory, setSelectedHabitForHistory] = useState<Habit | null>(null);
   const [showHabitHistoryModal, setShowHabitHistoryModal] = useState(false);
 
   const publicHabits = useMemo(() => habits.filter((h) => !h.isPrivate), [habits]);
 
-  // Automatic current date
-  const todayFormatted = useMemo(() => new Date().toLocaleDateString(isTamil ? 'ta-IN' : 'en-US', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  }), [isTamil]);
+  const todayFormatted = useMemo(
+    () =>
+      new Date().toLocaleDateString(isTamil ? 'ta-IN' : 'en-US', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      }),
+    [isTamil]
+  );
 
   const todayStr = getLocalDateString();
-  const todayTodos = useMemo(() => todos.filter(
-    (t) => !t.dueDate || t.dueDate === todayStr || t.isDailyRoutine
-  ), [todos, todayStr]);
+  const todayTodos = useMemo(
+    () => todos.filter((t) => !t.dueDate || t.dueDate === todayStr || t.isDailyRoutine),
+    [todos, todayStr]
+  );
 
   const openFinanceModal = (tType: TransactionType) => {
     setTransactionModalType(tType);
@@ -119,32 +111,50 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
 
   return (
     <GlassBackdrop>
-      <Header />
+      <Header
+        compactUtilityOnly
+        leftSlot={
+          <Text style={[styles.topDateText, { color: theme.textMuted }]} numberOfLines={1}>
+            {todayFormatted}
+          </Text>
+        }
+      />
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollBody} removeClippedSubviews={Platform.OS === 'android'}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollBody}
+        removeClippedSubviews={Platform.OS === 'android'}
+      >
         {/* ACTIVE LIVE PRAYER TIMER BANNER */}
-        {(prayerTimer.isRunning || (prayerTimer.secondsLeft < prayerTimer.totalSeconds && prayerTimer.secondsLeft > 0)) && (
+        {(prayerTimer.isRunning ||
+          (prayerTimer.secondsLeft < prayerTimer.totalSeconds && prayerTimer.secondsLeft > 0)) && (
           <GlassCard
             onPress={() => setShowPrayerTimerModal(true)}
-            accentColor={prayerTimer.isRunning ? '#8B5CF6' : undefined}
-            radius={borderRadius.lg}
+            accentColor={theme.primary}
+            radius={20}
             style={{ marginBottom: spacing.md }}
-            contentStyle={styles.activeTimerBannerContent}
+            contentStyle={styles.bannerContent}
           >
-            <View style={[styles.timerPulseCircle, { backgroundColor: prayerTimer.isRunning ? '#8B5CF6' : theme.textMuted }]}>
-              <Clock size={16} color="#FFF" />
-            </View>
+            <Clock size={16} color={theme.primary} />
             <View style={{ flex: 1 }}>
-              <Text style={[styles.activeTimerTitle, { color: prayerTimer.isRunning ? '#A78BFA' : theme.text }]}>
+              <Text style={[styles.bannerTitle, { color: theme.text }]}>
                 {prayerTimer.isRunning
-                  ? (isTamil ? 'தனி ஜெப நேரம் செயலில் உள்ளது' : 'Quiet Time Prayer Active')
-                  : (isTamil ? 'ஜெப நேரம் இடைநிறுத்தப்பட்டது' : 'Prayer Sanctuary Paused')}
+                  ? isTamil
+                    ? 'தனி ஜெப நேரம் செயலில் உள்ளது'
+                    : 'Quiet Time Prayer Active'
+                  : isTamil
+                  ? 'ஜெப நேரம் இடைநிறுத்தப்பட்டது'
+                  : 'Prayer Sanctuary Paused'}
               </Text>
-              <Text style={[styles.activeTimerCountdown, { color: theme.text }]}>
-                ⏳ {Math.floor(prayerTimer.secondsLeft / 60).toString().padStart(2, '0')}:{(prayerTimer.secondsLeft % 60).toString().padStart(2, '0')} {isTamil ? 'மீதமுள்ளது' : 'remaining'} • {isTamil ? 'தொடர தொடவும் >' : 'Tap to open >'}
+              <Text style={[styles.bannerSub, { color: theme.textMuted }]}>
+                {Math.floor(prayerTimer.secondsLeft / 60)
+                  .toString()
+                  .padStart(2, '0')}
+                :{(prayerTimer.secondsLeft % 60).toString().padStart(2, '0')}{' '}
+                {isTamil ? 'மீதமுள்ளது' : 'remaining'}
               </Text>
             </View>
-            <ChevronRight size={18} color={prayerTimer.isRunning ? '#A78BFA' : theme.textMuted} />
+            <ChevronRight size={16} color={theme.textMuted} />
           </GlassCard>
         )}
 
@@ -153,468 +163,139 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
           <GlassCard
             onPress={() => navigation.navigate('More')}
             accentColor={theme.primary}
-            radius={borderRadius.lg}
+            radius={20}
             style={{ marginBottom: spacing.md }}
-            contentStyle={styles.fastingBannerContent}
+            contentStyle={styles.bannerContent}
           >
             <Clock size={16} color={theme.primary} />
             <View style={{ flex: 1 }}>
-              <Text style={[styles.fastingBannerTitle, { color: theme.primary }]}>
+              <Text style={[styles.bannerTitle, { color: theme.primary }]}>
                 {isTamil ? 'செயலில் உள்ள உபவாசம்' : 'Active Fasting Session'}
               </Text>
-              <Text style={[styles.fastingBannerDesc, { color: theme.textMuted }]}>
-                {isTamil ? 'தொடங்கியது:' : 'Started:'} {fastStartDate} ({activeFast.targetHours}h {isTamil ? 'இலக்கு' : 'Target'})
+              <Text style={[styles.bannerSub, { color: theme.textMuted }]}>
+                {fastStartDate} • {activeFast.targetHours}h
               </Text>
             </View>
             <ChevronRight size={16} color={theme.primary} />
           </GlassCard>
         )}
 
-        {/* ULTRA-ELEGANT GLASS VERSE OF THE DAY CARD */}
+        {/* HERO GLASS VERSE OF THE DAY CARD (Screenshot 2) */}
         <GlassCard
           elevated
           accentColor={theme.primary}
+          radius={26}
           onPress={() => setShowPreviousVersesModal(true)}
           activeOpacity={0.88}
-          style={{ marginBottom: spacing.md }}
-          contentStyle={{ padding: spacing.md + 4 }}
+          style={{ marginBottom: spacing.xl }}
+          contentStyle={{ padding: spacing.xl }}
         >
-          {/* Top Bar with Date Badge & History Button */}
-          <View style={styles.vodTopBar}>
-            <View style={[styles.vodDateBadge, { backgroundColor: theme.primary + '18' }]}>
-              <Sparkles size={13} color={theme.primary} />
-              <Text style={[styles.vodDateText, { color: theme.primary }]}>
-                {isTamil ? 'இன்றைய வேத வசனம்' : 'VERSE OF THE DAY'} • {todayFormatted}
-              </Text>
-            </View>
-
-            <View style={styles.vodActionIcons}>
-              <TouchableOpacity
-                onPress={() => setShowPreviousVersesModal(true)}
-                style={[styles.historyPill, { backgroundColor: theme.cardAlt }]}
-              >
-                <History size={12} color={theme.textMuted} />
-                <Text style={[styles.historyPillText, { color: theme.textMuted }]}>
-                  {isTamil ? 'முந்தையவை' : 'Archive'}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity onPress={handleShareVerse} style={[styles.iconButton, { backgroundColor: theme.cardAlt }]}>
-                <Share2 size={12} color={theme.primary} />
-              </TouchableOpacity>
-            </View>
+          <View style={styles.vodHeaderRow}>
+            <AbideLogo fontSize={23} />
+            <TouchableOpacity
+              onPress={handleShareVerse}
+              style={[styles.shareIconBtn, { backgroundColor: theme.glassInner }]}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Share2 size={14} color={theme.textMuted} />
+            </TouchableOpacity>
           </View>
 
-          {/* Elegant Scripture Presentation */}
-          <View style={styles.vodBodyRow}>
-            <View style={[styles.vodAccentLine, { backgroundColor: theme.primary }]} />
-            <View style={{ flex: 1 }}>
-              {/* Primary Scripture (Without quotes, beautiful typography) */}
-              <Text
-                style={[
-                  styles.primaryVerseText,
-                  {
-                    color: theme.text,
-                    fontFamily: isTamil ? typography.tamilFont : typography.fontFamily,
-                  },
-                ]}
-              >
-                {isTamil ? dailyVerse?.textTa || '' : dailyVerse?.textEn || ''}
-              </Text>
+          <Text
+            style={[
+              styles.heroVerseText,
+              {
+                color: theme.text,
+                fontFamily: isTamil ? typography.tamilFont : typography.fontFamily,
+              },
+            ]}
+          >
+            {isTamil ? dailyVerse?.textTa || '' : dailyVerse?.textEn || ''}
+          </Text>
 
-              {/* Graceful Secondary Parallel Translation */}
-              <Text
-                style={[
-                  styles.secondaryVerseText,
-                  {
-                    color: theme.textMuted,
-                    fontFamily: !isTamil ? typography.tamilFont : typography.fontFamily,
-                  },
-                ]}
-              >
-                {isTamil ? dailyVerse?.textEn || '' : dailyVerse?.textTa || ''}
-              </Text>
-            </View>
-          </View>
+          <Text
+            style={[
+              styles.parallelVerseText,
+              {
+                color: theme.textMuted,
+                fontFamily: !isTamil ? typography.tamilFont : typography.fontFamily,
+              },
+            ]}
+            numberOfLines={2}
+          >
+            {isTamil ? dailyVerse?.textEn || '' : dailyVerse?.textTa || ''}
+          </Text>
 
-          {/* Reference & Reflection Bottom Row */}
-          <View style={styles.vodBottomRow}>
-            <View style={[styles.referenceBadge, { backgroundColor: theme.primary + '18', borderColor: theme.primary + '35' }]}>
-              <Text style={[styles.referenceBadgeText, { color: theme.primary, fontFamily: isTamil ? typography.tamilFont : undefined }]}>
-                📖 {isTamil ? `${dailyVerse?.referenceTa || 'பரிசுத்த வேதாகமம்'} (TAOVBSI)` : `${dailyVerse?.referenceEn || 'Holy Bible'} (NIV)`}
-              </Text>
-            </View>
-
-            {/* Short Devotional Thought */}
-            <View style={[styles.reflectionPill, { backgroundColor: theme.glassInner }]}>
-              <Text
-                style={[
-                  styles.reflectionPillText,
-                  {
-                    color: theme.textMuted,
-                    fontFamily: isTamil ? typography.tamilFont : undefined,
-                  },
-                ]}
-                numberOfLines={1}
-              >
-                💡 {isTamil ? dailyVerse?.reflectionTa || '' : dailyVerse?.reflectionEn || ''}
-              </Text>
-            </View>
+          <View style={styles.vodFooterRow}>
+            <Text style={[styles.referenceText, { color: theme.primary }]}>
+              {isTamil
+                ? `${dailyVerse?.referenceTa || 'பரிசுத்த வேதாகமம்'} (TAOVBSI)`
+                : `${dailyVerse?.referenceEn || 'Holy Bible'} (NIV)`}
+            </Text>
+            <Text style={[styles.archiveHint, { color: theme.textMuted }]}>
+              {isTamil ? 'முந்தையவை ›' : 'Archive ›'}
+            </Text>
           </View>
         </GlassCard>
 
-        {/* 3 DISCIPLINE RINGS - GLASS PULSE CARDS */}
-        <View style={styles.sectionHeaderRow}>
-          <Text style={[styles.sectionTitle, { color: theme.text }]}>
-            {isTamil ? 'அன்றாட ஆவிக்குரிய நிலவரம்' : 'Daily Progress Pulse'}
-          </Text>
-        </View>
+        {/* 4 CLEAN BARE KPI METRICS (Screenshot 2) */}
+        <View style={styles.kpiRow}>
+          <TouchableOpacity style={styles.kpiCol} onPress={() => navigation.navigate('Bible')} activeOpacity={0.7}>
+            <Text style={[styles.kpiValue, { color: theme.text }]}>{bibleProgress.totalPercentage}%</Text>
+            <Text style={[styles.kpiLabel, { color: theme.textMuted }]}>{isTamil ? 'வேதம்' : 'Bible'}</Text>
+          </TouchableOpacity>
 
-        <View style={styles.ringsContainer}>
-          <View style={{ flex: 1 }}>
-            <GlassCard
-              radius={borderRadius.lg}
-              accentColor={theme.primary}
-              onPress={() => navigation.navigate('Bible')}
-              contentStyle={styles.ringCardContent}
-            >
-              <ProgressRing
-                size={58}
-                strokeWidth={5}
-                progress={bibleProgress.totalPercentage}
-                color={theme.primary}
-                bgColor={theme.ringBg}
-              />
-              <Text style={[styles.ringTitle, { color: theme.text }]}>
-                {isTamil ? 'வேதம்' : 'Bible'}
-              </Text>
-              <Text style={[styles.ringSub, { color: theme.textMuted }]}>
-                {bibleProgress.readChaptersCount} {isTamil ? 'அதி.' : 'chs'}
-              </Text>
-            </GlassCard>
-          </View>
-
-          <View style={{ flex: 1 }}>
-            <GlassCard
-              radius={borderRadius.lg}
-              accentColor="#8B5CF6"
-              onPress={() => navigation.navigate('Habits')}
-              contentStyle={styles.ringCardContent}
-            >
-              <ProgressRing
-                size={58}
-                strokeWidth={5}
-                progress={habitStats.completionRatio}
-                color="#8B5CF6"
-                bgColor={theme.ringBg}
-                centerText={habitStats.overallBestStreak > 0 ? `🔥${habitStats.overallBestStreak}` : undefined}
-              />
-              <Text style={[styles.ringTitle, { color: theme.text }]}>
-                {isTamil ? 'பழக்கம்' : 'Habits'}
-              </Text>
-              <Text style={[styles.ringSub, { color: theme.textMuted }]}>
-                {habitStats.completedToday}/{habitStats.totalHabits}
-              </Text>
-            </GlassCard>
-          </View>
-
-          <View style={{ flex: 1 }}>
-            <GlassCard
-              radius={borderRadius.lg}
-              accentColor={theme.taskColor}
-              onPress={() => navigation.navigate('More')}
-              contentStyle={styles.ringCardContent}
-            >
-              <ProgressRing
-                size={58}
-                strokeWidth={5}
-                progress={dailyTaskStats.completionRatio}
-                color={theme.taskColor}
-                bgColor={theme.ringBg}
-                showPercent={false}
-                centerText={`${dailyTaskStats.completedToday}/${dailyTaskStats.totalToday}`}
-              />
-              <Text style={[styles.ringTitle, { color: theme.text }]}>
-                {isTamil ? 'பணிகள்' : 'Tasks'}
-              </Text>
-              <Text style={[styles.ringSub, { color: theme.textMuted }]}>
-                {dailyTaskStats.completedToday}/{dailyTaskStats.totalToday}
-              </Text>
-            </GlassCard>
-          </View>
-
-          <View style={{ flex: 1 }}>
-            <GlassCard
-              radius={borderRadius.lg}
-              accentColor={theme.titheColor}
-              onPress={() => navigation.navigate('Finance')}
-              contentStyle={styles.ringCardContent}
-            >
-              <ProgressRing
-                size={58}
-                strokeWidth={5}
-                progress={financialSummary.givingRatio > 0 ? Math.min(100, (financialSummary.monthlyTithes / (financialSummary.expectedTithe || 1)) * 100) : 0}
-                color={theme.titheColor}
-                bgColor={theme.ringBg}
-                showPercent={false}
-                centerText="10%"
-              />
-              <Text style={[styles.ringTitle, { color: theme.text }]}>
-                {isTamil ? 'தசமபாகம்' : 'Tithe'}
-              </Text>
-              <Text style={[styles.ringSub, { color: theme.textMuted }]}>
-                {currencySym}{financialSummary.monthlyTithes.toLocaleString()}
-              </Text>
-            </GlassCard>
-          </View>
-        </View>
-
-        {/* 4 CLEAN GLASS ACTION TILES (Income | Expense | Tithe | Savings) */}
-        <View style={styles.quickActionsGrid}>
-          <View style={{ flex: 1 }}>
-            <GlassCard
-              radius={borderRadius.md}
-              accentColor={theme.incomeColor}
-              onPress={() => openFinanceModal('income')}
-              contentStyle={styles.quickTileContent}
-            >
-              <View style={[styles.quickIconCircle, { backgroundColor: theme.incomeColor + '22' }]}>
-                <ArrowDown size={18} color={theme.incomeColor} />
-              </View>
-              <Text style={[styles.quickTileLabel, { color: theme.text }]}>
-                {isTamil ? 'வருமானம்' : 'Income'}
-              </Text>
-            </GlassCard>
-          </View>
-
-          <View style={{ flex: 1 }}>
-            <GlassCard
-              radius={borderRadius.md}
-              accentColor={theme.expenseColor}
-              onPress={() => openFinanceModal('expense')}
-              contentStyle={styles.quickTileContent}
-            >
-              <View style={[styles.quickIconCircle, { backgroundColor: theme.expenseColor + '22' }]}>
-                <ArrowUp size={18} color={theme.expenseColor} />
-              </View>
-              <Text style={[styles.quickTileLabel, { color: theme.text }]}>
-                {isTamil ? 'செலவு' : 'Expense'}
-              </Text>
-            </GlassCard>
-          </View>
-
-          <View style={{ flex: 1 }}>
-            <GlassCard
-              radius={borderRadius.md}
-              accentColor={theme.titheColor}
-              onPress={() => openFinanceModal('tithe')}
-              contentStyle={styles.quickTileContent}
-            >
-              <View style={[styles.quickIconCircle, { backgroundColor: theme.titheColor + '22' }]}>
-                <Heart size={17} color={theme.titheColor} />
-              </View>
-              <Text style={[styles.quickTileLabel, { color: theme.text }]}>
-                {isTamil ? 'தசமபாகம்' : 'Tithe'}
-              </Text>
-            </GlassCard>
-          </View>
-
-          <View style={{ flex: 1 }}>
-            <GlassCard
-              radius={borderRadius.md}
-              accentColor={theme.balanceColor}
-              onPress={() => openFinanceModal('savings')}
-              contentStyle={styles.quickTileContent}
-            >
-              <View style={[styles.quickIconCircle, { backgroundColor: theme.balanceColor + '22' }]}>
-                <Coins size={17} color={theme.balanceColor} />
-              </View>
-              <Text style={[styles.quickTileLabel, { color: theme.text }]}>
-                {isTamil ? 'சேமிப்பு' : 'Savings'}
-              </Text>
-            </GlassCard>
-          </View>
-        </View>
-
-        {/* DAILY HABITS & SPIRITUAL DISCIPLINES WIDGET */}
-        <View style={styles.sectionHeaderRow}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Zap size={16} color="#8B5CF6" />
-            <Text style={[styles.sectionTitle, { color: theme.text }]}>
-              {isTamil ? 'ஆவிக்குரிய பழக்கங்கள்' : 'Daily Habits & Disciplines'}
+          <TouchableOpacity style={styles.kpiCol} onPress={() => navigation.navigate('Habits')} activeOpacity={0.7}>
+            <Text style={[styles.kpiValue, { color: theme.text }]}>
+              {habitStats.completedToday}/{habitStats.totalHabits}
             </Text>
-          </View>
-          <TouchableOpacity onPress={() => navigation.navigate('Habits')}>
-            <Text style={[styles.seeAllText, { color: theme.primary }]}>
-              {habitStats.completedToday}/{publicHabits.length} {isTamil ? 'முடிந்தது' : 'Done'} {'>'}
+            <Text style={[styles.kpiLabel, { color: theme.textMuted }]}>{isTamil ? 'பழக்கம்' : 'Habits'}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.kpiCol} onPress={() => navigation.navigate('More')} activeOpacity={0.7}>
+            <Text style={[styles.kpiValue, { color: theme.text }]}>
+              {dailyTaskStats.completedToday}/{dailyTaskStats.totalToday}
             </Text>
+            <Text style={[styles.kpiLabel, { color: theme.textMuted }]}>{isTamil ? 'பணிகள்' : 'Tasks'}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.kpiCol} onPress={() => navigation.navigate('Finance')} activeOpacity={0.7}>
+            <Text style={[styles.kpiValue, { color: theme.text }]} numberOfLines={1}>
+              {currencySym}
+              {financialSummary.monthlyTithes.toLocaleString()}
+            </Text>
+            <Text style={[styles.kpiLabel, { color: theme.textMuted }]}>{isTamil ? 'தசமபாகம்' : 'Tithe'}</Text>
           </TouchableOpacity>
         </View>
 
-        <GlassCard
-          radius={borderRadius.lg}
-          accentColor="#8B5CF6"
-          style={{ marginBottom: spacing.md }}
-          contentStyle={{ paddingHorizontal: spacing.md, paddingVertical: spacing.xs }}
-        >
-          {/* Vibrant Donut Chart Summary Banner */}
-          <View style={[styles.habitDashboardChartRow, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder }]}>
-            <ProgressRing
-              size={60}
-              strokeWidth={6}
-              progress={habitStats.completionRatio}
-              color="#8B5CF6"
-              bgColor={theme.ringBg}
-            />
-            <View style={{ flex: 1, marginLeft: 12 }}>
-              <Text style={[styles.habitDashboardChartTitle, { color: theme.text }]}>
-                {habitStats.completionRatio}% {isTamil ? 'இன்றைய நிறைவு' : 'Completed Today'}
-              </Text>
-              <Text style={[styles.habitDashboardChartSub, { color: theme.textMuted }]}>
-                {habitStats.completedToday} of {publicHabits.length} {isTamil ? 'பழக்கங்கள் முடிந்தது' : 'disciplines done'}
-              </Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
-                <View style={[styles.habitStreakBadge, { backgroundColor: '#F59E0B20' }]}>
-                  <Text style={{ fontSize: 10, fontWeight: '800', color: '#F59E0B' }}>
-                    🔥 {habitStats.overallBestStreak}d {isTamil ? 'உச்சபட்ச தொடர்' : 'Best Streak'}
-                  </Text>
-                </View>
-              </View>
-            </View>
-          </View>
-
-          {publicHabits.length === 0 ? (
-            <View style={{ padding: spacing.md, alignItems: 'center', gap: 6 }}>
-              <Text style={{ fontSize: 12, color: theme.textMuted, textAlign: 'center' }}>
-                {isTamil ? 'பழக்கங்கள் எதுவும் சேர்க்கப்படவில்லை' : 'No habits added yet'}
-              </Text>
-              <TouchableOpacity
-                onPress={() => navigation.navigate('Habits')}
-                style={{
-                  paddingHorizontal: 12,
-                  paddingVertical: 6,
-                  borderRadius: borderRadius.md,
-                  backgroundColor: theme.primary + '20',
-                  marginTop: 4,
-                }}
-              >
-                <Text style={{ fontSize: 11, fontWeight: '800', color: theme.primary }}>
-                  {isTamil ? '+ புதிய பழக்கத்தைச் சேர்க்க' : '+ Add Habits'}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          ) : (
-            publicHabits.slice(0, 5).map((h) => {
-              const isDone = h.completedDates?.includes(todayStr);
-              return (
-                <View
-                  key={h.id}
-                  style={[styles.taskRow, { borderBottomColor: theme.cardBorder }]}
-                >
-                  {/* Check Button */}
-                  <TouchableOpacity
-                    style={[
-                      styles.taskCheck,
-                      {
-                        borderColor: isDone ? h.color || theme.success : theme.textMuted,
-                        backgroundColor: isDone ? h.color || theme.success : 'transparent',
-                      },
-                    ]}
-                    onPress={() => toggleHabit(h.id)}
-                    activeOpacity={0.7}
-                    delayPressIn={0}
-                  >
-                    {isDone && <Check size={12} color="#FFF" />}
-                  </TouchableOpacity>
-
-                  {/* Habit Title - Touching opens Month & Day History Modal */}
-                  <TouchableOpacity
-                    style={{ flex: 1 }}
-                    onPress={() => {
-                      setSelectedHabitForHistory(h);
-                      setShowHabitHistoryModal(true);
-                    }}
-                    activeOpacity={0.7}
-                  >
-                    <Text
-                      style={[
-                        styles.taskText,
-                        {
-                          color: isDone ? theme.textMuted : theme.text,
-                          textDecorationLine: isDone ? 'line-through' : 'none',
-                        },
-                      ]}
-                    >
-                      {isTamil && h.titleTa ? h.titleTa : h.title}
-                    </Text>
-                    <Text style={[styles.taskCategoryBadge, { color: h.color || theme.primary }]}>
-                      {h.category}
-                    </Text>
-                  </TouchableOpacity>
-
-                  {/* Right: Streak & Calendar Button */}
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <Text style={{ fontSize: 10, fontWeight: '800', color: '#F59E0B' }}>
-                      🔥 {h.currentStreak || 0}d
-                    </Text>
-                    <TouchableOpacity
-                      onPress={() => {
-                        setSelectedHabitForHistory(h);
-                        setShowHabitHistoryModal(true);
-                      }}
-                      style={styles.calendarMiniBtn}
-                    >
-                      <Calendar size={13} color={theme.textMuted} />
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              );
-            })
-          )}
-        </GlassCard>
-
-        {/* TODAY'S TASKS */}
+        {/* TODAY SECTION (Screenshot 2) */}
         <View style={styles.sectionHeaderRow}>
           <Text style={[styles.sectionTitle, { color: theme.text }]}>
-            {isTamil ? 'இன்றைய பணிகள்' : 'Today’s Tasks'}
+            {isTamil ? 'இன்று' : 'Today'}
           </Text>
-          <TouchableOpacity onPress={() => navigation.navigate('More')}>
-            <Text style={[styles.seeAllText, { color: theme.primary }]}>
-              {isTamil ? 'அனைத்தும் >' : 'All >'}
-            </Text>
+          <TouchableOpacity
+            onPress={() => setShowTodoModal(true)}
+            style={[styles.miniAddPill, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
+          >
+            <Plus size={13} color={theme.primary} />
+            <Text style={[styles.miniAddText, { color: theme.textLight }]}>{isTamil ? 'சேர்' : 'Add'}</Text>
           </TouchableOpacity>
         </View>
 
-        <GlassCard
-          radius={borderRadius.lg}
-          style={{ marginBottom: spacing.md }}
-          contentStyle={{ paddingHorizontal: spacing.md, paddingVertical: spacing.xs }}
-        >
+        <View style={styles.cardsStack}>
           {todayTodos.length > 0 ? (
             todayTodos.map((todo) => (
-              <TouchableOpacity
+              <GlassCard
                 key={todo.id}
-                style={[styles.taskRow, { borderBottomColor: theme.cardBorder }]}
+                radius={20}
                 onPress={() => toggleTodo(todo.id)}
-                delayPressIn={0}
-                activeOpacity={0.7}
+                activeOpacity={0.8}
+                contentStyle={styles.circleRowContent}
               >
-                <View
-                  style={[
-                    styles.taskCheck,
-                    {
-                      borderColor: todo.isCompleted ? theme.success : theme.textMuted,
-                      backgroundColor: todo.isCompleted ? theme.success : 'transparent',
-                    },
-                  ]}
-                >
-                  {todo.isCompleted && <Check size={12} color="#FFF" />}
-                </View>
-
-                <View style={{ flex: 1 }}>
+                <View style={{ flex: 1, paddingRight: 12 }}>
                   <Text
                     style={[
-                      styles.taskText,
+                      styles.rowTitle,
                       {
                         color: todo.isCompleted ? theme.textMuted : theme.text,
                         textDecorationLine: todo.isCompleted ? 'line-through' : 'none',
@@ -627,114 +308,137 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
                       ? 'இன்றைய ஜெபம்'
                       : todo.title}
                   </Text>
-                  <Text style={[styles.taskCategoryBadge, { color: theme.primary }]}>
+                  <Text style={[styles.rowSubtitle, { color: theme.textMuted }]}>
                     {isTamil && todo.category === 'Spiritual' ? 'ஆவிக்குரியவை' : todo.category}
+                    {todo.priority ? `, ${todo.priority}` : ''}
                   </Text>
                 </View>
 
-                {todo.priority && todo.priority !== 'low' && (
-                  <View
-                    style={[
-                      styles.priorityTag,
-                      {
-                        backgroundColor:
-                          todo.priority === 'urgent'
-                            ? theme.danger + '20'
-                            : todo.priority === 'high'
-                            ? theme.warning + '20'
-                            : theme.primary + '20',
-                      },
-                    ]}
+                <View
+                  style={[
+                    styles.amberRingCircle,
+                    {
+                      borderColor: todo.isCompleted ? theme.primary : theme.primary,
+                      backgroundColor: todo.isCompleted ? theme.primary : 'transparent',
+                    },
+                  ]}
+                >
+                  {todo.isCompleted && <Check size={16} strokeWidth={3} color="#090C12" />}
+                </View>
+              </GlassCard>
+            ))
+          ) : (
+            <GlassCard radius={20} contentStyle={{ paddingVertical: spacing.lg, alignItems: 'center' }}>
+              <Text style={{ fontSize: 13, color: theme.textMuted }}>
+                {isTamil ? 'இன்றைய பணிகள் எதுவும் இல்லை' : 'No tasks scheduled for today.'}
+              </Text>
+            </GlassCard>
+          )}
+        </View>
+
+        {/* HABITS QUICK CHECK-IN */}
+        {publicHabits.length > 0 && (
+          <>
+            <View style={[styles.sectionHeaderRow, { marginTop: spacing.xl }]}>
+              <Text style={[styles.sectionTitle, { color: theme.text }]}>
+                {isTamil ? 'பழக்கங்கள்' : 'Habits'}
+              </Text>
+              <TouchableOpacity onPress={() => navigation.navigate('Habits')}>
+                <Text style={[styles.seeAllText, { color: theme.textMuted }]}>
+                  {habitStats.completedToday}/{publicHabits.length} ›
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.cardsStack}>
+              {publicHabits.slice(0, 4).map((h) => {
+                const isDone = h.completedDates?.includes(todayStr);
+                return (
+                  <GlassCard
+                    key={h.id}
+                    radius={20}
+                    onPress={() => {
+                      setSelectedHabitForHistory(h);
+                      setShowHabitHistoryModal(true);
+                    }}
+                    contentStyle={styles.circleRowContent}
                   >
-                    <Text
+                    <View style={{ flex: 1, paddingRight: 12 }}>
+                      <Text
+                        style={[
+                          styles.rowTitle,
+                          {
+                            color: isDone ? theme.textMuted : theme.text,
+                            textDecorationLine: isDone ? 'line-through' : 'none',
+                          },
+                        ]}
+                      >
+                        {isTamil && h.titleTa ? h.titleTa : h.title}
+                      </Text>
+                      <Text style={[styles.rowSubtitle, { color: theme.textMuted }]}>
+                        {h.category}, {h.currentStreak || 0} {isTamil ? 'நாள் தொடர்' : 'day streak'}
+                      </Text>
+                    </View>
+
+                    <TouchableOpacity
+                      onPress={() => toggleHabit(h.id)}
+                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                       style={[
-                        styles.priorityTagText,
+                        styles.amberRingCircle,
                         {
-                          color:
-                            todo.priority === 'urgent'
-                              ? theme.danger
-                              : todo.priority === 'high'
-                              ? theme.warning
-                              : theme.primary,
+                          borderColor: theme.primary,
+                          backgroundColor: isDone ? theme.primary : 'transparent',
                         },
                       ]}
                     >
-                      {todo.priority}
-                    </Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-            ))
-          ) : (
-            <View style={styles.emptyBox}>
-              <Text style={[styles.emptyText, { color: theme.textMuted }]}>
-                {isTamil ? 'இன்றைய பணிகள் எதுவும் இல்லை!' : 'No tasks scheduled for today.'}
-              </Text>
+                      {isDone && <Check size={16} strokeWidth={3} color="#090C12" />}
+                    </TouchableOpacity>
+                  </GlassCard>
+                );
+              })}
             </View>
-          )}
-        </GlassCard>
+          </>
+        )}
 
-        {/* FINANCIAL SUMMARY STRIP (GIVING HIGHLIGHT) */}
-        <GlassCard
-          radius={borderRadius.lg}
-          accentColor={theme.titheColor}
-          contentStyle={{ padding: spacing.md }}
-        >
-          <View style={styles.financeQuickHeader}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Wallet size={15} color={theme.titheColor} />
-              <Text style={[styles.financeQuickTitle, { color: theme.text }]}>
-                {isTamil ? 'இந்த மாத நிதி அறிக்கை' : 'Monthly Financial Pulse'}
-              </Text>
-            </View>
-            <TouchableOpacity onPress={() => navigation.navigate('Finance')}>
-              <Text style={[styles.seeAllText, { color: theme.primary }]}>
-                {isTamil ? 'விவரம் >' : 'Details >'}
+        {/* QUICK EXPENSE / STEWARDSHIP PILLS */}
+        <View style={[styles.sectionHeaderRow, { marginTop: spacing.xl }]}>
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>
+            {isTamil ? 'கணக்கு பதிவு' : 'Quick Log'}
+          </Text>
+          <TouchableOpacity onPress={() => navigation.navigate('Finance')}>
+            <Text style={[styles.seeAllText, { color: theme.textMuted }]}>
+              {currencySym}
+              {financialSummary.netBalance.toLocaleString()} ›
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.quickPillsRow}>
+          {(
+            [
+              { key: 'income', en: 'Income', ta: 'வரவு' },
+              { key: 'expense', en: 'Expense', ta: 'செலவு' },
+              { key: 'tithe', en: 'Tithe', ta: 'தசமபாகம்' },
+              { key: 'savings', en: 'Savings', ta: 'சேமிப்பு' },
+            ] as const
+          ).map((item) => (
+            <TouchableOpacity
+              key={item.key}
+              style={[
+                styles.quickPill,
+                { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder },
+              ]}
+              onPress={() => openFinanceModal(item.key)}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.quickPillText, { color: theme.text }]}>
+                {isTamil ? item.ta : item.en}
               </Text>
             </TouchableOpacity>
-          </View>
-
-          <View style={styles.financeStatsRow}>
-            <View style={styles.financeStatCol}>
-              <Text style={[styles.financeStatLabel, { color: theme.textMuted }]}>
-                {isTamil ? 'வருமானம்' : 'Income'}
-              </Text>
-              <Text style={[styles.financeStatVal, { color: theme.incomeColor }]}>
-                +{currencySym}{financialSummary.monthlyIncome.toLocaleString()}
-              </Text>
-            </View>
-
-            <View style={styles.financeStatCol}>
-              <Text style={[styles.financeStatLabel, { color: theme.textMuted }]}>
-                {isTamil ? 'தசமபாகம்' : 'Tithe'}
-              </Text>
-              <Text style={[styles.financeStatVal, { color: theme.titheColor }]}>
-                {currencySym}{financialSummary.monthlyTithes.toLocaleString()}
-              </Text>
-            </View>
-
-            <View style={styles.financeStatCol}>
-              <Text style={[styles.financeStatLabel, { color: theme.textMuted }]}>
-                {isTamil ? 'செலவு' : 'Expense'}
-              </Text>
-              <Text style={[styles.financeStatVal, { color: theme.expenseColor }]}>
-                -{currencySym}{financialSummary.monthlyExpenses.toLocaleString()}
-              </Text>
-            </View>
-
-            <View style={styles.financeStatCol}>
-              <Text style={[styles.financeStatLabel, { color: theme.textMuted }]}>
-                {isTamil ? 'இருப்பு' : 'Balance'}
-              </Text>
-              <Text style={[styles.financeStatVal, { color: theme.primary }]}>
-                {currencySym}{financialSummary.netBalance.toLocaleString()}
-              </Text>
-            </View>
-          </View>
-        </GlassCard>
+          ))}
+        </View>
       </ScrollView>
 
-      {/* Modals */}
       <PreviousVersesModal
         visible={showPreviousVersesModal}
         onClose={() => setShowPreviousVersesModal(false)}
@@ -758,340 +462,154 @@ export const HomeScreen: React.FC<{ navigation: any }> = React.memo(({ navigatio
 });
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
   scrollBody: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
+    paddingHorizontal: spacing.lg + 2,
+    paddingTop: spacing.xs,
     paddingBottom: 112,
   },
-  fastingBannerContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  activeTimerBannerContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  ringCardContent: {
-    alignItems: 'center',
-    paddingVertical: spacing.md,
-    paddingHorizontal: 4,
-  },
-  quickTileContent: {
-    alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 4,
-  },
-  fastingBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: borderRadius.md,
-    borderWidth: 1,
-    marginBottom: spacing.md,
-  },
-  fastingBannerTitle: {
+  topDateText: {
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '500',
   },
-  fastingBannerDesc: {
-    fontSize: 11,
+  bannerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: spacing.md,
+  },
+  bannerTitle: {
+    fontSize: 13.5,
+    fontWeight: '700',
+  },
+  bannerSub: {
+    fontSize: 11.5,
     marginTop: 1,
   },
-  elegantVodCard: {
-    padding: spacing.md + 2,
-    borderRadius: borderRadius.xl,
-    borderWidth: 1,
-    marginBottom: spacing.md,
-  },
-  vodTopBar: {
+  vodHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing.sm + 4,
+    marginBottom: spacing.md + 2,
   },
-  vodDateBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: borderRadius.pill,
-  },
-  vodDateText: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.2,
-  },
-  vodActionIcons: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  historyPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: borderRadius.pill,
-  },
-  historyPillText: {
-    fontSize: 10,
-    fontWeight: '700',
-  },
-  iconButton: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+  shareIconBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  vodBodyRow: {
-    flexDirection: 'row',
-    gap: spacing.sm + 2,
-    marginBottom: spacing.sm + 2,
+  heroVerseText: {
+    fontSize: 21,
+    fontWeight: '500',
+    lineHeight: 30,
+    letterSpacing: -0.3,
   },
-  vodAccentLine: {
-    width: 3.5,
-    borderRadius: 2,
-    marginTop: 2,
-    marginBottom: 2,
+  parallelVerseText: {
+    fontSize: 13.5,
+    lineHeight: 19,
+    marginTop: 14,
   },
-  primaryVerseText: {
-    fontSize: 16,
-    fontWeight: '700',
-    lineHeight: 24,
-    letterSpacing: -0.2,
-  },
-  secondaryVerseText: {
-    fontSize: 12.5,
-    fontStyle: 'italic',
-    lineHeight: 18,
-    marginTop: 4,
-  },
-  vodBottomRow: {
+  vodFooterRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing.xs,
-    marginTop: 2,
+    marginTop: 12,
   },
-  referenceBadge: {
-    paddingHorizontal: 9,
-    paddingVertical: 3.5,
-    borderRadius: borderRadius.pill,
-    borderWidth: 1,
+  referenceText: {
+    fontSize: 13,
+    fontWeight: '700',
   },
-  referenceBadgeText: {
-    fontSize: 11,
-    fontWeight: '800',
-  },
-  reflectionPill: {
-    flex: 1,
-    paddingHorizontal: 9,
-    paddingVertical: 3.5,
-    borderRadius: borderRadius.pill,
-  },
-  reflectionPillText: {
-    fontSize: 10.5,
+  archiveHint: {
+    fontSize: 11.5,
     fontWeight: '600',
+  },
+  kpiRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 4,
+    marginBottom: spacing.xl + 2,
+  },
+  kpiCol: {
+    alignItems: 'flex-start',
+  },
+  kpiValue: {
+    fontSize: 25,
+    fontWeight: '800',
+    letterSpacing: -0.6,
+  },
+  kpiLabel: {
+    fontSize: 12.5,
+    fontWeight: '500',
+    marginTop: 2,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 6,
-    marginTop: 4,
+    marginBottom: spacing.sm + 4,
   },
   sectionTitle: {
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 20,
+    fontWeight: '700',
+    letterSpacing: -0.3,
   },
   seeAllText: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 13,
+    fontWeight: '600',
   },
-  ringsContainer: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: spacing.md,
-  },
-  ringCard: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: spacing.md,
-    borderRadius: borderRadius.lg,
-    borderWidth: 1,
-  },
-  ringTitle: {
-    fontSize: 12,
-    fontWeight: '800',
-    marginTop: 6,
-  },
-  ringSub: {
-    fontSize: 10,
-    marginTop: 1,
-  },
-  quickActionsGrid: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: spacing.md,
-  },
-  quickTile: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 4,
-    borderRadius: borderRadius.md,
-    borderWidth: 1,
-  },
-  quickIconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 4,
-  },
-  quickTileLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  tasksCard: {
-    borderRadius: borderRadius.lg,
-    borderWidth: 1,
-    paddingHorizontal: spacing.md,
-    marginBottom: spacing.md,
-  },
-  taskRow: {
+  miniAddPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: borderRadius.pill,
+    borderWidth: 1,
+  },
+  miniAddText: {
+    fontSize: 11.5,
+    fontWeight: '600',
+  },
+  cardsStack: {
     gap: 10,
   },
-  taskCheck: {
-    width: 20,
-    height: 20,
-    borderRadius: 5,
+  circleRowContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: 15,
+  },
+  rowTitle: {
+    fontSize: 15.5,
+    fontWeight: '700',
+    letterSpacing: -0.2,
+  },
+  rowSubtitle: {
+    fontSize: 12.5,
+    marginTop: 3,
+  },
+  amberRingCircle: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  taskText: {
-    fontSize: 13,
-    fontWeight: '600',
+  quickPillsRow: {
+    flexDirection: 'row',
+    gap: 8,
   },
-  taskCategoryBadge: {
-    fontSize: 10,
-    fontWeight: '700',
-    marginTop: 2,
-  },
-  emptyBox: {
-    paddingVertical: spacing.lg,
+  quickPill: {
+    flex: 1,
     alignItems: 'center',
-  },
-  emptyText: {
-    fontSize: 12,
-  },
-  financeQuickCard: {
-    padding: spacing.md,
-    borderRadius: borderRadius.lg,
+    paddingVertical: 11,
+    borderRadius: borderRadius.pill,
     borderWidth: 1,
   },
-  financeQuickHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.sm,
-  },
-  financeQuickTitle: {
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  financeStatsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  financeStatCol: {
-    alignItems: 'center',
-  },
-  financeStatLabel: {
-    fontSize: 10,
-    marginBottom: 2,
-  },
-  financeStatVal: {
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  habitDashboardChartRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: spacing.md,
-    borderRadius: borderRadius.md,
-    borderWidth: 1,
-    marginTop: spacing.sm,
-    marginBottom: spacing.xs,
-  },
-  habitDashboardChartTitle: {
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  habitDashboardChartSub: {
-    fontSize: 11,
-    marginTop: 1,
-  },
-  habitStreakBadge: {
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
-  calendarMiniBtn: {
-    padding: 5,
-    borderRadius: 6,
-  },
-  activeTimerBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: borderRadius.md,
-    borderWidth: 1.5,
-    marginBottom: spacing.md,
-  },
-  timerPulseCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  activeTimerTitle: {
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  activeTimerCountdown: {
-    fontSize: 11,
+  quickPillText: {
+    fontSize: 12.5,
     fontWeight: '600',
-    marginTop: 2,
-  },
-  priorityTag: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
-  priorityTagText: {
-    fontSize: 10,
-    fontWeight: '700',
-    textTransform: 'uppercase',
   },
 });

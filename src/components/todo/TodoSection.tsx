@@ -86,19 +86,20 @@ export const TodoSection: React.FC = () => {
         />
       </GlassCard>
 
-      {/* Add Task CTA (Clean single icon) */}
+      {/* Add Task Pill CTA */}
       <TouchableOpacity
-        style={[styles.addCta, { backgroundColor: theme.primary }, theme.cardShadow]}
+        style={[styles.addCta, { backgroundColor: theme.primary, borderRadius: borderRadius.pill, height: 50 }]}
         onPress={() => setShowAddModal(true)}
+        activeOpacity={0.85}
       >
-        <Plus size={16} color="#000" />
+        <Plus size={16} color="#090C12" />
         <Text style={styles.addCtaText}>
-          {isTamil ? 'புதிய பணி சேர்க்க' : 'Add New Task'}
+          {isTamil ? 'புதிய பணி சேர்க்க' : 'Add task'}
         </Text>
       </TouchableOpacity>
 
       {/* Category Filter Tabs */}
-      <View style={[styles.filterBar, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder, borderWidth: 1 }]}>
+      <View style={[styles.filterBar, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder, borderWidth: 1, borderRadius: borderRadius.pill }]}>
         {[
           { key: 'All', labelEn: 'All', labelTa: 'அனைத்தும்' },
           { key: 'Spiritual', labelEn: 'Spiritual', labelTa: 'ஆவிக்குரியவை' },
@@ -109,13 +110,13 @@ export const TodoSection: React.FC = () => {
           return (
             <TouchableOpacity
               key={tab.key}
-              style={[styles.filterTab, isSelected && { backgroundColor: theme.primary }]}
+              style={[styles.filterTab, { borderRadius: borderRadius.pill }, isSelected && { backgroundColor: theme.pillActiveBg }]}
               onPress={() => setActiveFilter(tab.key as any)}
             >
               <Text
                 style={[
                   styles.filterTabText,
-                  { color: isSelected ? '#000' : theme.textMuted },
+                  { color: isSelected ? theme.pillActiveText : theme.textMuted },
                 ]}
               >
                 {isTamil ? tab.labelTa : tab.labelEn}
@@ -194,10 +195,9 @@ export const TodoSection: React.FC = () => {
     return (
       <GlassCard
         key={todo.id}
-        radius={borderRadius.lg}
-        accentColor={isDone ? undefined : priorityColor}
-        style={{ opacity: isDone ? 0.78 : 1 }}
-        contentStyle={{ padding: spacing.md }}
+        radius={20}
+        style={{ opacity: isDone ? 0.72 : 1 }}
+        contentStyle={{ padding: spacing.md + 2 }}
       >
         <View style={styles.todoMainRow}>
           {/* Checkbox */}
@@ -205,13 +205,17 @@ export const TodoSection: React.FC = () => {
             style={[
               styles.todoCheckbox,
               {
-                borderColor: isDone ? theme.success : priorityColor,
-                backgroundColor: isDone ? theme.success : 'transparent',
+                width: 28,
+                height: 28,
+                borderRadius: 14,
+                borderWidth: 2,
+                borderColor: theme.primary,
+                backgroundColor: isDone ? theme.primary : 'transparent',
               },
             ]}
             onPress={() => toggleTodo(todo.id)}
           >
-            {isDone && <Check size={13} color="#FFF" />}
+            {isDone && <Check size={14} strokeWidth={3} color="#090C12" />}
           </TouchableOpacity>
 
           {/* Details */}

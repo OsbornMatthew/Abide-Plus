@@ -7,18 +7,18 @@ import { HabitTrackerSection } from '../components/habits/HabitTrackerSection';
 import { spacing } from '../theme/spacing';
 
 export const HabitsScreen: React.FC = React.memo(() => {
-  const { settings } = useApp();
+  const { settings, habitStats } = useApp();
   const isTamil = settings.displayLanguage === 'ta';
+
+  const subtitleText = isTamil
+    ? `இன்று ${habitStats.completedToday} / ${habitStats.totalHabits} முடிந்தது. சிறந்த தொடர் ${habitStats.overallBestStreak} நாட்கள்.`
+    : `${habitStats.completedToday} of ${habitStats.totalHabits} done today. Best streak ${habitStats.overallBestStreak} days.`;
 
   return (
     <GlassBackdrop>
       <Header
-        title={isTamil ? 'ஆவிக்குரிய பழக்கங்கள்' : 'Spiritual Habits'}
-        subtitle={
-          isTamil
-            ? 'அன்றாட ஆவிக்குரிய ஒழுக்கங்கள் & நிலைத்தன்மை'
-            : 'Daily Disciplines & Consistency Tracker'
-        }
+        title={isTamil ? 'பழக்கங்கள்' : 'Habits'}
+        subtitle={subtitleText}
       />
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -32,8 +32,8 @@ export const HabitsScreen: React.FC = React.memo(() => {
 
 const styles = StyleSheet.create({
   scrollContent: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
+    paddingHorizontal: spacing.lg + 2,
+    paddingTop: spacing.xs,
     paddingBottom: 112,
   },
 });

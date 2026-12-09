@@ -15,21 +15,16 @@ import { GlassCard } from '../components/common/GlassCard';
 import { AddPrayerModal } from '../components/modals/AddPrayerModal';
 import { PrayerTimerModal } from '../components/modals/PrayerTimerModal';
 import { ThousandPraisesModal } from '../components/modals/ThousandPraisesModal';
-import { PrayerCategory, PrayerItem } from '../types/spiritual';
+import { PrayerItem } from '../types/spiritual';
 import {
   Heart,
-  Plus,
-  CheckCircle2,
-  Clock,
   Trash2,
   Sparkles,
   Search,
   Timer,
   Check,
   X,
-  Calendar,
   Edit2,
-  Flame,
   ChevronRight,
 } from 'lucide-react-native';
 import { spacing, borderRadius } from '../theme/spacing';
@@ -49,13 +44,16 @@ export const PrayerScreen: React.FC = React.memo(() => {
 
   const [activeTab, setActiveTab] = useState<'all' | 'active' | 'answered'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [showSearch, setShowSearch] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showThousandPraisesModal, setShowThousandPraisesModal] = useState(false);
   const [editingPrayer, setEditingPrayer] = useState<PrayerItem | null>(null);
 
-  // Testimony modal for answered prayer
   const [answeringPrayerId, setAnsweringPrayerId] = useState<string | null>(null);
   const [testimonyText, setTestimonyText] = useState('');
+
+  const activeCount = useMemo(() => prayers.filter((p) => p.status !== 'answered').length, [prayers]);
+  const answeredCount = useMemo(() => prayers.filter((p) => p.status === 'answered').length, [prayers]);
 
   const filteredPrayers = useMemo(() => {
     return prayers.filter((p) => {
@@ -83,247 +81,209 @@ export const PrayerScreen: React.FC = React.memo(() => {
     }
   };
 
-  // Distinct vibrant ACTS colors
-  const actsCategories: { letter: string; nameEn: string; nameTa: string; cat: PrayerCategory; color: string }[] = [
-    { letter: 'A', nameEn: 'Adoration', nameTa: 'துதி', cat: 'Adoration', color: '#F59E0B' },       // Amber Gold
-    { letter: 'C', nameEn: 'Confession', nameTa: 'அறிக்கை', cat: 'Confession', color: '#8B5CF6' },   // Royal Violet
-    { letter: 'T', nameEn: 'Thanksgiving', nameTa: 'நன்றி', cat: 'Thanksgiving', color: '#EC4899' },  // Cyber Rose / Hot Pink
-    { letter: 'S', nameEn: 'Supplication', nameTa: 'விண்ணப்பம்', cat: 'Supplication', color: '#06B6D4' }, // Cyan
-  ];
+  const subtitleText = isTamil
+    ? `${activeCount} செயல் ஜெபங்கள். ${answeredCount} பதில்கள்.`
+    : `${activeCount} active requests. ${answeredCount} answered.`;
 
   return (
     <GlassBackdrop>
-      <Header
-        title={isTamil ? 'ஜெப அறை' : 'Prayer War Room'}
-        subtitle={
-          isTamil
-            ? 'விண்ணப்பங்கள் • சாட்சிகள் • ஜெப நேரம்'
-            : 'Requests • Praise Wall • Secret Place'
-        }
-      />
+      <Header title={isTamil ? 'ஜெபம்' : 'Prayers'} subtitle={subtitleText} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        {/* ACTS PRAYER MODEL & SECRET PLACE TIMER CARD */}
-        <GlassCard elevated accentColor={theme.primary} style={{ marginBottom: spacing.sm }} contentStyle={{ padding: spacing.md }}>
-          <View style={styles.heroBannerTop}>
-            <View>
-              <Text style={[styles.heroBannerTitle, { color: theme.text }]}>
-                {isTamil ? 'A.C.T.S ஜெப மாதிரி' : 'A.C.T.S. Prayer Model'}
-              </Text>
-              <Text style={[styles.heroBannerDesc, { color: theme.textMuted }]}>
-                {isTamil ? 'துதி • அறிக்கை • நன்றி • விண்ணப்பம்' : 'Adoration • Confession • Thanks • Supplication'}
-              </Text>
-            </View>
-
-            <TouchableOpacity
-              style={[
-                styles.timerLaunchBtn,
-                { backgroundColor: prayerTimer.isRunning ? '#8B5CF6' : theme.primary },
-              ]}
+        {/* Quick Top Action Cards: Quiet Time Timer & 1000 Praises */}
+        <View style={styles.topCardsRow}>
+          <View style={{ flex: 1 }}>
+            <GlassCard
+              radius={20}
+              accentColor={prayerTimer.isRunning ? theme.primary : undefined}
               onPress={() => setShowPrayerTimerModal(true)}
-              activeOpacity={0.8}
+              contentStyle={styles.quickFeatureCard}
             >
-              <Timer size={14} color={prayerTimer.isRunning ? '#FFF' : '#000'} />
-              <Text style={[styles.timerLaunchBtnText, { color: prayerTimer.isRunning ? '#FFF' : '#000' }]}>
+              <View style={styles.quickFeatureTop}>
+                <Timer size={16} color={theme.primary} />
+                <ChevronRight size={14} color={theme.textMuted} />
+              </View>
+              <Text style={[styles.quickFeatureTitle, { color: theme.text }]}>
                 {prayerTimer.isRunning
-                  ? `${Math.floor(prayerTimer.secondsLeft / 60)}:${(prayerTimer.secondsLeft % 60).toString().padStart(2, '0')}`
+                  ? `${Math.floor(prayerTimer.secondsLeft / 60)}:${(prayerTimer.secondsLeft % 60)
+                      .toString()
+                      .padStart(2, '0')}`
                   : isTamil
                   ? 'ஜெப நேரம்'
-                  : 'Timer'}
+                  : 'Prayer timer'}
               </Text>
-            </TouchableOpacity>
+              <Text style={[styles.quickFeatureSub, { color: theme.textMuted }]}>
+                {isTamil ? 'அமைதி நேரம்' : 'Secret place'}
+              </Text>
+            </GlassCard>
           </View>
 
-          {/* 4 Distinct ACTS badges */}
-          <View style={styles.actsBadgesRow}>
-            {actsCategories.map((item) => (
-              <View
-                key={item.letter}
-                style={[
-                  styles.actsPill,
-                  {
-                    backgroundColor: item.color + '18',
-                    borderColor: item.color,
-                  },
-                ]}
-              >
-                <Text style={[styles.actsLetter, { color: item.color }]}>{item.letter}</Text>
-                <Text style={[styles.actsName, { color: item.color }]}>
-                  {isTamil ? item.nameTa : item.nameEn}
-                </Text>
-              </View>
-            ))}
-          </View>
-        </GlassCard>
-
-        {/* 1000 PRAISES DEVOTIONAL CARD */}
-        <GlassCard
-          accentColor="#F59E0B"
-          onPress={() => setShowThousandPraisesModal(true)}
-          activeOpacity={0.85}
-          style={{ marginBottom: spacing.md }}
-          contentStyle={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: spacing.md }}
-        >
-          <View style={[styles.praisesIconCircle, { backgroundColor: '#F59E0B20', borderColor: '#F59E0B50' }]}>
-            <Flame size={20} color="#F59E0B" />
-          </View>
           <View style={{ flex: 1 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text style={[styles.praisesBannerTitle, { color: theme.text }]}>
-                {isTamil ? '1000 ஸ்தோத்திர பலிகள்' : '1000 Praises (Tamil)'}
-              </Text>
-              <View style={[styles.praisesCountPill, { backgroundColor: theme.primary + '25' }]}>
-                <Text style={[styles.praisesCountText, { color: theme.primary }]}>1000</Text>
+            <GlassCard
+              radius={20}
+              onPress={() => setShowThousandPraisesModal(true)}
+              contentStyle={styles.quickFeatureCard}
+            >
+              <View style={styles.quickFeatureTop}>
+                <Sparkles size={16} color={theme.primary} />
+                <ChevronRight size={14} color={theme.textMuted} />
               </View>
-            </View>
-            <Text style={[styles.praisesBannerDesc, { color: theme.textMuted }]}>
-              {isTamil
-                ? 'துதிகளின் மத்தியில் வாசம் செய்யும் தேவனைத் துதிப்போம்'
-                : '1000 One-line Praises to the Almighty God'}
-            </Text>
+              <Text style={[styles.quickFeatureTitle, { color: theme.text }]}>
+                {isTamil ? '1000 ஸ்தோத்திரம்' : '1000 Praises'}
+              </Text>
+              <Text style={[styles.quickFeatureSub, { color: theme.textMuted }]}>
+                {isTamil ? 'தமிழ் துதிகள்' : 'Tamil devotion'}
+              </Text>
+            </GlassCard>
           </View>
-          <ChevronRight size={16} color={theme.textMuted} />
-        </GlassCard>
+        </View>
 
-        {/* STATUS TABS */}
-        <View style={[styles.tabBar, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder, borderWidth: 1 }]}>
-          {(['all', 'active', 'answered'] as const).map((tabKey) => {
-            const isSelected = activeTab === tabKey;
-            return (
-              <TouchableOpacity
-                key={tabKey}
-                style={[
-                  styles.tabBtn,
-                  isSelected && { backgroundColor: theme.primary },
-                ]}
-                onPress={() => setActiveTab(tabKey)}
-              >
-                <Text
+        {/* Filter Pills + Search Toggle */}
+        <View style={styles.filterRow}>
+          <View style={styles.pillsGroup}>
+            {(['all', 'active', 'answered'] as const).map((tabKey) => {
+              const isSelected = activeTab === tabKey;
+              return (
+                <TouchableOpacity
+                  key={tabKey}
                   style={[
-                    styles.tabBtnText,
-                    { color: isSelected ? '#000' : theme.textMuted },
+                    styles.filterPill,
+                    {
+                      backgroundColor: isSelected ? theme.pillActiveBg : theme.glassSurface,
+                      borderColor: isSelected ? theme.pillActiveBg : theme.glassBorder,
+                    },
                   ]}
+                  onPress={() => setActiveTab(tabKey)}
                 >
-                  {tabKey === 'all'
-                    ? isTamil
-                      ? 'அனைத்தும்'
-                      : 'All'
-                    : tabKey === 'active'
-                    ? isTamil
-                      ? 'செயலில்'
-                      : 'Active'
-                    : isTamil
-                    ? 'பதில் கிடைத்தது'
-                    : 'Answered'}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+                  <Text
+                    style={[
+                      styles.filterPillText,
+                      { color: isSelected ? theme.pillActiveText : theme.textLight },
+                    ]}
+                  >
+                    {tabKey === 'all'
+                      ? isTamil
+                        ? 'அனைத்தும்'
+                        : 'All'
+                      : tabKey === 'active'
+                      ? isTamil
+                        ? 'செயலில்'
+                        : 'Active'
+                      : isTamil
+                      ? 'பதில்'
+                      : 'Answered'}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          <TouchableOpacity
+            style={[
+              styles.searchToggleBtn,
+              {
+                backgroundColor: showSearch ? theme.pillActiveBg : theme.glassSurface,
+                borderColor: showSearch ? theme.pillActiveBg : theme.glassBorder,
+              },
+            ]}
+            onPress={() => {
+              setShowSearch(!showSearch);
+              if (showSearch) setSearchQuery('');
+            }}
+          >
+            {showSearch ? (
+              <X size={15} color={theme.pillActiveText} />
+            ) : (
+              <Search size={15} color={theme.textLight} />
+            )}
+          </TouchableOpacity>
         </View>
 
-        {/* SEARCH BAR */}
-        <View style={[styles.searchBar, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }, theme.cardShadow]}>
-          <Search size={15} color={theme.textMuted} />
-          <TextInput
-            style={[styles.searchInput, { color: theme.text }]}
-            placeholder={
-              isTamil
-                ? 'ஜெபங்களை அல்லது பிரிவுகளைத் தேடுக...'
-                : 'Search prayer requests or category...'
-            }
-            placeholderTextColor={theme.textMuted}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-          />
-        </View>
+        {showSearch && (
+          <View
+            style={[
+              styles.searchBar,
+              { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder },
+            ]}
+          >
+            <Search size={15} color={theme.textMuted} />
+            <TextInput
+              style={[styles.searchInput, { color: theme.text }]}
+              placeholder={isTamil ? 'ஜெபங்களைத் தேடுக...' : 'Search prayers...'}
+              placeholderTextColor={theme.textMuted}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              autoFocus
+            />
+          </View>
+        )}
 
-        {/* ADD PRAYER CTA */}
-        <TouchableOpacity
-          style={[styles.addPrayerCta, { backgroundColor: theme.primary }, theme.cardShadow]}
-          onPress={() => setShowAddModal(true)}
-          activeOpacity={0.85}
-        >
-          <Plus size={16} color="#000" />
-          <Text style={styles.addPrayerCtaText}>
-            {isTamil ? 'புதிய ஜெப விண்ணப்பம்' : 'Add Prayer Request'}
-          </Text>
-        </TouchableOpacity>
-
-        {/* PRAYERS LIST WITH CREATION DATES */}
+        {/* Prayers Stack */}
         <View style={styles.prayersList}>
           {filteredPrayers.length > 0 ? (
             filteredPrayers.map((prayer) => {
-              const formattedDate = new Date(prayer.createdAt).toLocaleDateString(isTamil ? 'ta-IN' : 'en-US', {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-              });
-              const ansDate = prayer.answeredDate
-                ? new Date(prayer.answeredDate).toLocaleDateString(isTamil ? 'ta-IN' : 'en-US', {
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric',
-                  })
-                : '';
+              const isAnswered = prayer.status === 'answered';
+              const formattedDate = new Date(prayer.createdAt).toLocaleDateString(
+                isTamil ? 'ta-IN' : 'en-US',
+                { day: 'numeric', month: 'short' }
+              );
 
               return (
                 <GlassCard
                   key={prayer.id}
-                  radius={borderRadius.lg}
-                  accentColor={
-                    prayer.status === 'answered'
-                      ? theme.success
-                      : prayer.priority === 'Urgent'
-                      ? theme.danger
-                      : undefined
-                  }
-                  contentStyle={{ padding: spacing.md }}
+                  radius={20}
+                  accentColor={isAnswered ? theme.primary : undefined}
+                  contentStyle={styles.prayerCardContent}
                 >
-                  <View style={styles.prayerCardHeader}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <View style={[styles.categoryTag, { backgroundColor: theme.cardAlt }]}>
-                        <Text style={[styles.categoryTagText, { color: theme.primary }]}>
-                          {prayer.category}
-                        </Text>
-                      </View>
-
-                      {/* Prayer Creation Date */}
-                      <View style={styles.dateBadge}>
-                        <Calendar size={11} color={theme.textMuted} />
-                        <Text style={[styles.dateText, { color: theme.textMuted }]}>{formattedDate}</Text>
-                      </View>
+                  <View style={styles.prayerTopRow}>
+                    <View style={{ flex: 1, paddingRight: 10 }}>
+                      <Text
+                        style={[
+                          styles.prayerTitle,
+                          { color: theme.text },
+                        ]}
+                      >
+                        {prayer.title}
+                      </Text>
+                      <Text style={[styles.prayerMeta, { color: theme.textMuted }]}>
+                        {prayer.category} · {formattedDate}
+                        {prayer.priority && prayer.priority !== 'Normal' ? ` · ${prayer.priority}` : ''}
+                      </Text>
                     </View>
 
-                    <View style={styles.headerRightControls}>
-                      {prayer.priority && prayer.priority !== 'Normal' && (
-                        <View
-                          style={[
-                            styles.priorityBadge,
-                            { backgroundColor: prayer.priority === 'Urgent' ? theme.danger : theme.warning },
-                          ]}
-                        >
-                          <Text style={styles.priorityBadgeText}>{prayer.priority}</Text>
-                        </View>
-                      )}
+                    <View style={styles.rightActions}>
                       <TouchableOpacity
-                        style={styles.iconActionBtn}
                         onPress={() => {
                           setEditingPrayer(prayer);
                           setShowAddModal(true);
                         }}
+                        hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
                       >
-                        <Edit2 size={14} color={theme.primary} />
+                        <Edit2 size={13} color={theme.textMuted} />
                       </TouchableOpacity>
                       <TouchableOpacity
-                        style={styles.iconActionBtn}
                         onPress={() => deletePrayer(prayer.id)}
+                        hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
                       >
-                        <Trash2 size={14} color={theme.textMuted} />
+                        <Trash2 size={13} color={theme.textMuted} />
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={[
+                          styles.amberRingCircle,
+                          {
+                            borderColor: theme.primary,
+                            backgroundColor: isAnswered ? theme.primary : 'transparent',
+                          },
+                        ]}
+                        onPress={() => !isAnswered && handleOpenAnswerModal(prayer.id)}
+                        disabled={isAnswered}
+                      >
+                        {isAnswered && <Check size={16} strokeWidth={3} color="#090C12" />}
                       </TouchableOpacity>
                     </View>
                   </View>
 
-                  <Text style={[styles.prayerTitle, { color: theme.text }]}>{prayer.title}</Text>
                   {prayer.details ? (
                     <Text style={[styles.prayerDetails, { color: theme.textMuted }]}>
                       {prayer.details}
@@ -331,72 +291,74 @@ export const PrayerScreen: React.FC = React.memo(() => {
                   ) : null}
 
                   {prayer.linkedVerse ? (
-                    <View style={[styles.verseBox, { backgroundColor: theme.cardAlt }]}>
-                      <Text style={[styles.verseBoxText, { color: theme.primary }]}>
-                        📖 {prayer.linkedVerse}
-                      </Text>
-                    </View>
+                    <Text style={[styles.linkedVerse, { color: theme.primary }]}>
+                      {prayer.linkedVerse}
+                    </Text>
                   ) : null}
 
-                  {/* If Answered: Testimony and Answer Date */}
-                  {prayer.status === 'answered' && (
-                    <View style={[styles.testimonyBox, { backgroundColor: theme.success + '15', borderColor: theme.success }]}>
-                      <Sparkles size={15} color={theme.success} />
-                      <View style={{ flex: 1 }}>
-                        <Text style={[styles.testimonyTitle, { color: theme.success }]}>
-                          {isTamil ? 'சாட்சி' : 'Testimony'} ({ansDate}):
-                        </Text>
-                        <Text style={[styles.testimonyText, { color: theme.text }]}>
-                          {prayer.testimony || 'God answered this prayer faithfully.'}
-                        </Text>
-                      </View>
-                    </View>
-                  )}
-
-                  {/* Mark Answered Button (for active prayers) */}
-                  {prayer.status !== 'answered' && (
-                    <TouchableOpacity
-                      style={[styles.markAnsweredBtn, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder }]}
-                      onPress={() => handleOpenAnswerModal(prayer.id)}
-                    >
-                      <CheckCircle2 size={15} color={theme.success} />
-                      <Text style={[styles.markAnsweredBtnText, { color: theme.success }]}>
-                        {isTamil ? 'பதில் கிடைத்தது (சாட்சி பதிவு)' : 'Mark as Answered'}
+                  {isAnswered && (
+                    <View style={[styles.testimonyBox, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder }]}>
+                      <Text style={[styles.testimonyText, { color: theme.textLight }]}>
+                        {prayer.testimony || (isTamil ? 'தேவன் இந்த ஜெபத்திற்கு பதில் அளித்தார்.' : 'Answered prayer.')}
                       </Text>
-                    </TouchableOpacity>
+                    </View>
                   )}
                 </GlassCard>
               );
             })
           ) : (
-            <View style={styles.emptyCard}>
-              <Heart size={32} color={theme.textMuted} />
+            <GlassCard radius={20} contentStyle={styles.emptyCard}>
+              <Heart size={28} color={theme.primary} />
               <Text style={[styles.emptyText, { color: theme.textMuted }]}>
-                {isTamil ? 'ஜெபங்கள் எதுவும் இல்லை' : 'No prayer items found.'}
+                {isTamil ? 'ஜெப விண்ணப்பங்கள் எதுவும் இல்லை' : 'No prayer requests yet.'}
               </Text>
-            </View>
+            </GlassCard>
           )}
         </View>
+
+        {/* Big Amber Pill CTA (Screenshot 3 style) */}
+        <TouchableOpacity
+          style={[styles.addPrayerPillBtn, { backgroundColor: theme.primary }]}
+          onPress={() => {
+            setEditingPrayer(null);
+            setShowAddModal(true);
+          }}
+          activeOpacity={0.85}
+        >
+          <Text style={styles.addPrayerPillText}>
+            {isTamil ? 'புதிய ஜெபம் சேர்க்க' : 'Add prayer'}
+          </Text>
+        </TouchableOpacity>
       </ScrollView>
 
       {/* Testimony Modal */}
-      <Modal visible={!!answeringPrayerId} animationType="fade" transparent onRequestClose={() => setAnsweringPrayerId(null)}>
+      <Modal
+        visible={!!answeringPrayerId}
+        animationType="fade"
+        transparent
+        onRequestClose={() => setAnsweringPrayerId(null)}
+      >
         <View style={[styles.modalBackdrop, { backgroundColor: theme.modalBackdrop }]}>
-          <View style={[styles.modalBox, { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder }]}>
+          <View
+            style={[
+              styles.modalBox,
+              { backgroundColor: theme.glassSurfaceStrong, borderColor: theme.glassBorder },
+            ]}
+          >
             <View style={styles.modalHeader}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Sparkles size={18} color={theme.success} />
-                <Text style={[styles.modalTitle, { color: theme.text }]}>
-                  {isTamil ? 'தேவனின் சாட்சி பதிவு' : 'Record Praise Testimony'}
-                </Text>
-              </View>
+              <Text style={[styles.modalTitle, { color: theme.text }]}>
+                {isTamil ? 'தேவனின் சாட்சி பதிவு' : 'Record Testimony'}
+              </Text>
               <TouchableOpacity onPress={() => setAnsweringPrayerId(null)}>
                 <X size={16} color={theme.textMuted} />
               </TouchableOpacity>
             </View>
 
             <TextInput
-              style={[styles.modalTextArea, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder, color: theme.text }]}
+              style={[
+                styles.modalTextArea,
+                { backgroundColor: theme.glassInner, borderColor: theme.glassBorder, color: theme.text },
+              ]}
               placeholder={isTamil ? 'சாட்சியை எழுதவும்...' : 'Describe how God answered...'}
               placeholderTextColor={theme.textMuted}
               multiline
@@ -405,17 +367,18 @@ export const PrayerScreen: React.FC = React.memo(() => {
               onChangeText={setTestimonyText}
             />
 
-            <TouchableOpacity style={[styles.saveTestimonyBtn, { backgroundColor: theme.success }]} onPress={handleConfirmAnswered}>
-              <Check size={16} color="#FFF" />
+            <TouchableOpacity
+              style={[styles.saveTestimonyBtn, { backgroundColor: theme.primary }]}
+              onPress={handleConfirmAnswered}
+            >
               <Text style={styles.saveTestimonyBtnText}>
-                {isTamil ? 'சாட்சியைச் சேமிக்க' : 'Save to Praise Wall'}
+                {isTamil ? 'சாட்சியைச் சேமிக்க' : 'Save Testimony'}
               </Text>
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
 
-      {/* Modals */}
       <AddPrayerModal
         visible={showAddModal}
         initialPrayer={editingPrayer}
@@ -431,300 +394,190 @@ export const PrayerScreen: React.FC = React.memo(() => {
 });
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
   scrollContent: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
+    paddingHorizontal: spacing.lg + 2,
+    paddingTop: spacing.xs,
     paddingBottom: 112,
   },
-  heroBanner: {
-    padding: spacing.md,
-    borderRadius: borderRadius.xl,
-    borderWidth: 1,
-    marginBottom: spacing.sm,
-  },
-  praisesBanner: {
-    padding: spacing.md,
-    borderRadius: borderRadius.xl,
-    borderWidth: 1,
-    marginBottom: spacing.md,
+  topCardsRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
+    gap: 10,
+    marginBottom: spacing.md,
   },
-  praisesIconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+  quickFeatureCard: {
+    padding: spacing.md + 2,
   },
-  praisesBannerTitle: {
-    fontSize: 14,
-    fontWeight: '800',
-  },
-  praisesCountPill: {
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    borderRadius: 8,
-  },
-  praisesCountText: {
-    fontSize: 10,
-    fontWeight: '900',
-  },
-  praisesBannerDesc: {
-    fontSize: 11,
-    marginTop: 2,
-  },
-  heroBannerTop: {
+  quickFeatureTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  quickFeatureTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  quickFeatureSub: {
+    fontSize: 12,
+    marginTop: 2,
+  },
+  filterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
     marginBottom: spacing.md,
   },
-  heroBannerTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-  },
-  heroBannerDesc: {
-    fontSize: 11,
-    marginTop: 1,
-  },
-  timerLaunchBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: borderRadius.pill,
-  },
-  timerLaunchBtnText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: '#000',
-  },
-  actsBadgesRow: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  actsPill: {
+  pillsGroup: {
     flex: 1,
     flexDirection: 'row',
+    gap: 8,
+  },
+  filterPill: {
+    flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    paddingVertical: 5,
-    borderRadius: borderRadius.md,
+    paddingVertical: 9,
+    borderRadius: borderRadius.pill,
     borderWidth: 1,
   },
-  actsLetter: {
-    fontSize: 11,
-    fontWeight: '900',
+  filterPillText: {
+    fontSize: 12.5,
+    fontWeight: '600',
   },
-  actsName: {
-    fontSize: 10,
-    fontWeight: '700',
-  },
-  tabBar: {
-    flexDirection: 'row',
-    borderRadius: borderRadius.md,
-    padding: 3,
-    marginBottom: spacing.md,
-  },
-  tabBtn: {
-    flex: 1,
-    flexDirection: 'row',
+  searchToggleBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 5,
-    paddingVertical: 7,
-    borderRadius: borderRadius.sm,
-  },
-  tabBtnText: {
-    fontSize: 11,
-    fontWeight: '700',
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
-    paddingVertical: 8,
-    borderRadius: borderRadius.md,
+    paddingVertical: 10,
+    borderRadius: borderRadius.pill,
     borderWidth: 1,
     gap: 8,
     marginBottom: spacing.md,
   },
   searchInput: {
     flex: 1,
-    fontSize: 13,
-  },
-  addPrayerCta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 11,
-    borderRadius: borderRadius.md,
-    gap: 6,
-    marginBottom: spacing.md,
-  },
-  addPrayerCtaText: {
-    color: '#000',
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: 13.5,
   },
   prayersList: {
     gap: 10,
   },
-  prayerCard: {
-    padding: spacing.md,
-    borderRadius: borderRadius.lg,
-    borderWidth: 1,
+  prayerCardContent: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: 15,
   },
-  prayerCardHeader: {
+  prayerTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 6,
-  },
-  categoryTag: {
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: borderRadius.sm,
-  },
-  categoryTagText: {
-    fontSize: 10,
-    fontWeight: '700',
-  },
-  dateBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-  },
-  dateText: {
-    fontSize: 10,
-    fontWeight: '600',
-  },
-  headerRightControls: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  iconActionBtn: {
-    padding: 4,
-    borderRadius: 4,
-  },
-  priorityBadge: {
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    borderRadius: 3,
-  },
-  priorityBadgeText: {
-    color: '#FFF',
-    fontSize: 9,
-    fontWeight: '800',
   },
   prayerTitle: {
-    fontSize: 14,
+    fontSize: 15.5,
     fontWeight: '700',
-    marginBottom: 3,
+    letterSpacing: -0.2,
   },
-  prayerDetails: {
-    fontSize: 12,
-    lineHeight: 18,
-    marginBottom: 4,
+  prayerMeta: {
+    fontSize: 12.5,
+    marginTop: 3,
   },
-  verseBox: {
-    padding: 6,
-    borderRadius: borderRadius.sm,
-    marginBottom: 6,
-  },
-  verseBoxText: {
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  testimonyBox: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 6,
-    padding: spacing.sm,
-    borderRadius: borderRadius.md,
-    borderWidth: 1,
-    marginTop: 4,
-  },
-  testimonyTitle: {
-    fontSize: 11,
-    fontWeight: '800',
-  },
-  testimonyText: {
-    fontSize: 12,
-    lineHeight: 16,
-  },
-  markAnsweredBtn: {
+  rightActions: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
+  },
+  amberRingCircle: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 2,
+    alignItems: 'center',
     justifyContent: 'center',
-    gap: 5,
-    paddingVertical: 7,
-    borderRadius: borderRadius.md,
-    borderWidth: 1,
+  },
+  prayerDetails: {
+    fontSize: 13,
+    lineHeight: 19,
+    marginTop: 8,
+  },
+  linkedVerse: {
+    fontSize: 12,
+    fontWeight: '600',
     marginTop: 6,
   },
-  markAnsweredBtnText: {
-    fontSize: 11,
-    fontWeight: '700',
+  testimonyBox: {
+    marginTop: 10,
+    padding: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  testimonyText: {
+    fontSize: 12.5,
+    lineHeight: 18,
   },
   emptyCard: {
     paddingVertical: spacing.xl,
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
   emptyText: {
-    fontSize: 12,
+    fontSize: 13,
+  },
+  addPrayerPillBtn: {
+    marginTop: spacing.lg,
+    height: 54,
+    borderRadius: borderRadius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  addPrayerPillText: {
+    color: '#090C12',
+    fontSize: 15.5,
+    fontWeight: '700',
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.7)',
     justifyContent: 'center',
     padding: spacing.lg,
   },
   modalBox: {
     padding: spacing.lg,
-    borderRadius: borderRadius.xl,
+    borderRadius: 24,
     borderWidth: 1,
   },
   modalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 8,
+    marginBottom: 12,
   },
   modalTitle: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '800',
   },
   modalTextArea: {
     borderWidth: 1,
     borderRadius: borderRadius.md,
     padding: spacing.md,
-    fontSize: 13,
-    minHeight: 80,
+    fontSize: 13.5,
+    minHeight: 88,
     textAlignVertical: 'top',
     marginBottom: spacing.md,
   },
   saveTestimonyBtn: {
-    flexDirection: 'row',
+    height: 48,
+    borderRadius: borderRadius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 11,
-    borderRadius: borderRadius.md,
   },
   saveTestimonyBtnText: {
-    color: '#FFF',
-    fontSize: 13,
+    color: '#090C12',
+    fontSize: 14.5,
     fontWeight: '800',
   },
 });

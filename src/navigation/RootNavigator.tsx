@@ -5,7 +5,6 @@ import { NavigationContainer, useNavigationContainerRef } from '@react-navigatio
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 
-// Screens
 import { HomeScreen } from '../screens/HomeScreen';
 import { BibleScreen } from '../screens/BibleScreen';
 import { PrayerScreen } from '../screens/PrayerScreen';
@@ -14,22 +13,20 @@ import { HabitsScreen } from '../screens/HabitsScreen';
 import { MoreScreen } from '../screens/MoreScreen';
 import { AuthScreen } from '../screens/AuthScreen';
 
-// Icons
 import {
   Compass,
   BookOpen,
   Heart,
   Wallet,
   Zap,
-  Flame,
+  LayoutGrid,
 } from 'lucide-react-native';
 
 const Tab = createBottomTabNavigator();
 
 export const RootNavigator: React.FC = () => {
-  const { theme, settings, habitStats, bibleProgress, user } = useApp();
+  const { theme, user } = useApp();
   const insets = useSafeAreaInsets();
-  const isTamil = settings.displayLanguage === 'ta';
   const navigationRef = useNavigationContainerRef<any>();
   const currentRouteNameRef = useRef<string>('Home');
 
@@ -83,12 +80,29 @@ export const RootNavigator: React.FC = () => {
   const webGlassTabStyle: any =
     Platform.OS === 'web'
       ? {
-          backdropFilter: 'blur(22px)',
-          WebkitBackdropFilter: 'blur(22px)',
+          backdropFilter: 'blur(24px)',
+          WebkitBackdropFilter: 'blur(24px)',
         }
       : {};
 
-  const bottomOffset = Math.max(insets.bottom, 10);
+  const bottomOffset = Math.max(insets.bottom, 12);
+
+  const renderTabIcon = (IconComponent: any, focused: boolean) => (
+    <View
+      style={[
+        styles.iconBubble,
+        focused && {
+          backgroundColor: theme.primary,
+        },
+      ]}
+    >
+      <IconComponent
+        size={20}
+        strokeWidth={focused ? 2.2 : 1.8}
+        color={focused ? '#090C12' : theme.tabBarInactive}
+      />
+    </View>
+  );
 
   return (
     <NavigationContainer
@@ -104,12 +118,14 @@ export const RootNavigator: React.FC = () => {
       }}
     >
       <Tab.Navigator
+        id={undefined}
         screenOptions={{
           headerShown: false,
           animation: 'none',
           lazy: true,
           freezeOnBlur: true,
           tabBarHideOnKeyboard: true,
+          tabBarShowLabel: false,
           sceneStyle: {
             backgroundColor: theme.background,
           },
@@ -121,26 +137,27 @@ export const RootNavigator: React.FC = () => {
                 android_ripple={null}
                 style={({ pressed }) => [
                   props.style,
-                  { opacity: pressed ? 0.65 : 1 },
+                  styles.tabButton,
+                  { opacity: pressed ? 0.7 : 1 },
                 ]}
               />
             );
           },
           tabBarStyle: {
             position: 'absolute',
-            left: 12,
-            right: 12,
+            left: 16,
+            right: 16,
             bottom: bottomOffset,
-            height: 66,
-            paddingTop: 8,
-            paddingBottom: 8,
-            paddingHorizontal: 4,
-            borderRadius: 24,
+            height: 64,
+            paddingTop: 0,
+            paddingBottom: 0,
+            paddingHorizontal: 8,
+            borderRadius: 999,
             backgroundColor: theme.glassTabBar,
             borderTopWidth: 1,
             borderWidth: 1,
             borderColor: theme.glassTabBarBorder,
-            borderTopColor: theme.glassBorderTop,
+            borderTopColor: theme.glassTabBarBorder,
             shadowColor: theme.isDark ? '#000000' : '#0F172A',
             shadowOffset: { width: 0, height: 10 },
             shadowOpacity: theme.isDark ? 0.45 : 0.12,
@@ -148,158 +165,48 @@ export const RootNavigator: React.FC = () => {
             elevation: 10,
             ...webGlassTabStyle,
           },
-          tabBarActiveTintColor: theme.tabBarActive,
-          tabBarInactiveTintColor: theme.tabBarInactive,
-          tabBarLabelStyle: {
-            fontSize: 10,
-            fontWeight: '700',
-            marginTop: 2,
-          },
         }}
       >
         <Tab.Screen
           name="Home"
           component={HomeScreen}
           options={{
-            tabBarLabel: isTamil ? 'பயணம்' : 'Journey',
-            tabBarIcon: ({ color, focused }) => (
-              <View
-                style={[
-                  styles.iconWrapper,
-                  focused && {
-                    backgroundColor: theme.primary + '24',
-                    borderColor: theme.primary + '55',
-                    borderWidth: 1,
-                  },
-                ]}
-              >
-                <Compass size={19} color={color} />
-              </View>
-            ),
+            tabBarIcon: ({ focused }) => renderTabIcon(Compass, focused),
           }}
         />
-
         <Tab.Screen
           name="Bible"
           component={BibleScreen}
           options={{
-            tabBarLabel: isTamil ? 'வேதாகமம்' : 'Bible',
-            tabBarBadge: (bibleProgress?.totalPercentage || 0) > 0 ? `${bibleProgress.totalPercentage}%` : undefined,
-            tabBarBadgeStyle: {
-              backgroundColor: theme.primary,
-              color: '#000',
-              fontSize: 9,
-              fontWeight: '800',
-            },
-            tabBarIcon: ({ color, focused }) => (
-              <View
-                style={[
-                  styles.iconWrapper,
-                  focused && {
-                    backgroundColor: theme.primary + '24',
-                    borderColor: theme.primary + '55',
-                    borderWidth: 1,
-                  },
-                ]}
-              >
-                <BookOpen size={19} color={color} />
-              </View>
-            ),
+            tabBarIcon: ({ focused }) => renderTabIcon(BookOpen, focused),
           }}
         />
-
         <Tab.Screen
           name="Prayer"
           component={PrayerScreen}
           options={{
-            tabBarLabel: isTamil ? 'ஜெபம்' : 'Prayers',
-            tabBarIcon: ({ color, focused }) => (
-              <View
-                style={[
-                  styles.iconWrapper,
-                  focused && {
-                    backgroundColor: theme.primary + '24',
-                    borderColor: theme.primary + '55',
-                    borderWidth: 1,
-                  },
-                ]}
-              >
-                <Heart size={19} color={color} />
-              </View>
-            ),
+            tabBarIcon: ({ focused }) => renderTabIcon(Heart, focused),
           }}
         />
-
         <Tab.Screen
           name="Finance"
           component={FinanceScreen}
           options={{
-            tabBarLabel: isTamil ? 'செலவுகள்' : 'Expenses',
-            tabBarIcon: ({ color, focused }) => (
-              <View
-                style={[
-                  styles.iconWrapper,
-                  focused && {
-                    backgroundColor: theme.primary + '24',
-                    borderColor: theme.primary + '55',
-                    borderWidth: 1,
-                  },
-                ]}
-              >
-                <Wallet size={19} color={color} />
-              </View>
-            ),
+            tabBarIcon: ({ focused }) => renderTabIcon(Wallet, focused),
           }}
         />
-
         <Tab.Screen
           name="Habits"
           component={HabitsScreen}
           options={{
-            tabBarLabel: isTamil ? 'பழக்கங்கள்' : 'Habits',
-            tabBarBadge: habitStats.completedToday > 0 ? `${habitStats.completedToday}/${habitStats.totalHabits}` : undefined,
-            tabBarBadgeStyle: {
-              backgroundColor: '#8B5CF6',
-              color: '#FFF',
-              fontSize: 9,
-              fontWeight: '800',
-            },
-            tabBarIcon: ({ color, focused }) => (
-              <View
-                style={[
-                  styles.iconWrapper,
-                  focused && {
-                    backgroundColor: '#8B5CF628',
-                    borderColor: '#8B5CF660',
-                    borderWidth: 1,
-                  },
-                ]}
-              >
-                <Zap size={19} color={focused ? '#A78BFA' : color} />
-              </View>
-            ),
+            tabBarIcon: ({ focused }) => renderTabIcon(Zap, focused),
           }}
         />
-
         <Tab.Screen
           name="More"
           component={MoreScreen}
           options={{
-            tabBarLabel: isTamil ? 'கூடுதல்' : 'More',
-            tabBarIcon: ({ color, focused }) => (
-              <View
-                style={[
-                  styles.iconWrapper,
-                  focused && {
-                    backgroundColor: theme.primary + '24',
-                    borderColor: theme.primary + '55',
-                    borderWidth: 1,
-                  },
-                ]}
-              >
-                <Flame size={19} color={color} />
-              </View>
-            ),
+            tabBarIcon: ({ focused }) => renderTabIcon(LayoutGrid, focused),
           }}
         />
       </Tab.Navigator>
@@ -308,10 +215,16 @@ export const RootNavigator: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  iconWrapper: {
-    width: 36,
-    height: 28,
-    borderRadius: 12,
+  tabButton: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 64,
+  },
+  iconBubble: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     alignItems: 'center',
     justifyContent: 'center',
   },

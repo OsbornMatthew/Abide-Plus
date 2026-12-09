@@ -456,11 +456,11 @@ export const MoreScreen: React.FC = React.memo(() => {
   return (
     <GlassBackdrop>
       <Header
-        title={isTamil ? 'ஆவிக்குரிய கருவிகள்' : 'Spiritual Tools'}
+        title={isTamil ? 'கருவிகள்' : 'Tools'}
         subtitle={
           isTamil
-            ? 'பணிகள் • உபவாசம் • சக்கரம் • பிரசங்கம் • மனனம் • அமைப்பு'
-            : 'To-Do • Fasting • Wheel • Sermons • Memory • Settings'
+            ? 'பணிகள் · உபவாசம் · சக்கரம் · பிரசங்கம் · மனனம் · அமைப்புகள்'
+            : 'Tasks · Fasting · Wheel · Sermons · Memory · Settings'
         }
       />
 
@@ -487,21 +487,21 @@ export const MoreScreen: React.FC = React.memo(() => {
                 style={[
                   styles.sectionTabPill,
                   {
-                    backgroundColor: isSelected ? theme.primary : theme.glassSurface,
-                    borderColor: isSelected ? theme.primary : theme.glassBorder,
+                    backgroundColor: isSelected ? theme.pillActiveBg : theme.glassSurface,
+                    borderColor: isSelected ? theme.pillActiveBg : theme.glassBorder,
                   },
                 ]}
                 onPress={() => setActiveSection(tab.key as any)}
                 activeOpacity={0.8}
               >
-                <Icon size={14} color={isSelected ? '#000' : theme.textMuted} />
+                <Icon size={14} color={isSelected ? theme.pillActiveText : theme.textMuted} />
                 <Text
                   style={[
                     styles.sectionTabText,
                     {
-                      color: isSelected ? '#000' : theme.text,
+                      color: isSelected ? theme.pillActiveText : theme.textLight,
                       fontFamily: isTamil ? typography.tamilFont : typography.fontFamily,
-                      fontWeight: isSelected ? '800' : '600',
+                      fontWeight: isSelected ? '700' : '600',
                     },
                   ]}
                 >
@@ -1690,9 +1690,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 10,
-    borderRadius: borderRadius.md,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: 12,
+    borderRadius: borderRadius.pill,
     marginTop: 6,
   },
   startFastActionText: {

@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Defs, RadialGradient, Stop, Circle } from 'react-native-svg';
+import Svg, { Defs, RadialGradient, Stop, Ellipse } from 'react-native-svg';
 import { useApp } from '../../context/AppContext';
 
 interface GlassBackdropProps {
@@ -10,8 +10,8 @@ interface GlassBackdropProps {
 }
 
 /**
- * Full-screen atmospheric gradient + radial ambient glow mesh that gives
- * translucent glass cards authentic depth and refraction in Dark & Light UI.
+ * Deep obsidian/pearl atmospheric canvas with a warm amber-gold top-center
+ * sunrise glow that refracts smoothly through smoked glass surfaces.
  */
 export const GlassBackdrop: React.FC<GlassBackdropProps> = ({ children, style }) => {
   const { theme } = useApp();
@@ -20,35 +20,30 @@ export const GlassBackdrop: React.FC<GlassBackdropProps> = ({ children, style })
     <View style={[styles.root, { backgroundColor: theme.background }, style]}>
       <LinearGradient
         colors={theme.backgroundGradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 0.55 }}
         style={StyleSheet.absoluteFillObject}
       />
 
-      {/* Ambient luminous orbs rendered with smooth SVG radial gradients */}
+      {/* Warm golden top-center radial aura */}
       <View pointerEvents="none" style={StyleSheet.absoluteFillObject}>
         <Svg width="100%" height="100%" style={StyleSheet.absoluteFillObject}>
           <Defs>
-            <RadialGradient id="orbGold" cx="50%" cy="50%" r="50%">
-              <Stop offset="0%" stopColor={theme.primary} stopOpacity={theme.isDark ? 0.22 : 0.20} />
-              <Stop offset="55%" stopColor={theme.primary} stopOpacity={theme.isDark ? 0.06 : 0.05} />
-              <Stop offset="100%" stopColor={theme.primary} stopOpacity={0} />
-            </RadialGradient>
-            <RadialGradient id="orbPurple" cx="50%" cy="50%" r="50%">
-              <Stop offset="0%" stopColor={theme.accentPurple} stopOpacity={theme.isDark ? 0.22 : 0.14} />
-              <Stop offset="55%" stopColor={theme.accentPurple} stopOpacity={theme.isDark ? 0.06 : 0.04} />
-              <Stop offset="100%" stopColor={theme.accentPurple} stopOpacity={0} />
-            </RadialGradient>
-            <RadialGradient id="orbCyan" cx="50%" cy="50%" r="50%">
-              <Stop offset="0%" stopColor={theme.accentCyan} stopOpacity={theme.isDark ? 0.16 : 0.14} />
-              <Stop offset="55%" stopColor={theme.accentCyan} stopOpacity={theme.isDark ? 0.04 : 0.04} />
-              <Stop offset="100%" stopColor={theme.accentCyan} stopOpacity={0} />
+            <RadialGradient id="topAmberAura" cx="50%" cy="0%" rx="65%" ry="38%">
+              <Stop
+                offset="0%"
+                stopColor={theme.primary}
+                stopOpacity={theme.isDark ? 0.52 : 0.36}
+              />
+              <Stop
+                offset="45%"
+                stopColor={theme.primaryDark}
+                stopOpacity={theme.isDark ? 0.18 : 0.12}
+              />
+              <Stop offset="100%" stopColor={theme.background} stopOpacity={0} />
             </RadialGradient>
           </Defs>
-
-          <Circle cx="12%" cy="10%" r="220" fill="url(#orbGold)" />
-          <Circle cx="90%" cy="28%" r="240" fill="url(#orbPurple)" />
-          <Circle cx="22%" cy="84%" r="250" fill="url(#orbCyan)" />
+          <Ellipse cx="50%" cy="2%" rx="78%" ry="34%" fill="url(#topAmberAura)" />
         </Svg>
       </View>
 

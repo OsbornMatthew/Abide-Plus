@@ -24,18 +24,18 @@ interface GlassCardProps {
 }
 
 /**
- * Frosted glassmorphism container with translucent surface, diagonal specular sheen,
- * crisp luminous border, and web backdrop blur support.
+ * Smoked frosted glass card with subtle gradient sheen, 1px luminous border,
+ * and optional top warm amber/accent wash.
  */
 export const GlassCard: React.FC<GlassCardProps> = ({
   children,
   style,
   contentStyle,
   onPress,
-  activeOpacity = 0.82,
+  activeOpacity = 0.84,
   accentColor,
   elevated = false,
-  radius = borderRadius.xl,
+  radius = 20,
   noPadding = false,
 }) => {
   const { theme } = useApp();
@@ -43,13 +43,13 @@ export const GlassCard: React.FC<GlassCardProps> = ({
   const webBlurStyle: any =
     Platform.OS === 'web'
       ? {
-          backdropFilter: 'blur(18px)',
-          WebkitBackdropFilter: 'blur(18px)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
         }
       : {};
 
   const surfaceColor = elevated ? theme.glassSurfaceStrong : theme.glassSurface;
-  const borderColor = accentColor ? `${accentColor}48` : theme.glassBorder;
+  const borderColor = accentColor ? `${accentColor}40` : theme.glassBorder;
 
   const inner = (
     <View
@@ -68,31 +68,19 @@ export const GlassCard: React.FC<GlassCardProps> = ({
       <LinearGradient
         pointerEvents="none"
         colors={[theme.glassSheenStart, theme.glassSheenEnd]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
         style={[StyleSheet.absoluteFillObject, { borderRadius: radius }]}
       />
       {accentColor ? (
         <LinearGradient
           pointerEvents="none"
-          colors={[`${accentColor}22`, 'transparent']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0.7 }}
+          colors={[`${accentColor}26`, 'transparent']}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 0.65 }}
           style={[StyleSheet.absoluteFillObject, { borderRadius: radius }]}
         />
       ) : null}
-      {/* Crisp top specular highlight line */}
-      <View
-        pointerEvents="none"
-        style={[
-          styles.topSpecular,
-          {
-            backgroundColor: accentColor ? `${accentColor}55` : theme.glassBorderTop,
-            borderTopLeftRadius: radius,
-            borderTopRightRadius: radius,
-          },
-        ]}
-      />
       <View style={[!noPadding && styles.contentPadding, contentStyle]}>{children}</View>
     </View>
   );
@@ -113,14 +101,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: 'hidden',
     position: 'relative',
-  },
-  topSpecular: {
-    position: 'absolute',
-    top: 0,
-    left: 16,
-    right: 16,
-    height: 1,
-    opacity: 0.65,
   },
   contentPadding: {
     padding: 16,
