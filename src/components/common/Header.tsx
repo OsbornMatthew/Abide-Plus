@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Modal, Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle } from 'react-native-svg';
 import { useApp } from '../../context/AppContext';
 import { AuthScreen } from '../../screens/AuthScreen';
 import { AccountDetailsModal } from '../modals/AccountDetailsModal';
@@ -29,6 +30,29 @@ export const Header: React.FC<HeaderProps> = ({
   const [showAccountModal, setShowAccountModal] = useState(false);
   const profilePhotoUri = user ? user.photoURL : settings.profilePhotoUri;
 
+  const renderLangChip = (label: string, active: boolean) => (
+    <View style={styles.langSegmentChip} collapsable={false}>
+      {active && (
+        <Svg
+          width={24}
+          height={24}
+          style={StyleSheet.absoluteFillObject}
+          pointerEvents="none"
+        >
+          <Circle cx={12} cy={12} r={12} fill={theme.primary} />
+        </Svg>
+      )}
+      <Text
+        style={[
+          styles.langSegmentText,
+          { color: active ? '#090A0E' : theme.textMuted },
+        ]}
+      >
+        {label}
+      </Text>
+    </View>
+  );
+
   const utilityControls = (
     <View style={styles.rightActions}>
       {showLanguageToggle && (
@@ -43,36 +67,8 @@ export const Header: React.FC<HeaderProps> = ({
           onPress={toggleLanguage}
           activeOpacity={0.8}
         >
-          <View
-            style={[
-              styles.langSegmentChip,
-              !isTamil && { backgroundColor: theme.primary },
-            ]}
-          >
-            <Text
-              style={[
-                styles.langSegmentText,
-                { color: !isTamil ? '#090A0E' : theme.textMuted },
-              ]}
-            >
-              E
-            </Text>
-          </View>
-          <View
-            style={[
-              styles.langSegmentChip,
-              isTamil && { backgroundColor: theme.primary },
-            ]}
-          >
-            <Text
-              style={[
-                styles.langSegmentText,
-                { color: isTamil ? '#090A0E' : theme.textMuted },
-              ]}
-            >
-              த
-            </Text>
-          </View>
+          {renderLangChip('E', !isTamil)}
+          {renderLangChip('த', isTamil)}
         </TouchableOpacity>
       )}
 
@@ -205,6 +201,8 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
+    overflow: 'hidden',
+    position: 'relative',
     alignItems: 'center',
     justifyContent: 'center',
   },

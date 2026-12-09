@@ -219,7 +219,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
             styles.welcomeContainer,
             {
               paddingTop: Math.max(insets.top, 20) + 12,
-              paddingBottom: Math.max(insets.bottom, 24) + 34,
+              paddingBottom: Math.max(insets.bottom, 20) + 18,
             },
           ]}
         >
@@ -228,36 +228,38 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
           </View>
 
           <View style={styles.welcomeBottomBlock}>
-            <View style={styles.welcomePillsRow}>
-              {[
-                isTamil ? 'வேதம்' : 'Word',
-                isTamil ? 'ஜெபம்' : 'Prayer',
-                isTamil ? 'காரியஸ்தம்' : 'Stewardship',
-              ].map((label) => (
-                <View
-                  key={label}
-                  style={[
-                    styles.welcomePill,
-                    { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder },
-                  ]}
-                >
-                  <Text style={[styles.welcomePillText, { color: theme.textLight }]}>{label}</Text>
-                </View>
-              ))}
+            <View style={styles.welcomeCopyWrap}>
+              <View style={styles.welcomePillsRow}>
+                {[
+                  isTamil ? 'வேதம்' : 'Word',
+                  isTamil ? 'ஜெபம்' : 'Prayer',
+                  isTamil ? 'காரியஸ்தம்' : 'Stewardship',
+                ].map((label) => (
+                  <View
+                    key={label}
+                    style={[
+                      styles.welcomePill,
+                      { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder },
+                    ]}
+                  >
+                    <Text style={[styles.welcomePillText, { color: theme.textLight }]}>{label}</Text>
+                  </View>
+                ))}
+              </View>
+
+              <Text style={[styles.welcomeHeadlineLight, { color: theme.text }]}>
+                {isTamil ? 'தேவனோடு உங்கள் நடை' : 'Your walk with\nGod'}
+              </Text>
+              <Text style={[styles.welcomeHeadlineBold, { color: theme.text }]}>
+                {isTamil ? 'இங்கே தொடங்குகிறது' : 'starts here'}
+              </Text>
+
+              <Text style={[styles.welcomeSub, { color: theme.textMuted }]}>
+                {isTamil
+                  ? 'ஒரு நாளுக்கு ஒரு படியாக, நோக்கத்துடன் வாசியுங்கள், ஜெபியுங்கள், கொடுங்கள்.'
+                  : 'Read, pray and give with purpose, one day at a time.'}
+              </Text>
             </View>
-
-            <Text style={[styles.welcomeHeadlineLight, { color: theme.text }]}>
-              {isTamil ? 'தேவனோடு உங்கள் நடை' : 'Your walk with\nGod'}
-            </Text>
-            <Text style={[styles.welcomeHeadlineBold, { color: theme.text }]}>
-              {isTamil ? 'இங்கே தொடங்குகிறது' : 'starts here'}
-            </Text>
-
-            <Text style={[styles.welcomeSub, { color: theme.textMuted }]}>
-              {isTamil
-                ? 'ஒரு நாளுக்கு ஒரு படியாக, நோக்கத்துடன் வாசியுங்கள், ஜெபியுங்கள், கொடுங்கள்.'
-                : 'Read, pray and give with purpose, one day at a time.'}
-            </Text>
 
             {/* Interactive Slide Track: "Begin with Christ" */}
             <View
@@ -628,7 +630,9 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 420,
     alignSelf: 'center',
-    marginBottom: 8,
+  },
+  welcomeCopyWrap: {
+    marginBottom: 30,
   },
   welcomePillsRow: {
     flexDirection: 'row',
@@ -664,7 +668,6 @@ const styles = StyleSheet.create({
   welcomeSub: {
     fontSize: 15,
     lineHeight: 22,
-    marginBottom: 24,
   },
   slideTrack: {
     height: THUMB_SIZE + TRACK_PADDING * 2,
