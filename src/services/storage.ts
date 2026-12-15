@@ -16,6 +16,7 @@ export interface AppSettings {
   verseReminderEnabled?: boolean;
   bibleReminderEnabled?: boolean;
   taskReminderEnabled?: boolean;
+  journeyReminderEnabled?: boolean;
   userName: string;
   profilePhotoUri?: string;
 }
@@ -30,11 +31,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   verseReminderEnabled: true,
   bibleReminderEnabled: true,
   taskReminderEnabled: true,
+  journeyReminderEnabled: true,
   userName: 'Faithful Servant',
 };
-
-import { DEFAULT_DECISION_WHEELS } from '../data/defaultWheels';
-import { DecisionWheel, DecisionResult } from '../types/decision';
 
 const STORAGE_KEYS = {
   SETTINGS: '@abide_settings',
@@ -51,8 +50,6 @@ const STORAGE_KEYS = {
   TODOS: '@abide_todos',
   READ_HISTORY: '@abide_read_history',
   HABITS: '@abide_habits',
-  DECISION_WHEELS: '@abide_decision_wheels',
-  DECISION_RESULTS: '@abide_decision_results',
 };
 
 // Clean helper to scope keys by user ID to guarantee 100% data isolation
@@ -346,61 +343,9 @@ export const StorageService = {
     await AsyncStorage.setItem(key, JSON.stringify(habits));
   },
 
-  // Decision Wheels Storage
-  async getDecisionWheels(userId?: string): Promise<DecisionWheel[]> {
-    try {
-      const key = getUserKey(STORAGE_KEYS.DECISION_WHEELS, userId);
-      let data = await AsyncStorage.getItem(key);
-      if (!data && userId) {
-        data = await AsyncStorage.getItem(STORAGE_KEYS.DECISION_WHEELS);
-        if (data) {
-          await AsyncStorage.setItem(key, data);
-        }
-      }
-      if (data) {
-        const parsed = JSON.parse(data);
-        if (Array.isArray(parsed)) return parsed;
-      }
-      return [];
-    } catch {
-      return [];
-    }
-  },
-
-  async saveDecisionWheels(wheels: DecisionWheel[], userId?: string): Promise<void> {
-    const key = getUserKey(STORAGE_KEYS.DECISION_WHEELS, userId);
-    await AsyncStorage.setItem(key, JSON.stringify(wheels));
-  },
-
-  // Decision History Results Storage
-  async getDecisionResults(userId?: string): Promise<DecisionResult[]> {
-    try {
-      const key = getUserKey(STORAGE_KEYS.DECISION_RESULTS, userId);
-      let data = await AsyncStorage.getItem(key);
-      if (!data && userId) {
-        data = await AsyncStorage.getItem(STORAGE_KEYS.DECISION_RESULTS);
-        if (data) {
-          await AsyncStorage.setItem(key, data);
-        }
-      }
-      if (data) {
-        const parsed = JSON.parse(data);
-        if (Array.isArray(parsed)) return parsed;
-      }
-      return [];
-    } catch {
-      return [];
-    }
-  },
-
-  async saveDecisionResults(results: DecisionResult[], userId?: string): Promise<void> {
-    const key = getUserKey(STORAGE_KEYS.DECISION_RESULTS, userId);
-    await AsyncStorage.setItem(key, JSON.stringify(results));
-  },
-
   // Export full backup as JSON
   async exportFullBackup(userId?: string): Promise<string> {
-    const [settings, books, plans, verseNotes, prayers, txs, todos, sermons, memoryVerses, fasts, habits, decisionWheels, decisionResults] = await Promise.all([
+    const [settings, books, plans, verseNotes, prayers, txs, todos, sermons, memoryVerses, fasts, habits] = await Promise.all([
       this.getSettings(),
       this.getBibleBooks(userId),
       this.getReadingPlans(userId),
@@ -412,8 +357,6 @@ export const StorageService = {
       this.getMemoryVerses(userId),
       this.getFastingRecords(userId),
       this.getHabits(userId),
-      this.getDecisionWheels(userId),
-      this.getDecisionResults(userId),
     ]);
 
     const backup = {
@@ -432,8 +375,6 @@ export const StorageService = {
         memoryVerses,
         fasts,
         habits,
-        decisionWheels,
-        decisionResults,
       },
     };
     return JSON.stringify(backup, null, 2);
@@ -444,7 +385,7 @@ export const StorageService = {
     try {
       const parsed = JSON.parse(jsonString);
       if (!parsed.data) return false;
-      const { settings, books, plans, verseNotes, prayers, txs, todos, sermons, memoryVerses, fasts, habits, decisionWheels, decisionResults } = parsed.data;
+      const { settings, books, plans, verseNotes, prayers, txs, todos, sermons, memoryVerses, fasts, habits } = parsed.data;
       if (settings) await this.saveSettings(settings);
       if (books) await this.saveBibleBooks(books, userId);
       if (plans) await this.saveReadingPlans(plans, userId);
@@ -456,8 +397,6 @@ export const StorageService = {
       if (memoryVerses) await this.saveMemoryVerses(memoryVerses, userId);
       if (fasts) await this.saveFastingRecords(fasts, userId);
       if (habits) await this.saveHabits(habits, userId);
-      if (decisionWheels) await this.saveDecisionWheels(decisionWheels, userId);
-      if (decisionResults) await this.saveDecisionResults(decisionResults, userId);
       return true;
     } catch {
       return false;

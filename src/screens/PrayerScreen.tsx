@@ -173,11 +173,11 @@ export const PrayerScreen: React.FC = React.memo(() => {
               <Text style={[styles.quickFeatureTitle, { color: theme.text }]}>
                 {prayerTimer.isRunning
                   ? `${Math.floor(prayerTimer.secondsLeft / 60)}:${(prayerTimer.secondsLeft % 60)
-                      .toString()
-                      .padStart(2, '0')}`
+                    .toString()
+                    .padStart(2, '0')}`
                   : isTamil
-                  ? 'ஜெப நேரம்'
-                  : 'Prayer timer'}
+                    ? 'ஜெப நேரம்'
+                    : 'Prayer timer'}
               </Text>
               <Text style={[styles.quickFeatureSub, { color: theme.textMuted }]}>
                 {isTamil ? 'அமைதி நேரம்' : 'Quiet sanctuary'}
@@ -235,12 +235,12 @@ export const PrayerScreen: React.FC = React.memo(() => {
                         ? 'அனைத்தும்'
                         : 'All'
                       : tabKey === 'active'
-                      ? isTamil
-                        ? 'செயலில்'
-                        : 'Active'
-                      : isTamil
-                      ? 'பதில்'
-                      : 'Answered'}
+                        ? isTamil
+                          ? 'செயலில்'
+                          : 'Active'
+                        : isTamil
+                          ? 'பதில்'
+                          : 'Answered'}
                   </Text>
                 </TouchableOpacity>
               );

@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
-import { DAILY_VERSES } from '../data/dailyVerses';
+import { getVerseForDate as getSharedVerseForDate } from '../data/dailyVerses';
 import { VerseOfTheDay } from '../types/spiritual';
 
 export const DAILY_QUIET_TIME_CHANNEL_ID = 'daily-quiet-time';
@@ -16,12 +16,7 @@ if (Platform.OS === 'android') {
 }
 
 export const getVerseForDate = (date: Date = new Date()): VerseOfTheDay => {
-  const start = new Date(date.getFullYear(), 0, 0);
-  const diff = date.getTime() - start.getTime();
-  const oneDay = 1000 * 60 * 60 * 24;
-  const dayOfYear = Math.floor(diff / oneDay);
-  const idx = Math.abs(dayOfYear) % DAILY_VERSES.length;
-  return DAILY_VERSES[idx] || DAILY_VERSES[0];
+  return getSharedVerseForDate(date);
 };
 
 export const parseReminderTime = (timeStr?: string): { hour: number; minute: number } => {
@@ -41,20 +36,18 @@ export const formatReminderTime12h = (timeStr?: string): string => {
   return `${hour12}:${String(minute).padStart(2, '0')} ${period}`;
 };
 
-const shiftHourMinute = (hour: number, minute: number, offsetMinutes: number) => {
-  const total = ((hour * 60 + minute + offsetMinutes) % 1440 + 1440) % 1440;
-  return {
-    hour: Math.floor(total / 60),
-    minute: total % 60,
-  };
+const dateAtOffsetMinutes = (baseDay: Date, hour: number, minute: number, offsetMinutes: number): Date => {
+  const d = new Date(baseDay.getFullYear(), baseDay.getMonth(), baseDay.getDate(), hour, minute, 0, 0);
+  d.setMinutes(d.getMinutes() + offsetMinutes);
+  return d;
 };
 
 export const configureAndroidNotificationChannel = async (): Promise<void> => {
   if (Platform.OS !== 'android') return;
 
   await Notifications.setNotificationChannelAsync(DAILY_QUIET_TIME_CHANNEL_ID, {
-    name: 'Abide+ Morning Reminders',
-    description: 'Daily Verse, Bible Reading, and Morning Tasks reminders from Abide+',
+    name: 'Abide+ Daily Reminders',
+    description: 'Daily Verse, Bible Reading, Today’s Tasks, and Bible Reading Journey reminders from Abide+',
     importance: Notifications.AndroidImportance.HIGH,
     vibrationPattern: [0, 220, 120, 220],
     lightColor: '#D4823A',
@@ -99,42 +92,70 @@ const buildVerseCopy = (language: 'en' | 'ta', verse: VerseOfTheDay) => {
     };
   }
   return {
-    title: `Abide+ • Verse of the Day (${verse.referenceEn})`,
+    title: `Abide+ • Daily Bible Verse (${verse.referenceEn})`,
     body: `"${verse.textEn}"`,
   };
 };
 
-const buildBibleReadingCopy = (language: 'en' | 'ta') => {
+const buildBibleReadingCopy = (language: 'en' | 'ta', pct: number, readCount: number, total: number) => {
   if (language === 'ta') {
     return {
-      title: 'Abide+ • காலை வேதாகம வாசிப்பு',
-      body: 'உங்கள் இன்றைய வேதாகம அதிகாரங்களை வாசித்து தேவ வார்த்தையில் நிலைத்திருங்கள்.',
+      title: 'Abide+ • வேதாகம வாசிப்பு நேரம்',
+      body: `இன்றைய வேதாகம அதிகாரங்களை வாசியுங்கள் (${pct}% · ${readCount}/${total} அதிகாரங்கள்).`,
     };
   }
   return {
-    title: 'Abide+ • Daily Bible Reading',
-    body: 'Take a quiet moment to read your daily Scripture chapters and meditate in God’s Word.',
+    title: 'Abide+ • Time to Read the Bible',
+    body: `Spend a quiet moment in Scripture today (${pct}% · ${readCount}/${total} chapters read).`,
   };
 };
 
-const buildTasksCopy = (language: 'en' | 'ta') => {
+const buildTodaysTasksCopy = (language: 'en' | 'ta', pendingCount: number) => {
   if (language === 'ta') {
     return {
-      title: 'Abide+ • இன்றைய பணிகள் & ஜெபம்',
-      body: 'இன்றைய ஆவிக்குரிய பணிகள், ஜெபம் மற்றும் பழக்கங்களை நோக்கத்துடன் தொடங்குங்கள்.',
+      title: 'Abide+ • இன்றைய பணிகள்',
+      body:
+        pendingCount > 0
+          ? `இன்று உங்களுக்கு ${pendingCount} நிலுவைப் பணிகள் உள்ளன. ஜெபத்தோடு ஒவ்வொன்றாய் முடியுங்கள்.`
+          : 'இன்றைய ஆவிக்குரிய பணிகள் மற்றும் பழக்கங்களைச் சரிபார்க்கவும்.',
     };
   }
   return {
-    title: 'Abide+ • Morning Tasks & Disciplines',
-    body: 'Start your day with purpose — check your daily tasks, prayer focus, and habits.',
+    title: 'Abide+ • Today’s Tasks',
+    body:
+      pendingCount > 0
+        ? `You have ${pendingCount} task${pendingCount === 1 ? '' : 's'} lined up for today. Step forward with purpose!`
+        : 'Check today’s tasks, habits, and prayer focus to stay grounded today.',
+  };
+};
+
+const buildJourneyNudgeCopy = (
+  language: 'en' | 'ta',
+  pct: number,
+  readCount: number,
+  pendingCount: number
+) => {
+  if (language === 'ta') {
+    return {
+      title: 'Abide+ • வேதாகம வாசிப்பு பயணம் & இன்றைய பணிகள்',
+      body: `நீங்கள் இன்று இன்னும் Abide+ திறக்கவில்லை. உங்கள் வேதாகம வாசிப்பு பயணம் (${pct}% · ${readCount} அதிகாரங்கள்) மற்றும் ${pendingCount} இன்றைய பணிகள் காத்திருக்கின்றன.`,
+    };
+  }
+  return {
+    title: 'Abide+ • Bible Reading Journey & Today’s Tasks',
+    body: `Check in on your Bible reading journey (${pct}% · ${readCount} chapters) and ${pendingCount > 0 ? `${pendingCount} today’s tasks` : 'today’s tasks'} when you have a moment.`,
   };
 };
 
 /**
- * Schedules clean morning Android repeating local notifications:
- * 1. Daily Verse at HH:mm
- * 2. Bible Reading at HH:mm + 2 min
- * 3. Morning Tasks at HH:mm + 5 min
+ * Schedules a smart, multi-stage Android notification flow:
+ * 1. Morning Daily Bible Verse at HH:mm (exact verse for each calendar day over 7 days)
+ * 2. Morning Bible Reading prompt at HH:mm + 15m
+ * 3. Later morning Today's Tasks reminder at HH:mm + 45m
+ * 4. Smart Bible Reading Journey & Today's Tasks 3-hour reminders:
+ *    - When the user comes into the app today, TODAY's 3-hour nudges are cleared ("came to the app = ok").
+ *    - Future unvisited days schedule 3-hour reminders (+3h, +6h, +9h, +12h before 21:30)
+ *      about their Bible Reading Journey & Today's Tasks, automatically cleared once they open the app that day.
  */
 export const syncDailyQuietTimeNotification = async ({
   enabled,
@@ -143,6 +164,11 @@ export const syncDailyQuietTimeNotification = async ({
   verseEnabled = true,
   bibleEnabled = true,
   taskEnabled = true,
+  journeyEnabled = true,
+  biblePercentage = 0,
+  readChaptersCount = 0,
+  totalChapters = 1189,
+  pendingTasksCount = 0,
   askPermissionIfNeeded = false,
 }: {
   enabled: boolean;
@@ -151,6 +177,11 @@ export const syncDailyQuietTimeNotification = async ({
   verseEnabled?: boolean;
   bibleEnabled?: boolean;
   taskEnabled?: boolean;
+  journeyEnabled?: boolean;
+  biblePercentage?: number;
+  readChaptersCount?: number;
+  totalChapters?: number;
+  pendingTasksCount?: number;
   askPermissionIfNeeded?: boolean;
 }): Promise<{ scheduled: boolean; permissionGranted: boolean }> => {
   if (Platform.OS !== 'android') {
@@ -159,9 +190,10 @@ export const syncDailyQuietTimeNotification = async ({
 
   try {
     await configureAndroidNotificationChannel();
+    // Always cancel previous schedule so Today's 3-hour nudges clear the moment the user visits the app
     await Notifications.cancelAllScheduledNotificationsAsync();
 
-    const anyEnabled = enabled && (verseEnabled || bibleEnabled || taskEnabled);
+    const anyEnabled = enabled && (verseEnabled || bibleEnabled || taskEnabled || journeyEnabled);
     if (!anyEnabled) {
       const status = await getAndroidNotificationPermissionStatus();
       return { scheduled: false, permissionGranted: status === 'granted' };
@@ -180,69 +212,72 @@ export const syncDailyQuietTimeNotification = async ({
     }
 
     const { hour, minute } = parseReminderTime(time);
-
     const now = new Date();
-    const nextTriggerDate = new Date(now);
-    nextTriggerDate.setHours(hour, minute, 0, 0);
-    if (nextTriggerDate.getTime() <= now.getTime()) {
-      nextTriggerDate.setDate(nextTriggerDate.getDate() + 1);
-    }
+    const nowMs = now.getTime();
 
-    if (verseEnabled) {
-      const verse = getVerseForDate(nextTriggerDate);
-      const copy = buildVerseCopy(language, verse);
+    const scheduleAtDate = async (
+      date: Date,
+      title: string,
+      body: string,
+      data: Record<string, string>
+    ) => {
+      if (date.getTime() <= nowMs + 5000) return;
       await Notifications.scheduleNotificationAsync({
-        content: {
-          title: copy.title,
-          body: copy.body,
-          sound: 'default',
-          data: { screen: 'Home', type: 'daily_verse' },
-        },
+        content: { title, body, sound: 'default', data },
         trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DAILY,
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
           channelId: DAILY_QUIET_TIME_CHANNEL_ID,
-          hour,
-          minute,
+          date,
         },
       });
-    }
+    };
 
-    if (bibleEnabled) {
-      const bibleTime = shiftHourMinute(hour, minute, 2);
-      const copy = buildBibleReadingCopy(language);
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: copy.title,
-          body: copy.body,
-          sound: 'default',
-          data: { screen: 'Bible', type: 'daily_bible_reading' },
-        },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DAILY,
-          channelId: DAILY_QUIET_TIME_CHANNEL_ID,
-          hour: bibleTime.hour,
-          minute: bibleTime.minute,
-        },
-      });
-    }
+    // Schedule exact daily morning flow across upcoming 7 days (Day 0 = today, Days 1..6 = upcoming days)
+    for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
+      const targetDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset);
 
-    if (taskEnabled) {
-      const taskTime = shiftHourMinute(hour, minute, 5);
-      const copy = buildTasksCopy(language);
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: copy.title,
-          body: copy.body,
-          sound: 'default',
-          data: { screen: 'More', type: 'daily_tasks' },
-        },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DAILY,
-          channelId: DAILY_QUIET_TIME_CHANNEL_ID,
-          hour: taskTime.hour,
-          minute: taskTime.minute,
-        },
-      });
+      if (verseEnabled) {
+        const verseDate = dateAtOffsetMinutes(targetDay, hour, minute, 0);
+        const verse = getVerseForDate(targetDay);
+        const copy = buildVerseCopy(language, verse);
+        await scheduleAtDate(verseDate, copy.title, copy.body, { screen: 'Home', type: 'daily_verse' });
+      }
+
+      if (bibleEnabled) {
+        const bibleDate = dateAtOffsetMinutes(targetDay, hour, minute, 15);
+        const copy = buildBibleReadingCopy(language, biblePercentage, readChaptersCount, totalChapters);
+        await scheduleAtDate(bibleDate, copy.title, copy.body, { screen: 'Bible', type: 'daily_bible_reading' });
+      }
+
+      if (taskEnabled) {
+        const taskDate = dateAtOffsetMinutes(targetDay, hour, minute, 45);
+        const copy = buildTodaysTasksCopy(language, pendingTasksCount);
+        await scheduleAtDate(taskDate, copy.title, copy.body, { screen: 'More', type: 'todays_tasks' });
+      }
+
+      // Smart 3-hour Bible Reading Journey & Today's Tasks reminders ONLY on future unvisited days (dayOffset >= 1).
+      // Since the user has already entered the app today (dayOffset === 0), we skip today's 3-hour follow-ups.
+      if (journeyEnabled && dayOffset >= 1 && dayOffset <= 2) {
+        const nudgeCopy = buildJourneyNudgeCopy(
+          language,
+          biblePercentage,
+          readChaptersCount,
+          pendingTasksCount
+        );
+        for (const offsetHours of [3, 6, 9, 12]) {
+          const nudgeDate = dateAtOffsetMinutes(targetDay, hour, minute, offsetHours * 60);
+          // Stay within same calendar day before 21:30
+          if (
+            nudgeDate.getDate() === targetDay.getDate() &&
+            (nudgeDate.getHours() < 21 || (nudgeDate.getHours() === 21 && nudgeDate.getMinutes() <= 30))
+          ) {
+            await scheduleAtDate(nudgeDate, nudgeCopy.title, nudgeCopy.body, {
+              screen: 'Bible',
+              type: 'journey_3h_nudge',
+            });
+          }
+        }
+      }
     }
 
     return { scheduled: true, permissionGranted: true };
@@ -279,7 +314,7 @@ export const sendTestQuietTimeNotification = async (language: 'en' | 'ta'): Prom
 
     return true;
   } catch (err) {
-    console.warn('Failed to send test notification:', err);
+    console.warn('Failed to schedule test notification:', err);
     return false;
   }
 };

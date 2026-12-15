@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -12,7 +12,7 @@ import { useBackNavigation } from '../../context/BackNavigationContext';
 import { GlassCard } from '../common/GlassCard';
 import { ProgressRing } from '../common/ProgressRing';
 import { AddTodoModal } from '../modals/AddTodoModal';
-import { TodoTask } from '../../types/todo';
+import { TodoTask, TaskCategory } from '../../types/todo';
 import {
   CheckSquare,
   Plus,
@@ -22,6 +22,9 @@ import {
   Sparkles,
   Check,
   Search,
+  Edit2,
+  ListPlus,
+  X,
 } from 'lucide-react-native';
 import { spacing, borderRadius } from '../../theme/spacing';
 
@@ -32,6 +35,8 @@ export const TodoSection: React.FC = React.memo(() => {
     theme,
     settings,
     todos,
+    addTodo,
+    updateTodo,
     toggleTodo,
     deleteTodo,
     toggleSubtask,
@@ -42,17 +47,23 @@ export const TodoSection: React.FC = React.memo(() => {
 
   const [activeFilter, setActiveFilter] = useState<'All' | 'Spiritual' | 'Ministry' | 'Personal'>('All');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingTodo, setEditingTodo] = useState<TodoTask | null>(null);
   const [expandedTodoIds, setExpandedTodoIds] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState('');
+  const [showSearch, setShowSearch] = useState(false);
+  const [quickTaskTitle, setQuickTaskTitle] = useState('');
+  const [inlineStepDrafts, setInlineStepDrafts] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (!isFocused) return;
     return registerBackHandler(() => {
       if (showAddModal) {
         setShowAddModal(false);
+        setEditingTodo(null);
         return true;
       }
-      if (searchQuery.trim()) {
+      if (showSearch || searchQuery.trim()) {
+        setShowSearch(false);
         setSearchQuery('');
         return true;
       }
@@ -62,46 +73,103 @@ export const TodoSection: React.FC = React.memo(() => {
       }
       return false;
     });
-  }, [isFocused, registerBackHandler, showAddModal, searchQuery, activeFilter]);
+  }, [isFocused, registerBackHandler, showAddModal, showSearch, searchQuery, activeFilter]);
 
   const toggleExpand = (id: string) => {
-    const next = new Set(expandedTodoIds);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setExpandedTodoIds(next);
+    setExpandedTodoIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   };
 
-  const filteredTodos = todos.filter((t) => {
-    if (activeFilter === 'Spiritual' && !(t.category === 'Spiritual' || t.category === 'Bible Reading' || t.category === 'Prayer Target')) return false;
-    if (activeFilter === 'Ministry' && !(t.category === 'Ministry' || t.category === 'Tithe & Giving')) return false;
-    if (activeFilter === 'Personal' && !(t.category === 'Personal' || t.category === 'Work' || t.category === 'Family' || t.category === 'Health')) return false;
+  const handleQuickAddTask = async () => {
+    const clean = quickTaskTitle.trim();
+    if (!clean) return;
+    const category: TaskCategory =
+      activeFilter === 'Ministry'
+        ? 'Ministry'
+        : activeFilter === 'Personal'
+          ? 'Personal'
+          : 'Spiritual';
 
-    if (!searchQuery.trim()) return true;
-    const q = searchQuery.toLowerCase();
-    return t.title.toLowerCase().includes(q) || (t.description && t.description.toLowerCase().includes(q));
-  });
+    await addTodo({
+      title: clean,
+      category,
+      priority: 'medium',
+      dueDate: new Date().toISOString().split('T')[0],
+      isCompleted: false,
+      isDailyRoutine: false,
+      subTasks: [],
+    });
+    setQuickTaskTitle('');
+  };
 
-  const pendingTodos = filteredTodos.filter((t) => !t.isCompleted);
-  const completedTodos = filteredTodos.filter((t) => t.isCompleted);
+  const handleAddInlineStep = async (todo: TodoTask) => {
+    const draft = (inlineStepDrafts[todo.id] || '').trim();
+    if (!draft) return;
+    const existing = todo.subTasks || [];
+    const nextSubs = [
+      ...existing,
+      { id: `sub-${Date.now()}-${existing.length}`, title: draft, isDone: false },
+    ];
+    await updateTodo(todo.id, { subTasks: nextSubs, isCompleted: false });
+    setInlineStepDrafts((prev) => ({ ...prev, [todo.id]: '' }));
+  };
+
+  const handleRemoveInlineStep = async (todo: TodoTask, subtaskId: string) => {
+    const nextSubs = (todo.subTasks || []).filter((s) => s.id !== subtaskId);
+    await updateTodo(todo.id, { subTasks: nextSubs });
+  };
+
+  const handleClearCompleted = () => {
+    for (const t of completedTodos) {
+      if (!t.isDailyRoutine && t.id !== 'todo-daily-bible' && t.id !== 'todo-daily-prayer') {
+        deleteTodo(t.id);
+      }
+    }
+  };
+
+  const filteredTodos = useMemo(() => {
+    return todos.filter((t) => {
+      if (activeFilter === 'Spiritual' && !(t.category === 'Spiritual' || t.category === 'Bible Reading' || t.category === 'Prayer Target')) return false;
+      if (activeFilter === 'Ministry' && !(t.category === 'Ministry' || t.category === 'Tithe & Giving')) return false;
+      if (activeFilter === 'Personal' && !(t.category === 'Personal' || t.category === 'Work' || t.category === 'Family' || t.category === 'Health')) return false;
+
+      if (!searchQuery.trim()) return true;
+      const q = searchQuery.toLowerCase();
+      return (
+        t.title.toLowerCase().includes(q) ||
+        (t.description && t.description.toLowerCase().includes(q)) ||
+        (t.subTasks || []).some((s) => s.title.toLowerCase().includes(q))
+      );
+    });
+  }, [todos, activeFilter, searchQuery]);
+
+  const pendingTodos = useMemo(() => filteredTodos.filter((t) => !t.isCompleted), [filteredTodos]);
+  const completedTodos = useMemo(() => filteredTodos.filter((t) => t.isCompleted), [filteredTodos]);
 
   return (
     <View style={styles.container}>
-      {/* Daily Tasks Completion Card */}
-      <GlassCard elevated accentColor={theme.primary} style={{ marginBottom: spacing.md }} contentStyle={{ flexDirection: 'row', alignItems: 'center', padding: 13 }}>
+      {/* Today's Tasks Completion Summary */}
+      <GlassCard elevated accentColor={theme.primary} style={{ marginBottom: spacing.sm + 4 }} contentStyle={{ flexDirection: 'row', alignItems: 'center', padding: 13 }}>
         <View style={styles.heroLeft}>
           <Text style={[styles.heroHeading, { color: theme.text }]}>
-            {isTamil ? 'இன்றைய கடமைகள்' : 'Today’s Discipline'}
+            {isTamil ? 'இன்றைய பணிகள்' : 'Today’s Tasks'}
           </Text>
           <Text style={[styles.heroSub, { color: theme.textMuted }]}>
-            {dailyTaskStats.completedToday} / {dailyTaskStats.totalToday} {isTamil ? 'முடிக்கப்பட்டன' : 'tasks finished'}
+            {dailyTaskStats.completedToday} / {dailyTaskStats.totalToday} {isTamil ? 'முடிக்கப்பட்டன' : 'completed today'}
           </Text>
           <Text style={[styles.scriptureQuote, { color: theme.primary }]}>
-            "Whatever you do, work at it with all your heart, as working for the Lord." (Col 3:23)
+            {isTamil
+              ? 'ஒவ்வொரு பணியிலும் பல படிகளைச் சேர்த்து எளிதாக நிர்வகிக்கலாம்.'
+              : 'Tap any task to add checklist steps inside it without clutter.'}
           </Text>
         </View>
 
         <ProgressRing
-          size={62}
+          size={58}
           strokeWidth={5}
           progress={dailyTaskStats.completionRatio}
           color={theme.primary}
@@ -109,57 +177,113 @@ export const TodoSection: React.FC = React.memo(() => {
         />
       </GlassCard>
 
-      {/* Add Task Pill CTA */}
-      <TouchableOpacity
-        style={[styles.addCta, { backgroundColor: theme.primary, borderRadius: borderRadius.pill, height: 46 }]}
-        onPress={() => setShowAddModal(true)}
-        activeOpacity={0.85}
-      >
-        <Plus size={15} color="#090A0E" />
-        <Text style={[styles.addCtaText, { color: '#090A0E' }]}>
-          {isTamil ? 'புதிய பணி சேர்க்க' : 'Add task'}
-        </Text>
-      </TouchableOpacity>
+      {/* 1-Tap Quick-Add Bar + Full List Builder Button */}
+      <View style={styles.quickAddRow}>
+        <View style={[styles.quickInputBox, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}>
+          <TextInput
+            style={[styles.quickInputText, { color: theme.text }]}
+            placeholder={isTamil ? 'விரைவுப் பணி சேர்க்க...' : 'Quick add a task...'}
+            placeholderTextColor={theme.textMuted}
+            value={quickTaskTitle}
+            onChangeText={setQuickTaskTitle}
+            onSubmitEditing={handleQuickAddTask}
+            returnKeyType="done"
+          />
+          <TouchableOpacity
+            style={[
+              styles.quickPlusBtn,
+              {
+                backgroundColor: quickTaskTitle.trim() ? theme.primary : theme.glassInner,
+              },
+            ]}
+            onPress={handleQuickAddTask}
+            disabled={!quickTaskTitle.trim()}
+          >
+            <Plus size={15} color={quickTaskTitle.trim() ? '#090A0E' : theme.textMuted} />
+          </TouchableOpacity>
+        </View>
 
-      {/* Category Filter Tabs */}
-      <View style={[styles.filterBar, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder, borderWidth: 1, borderRadius: borderRadius.pill }]}>
-        {[
-          { key: 'All', labelEn: 'All', labelTa: 'அனைத்தும்' },
-          { key: 'Spiritual', labelEn: 'Spiritual', labelTa: 'ஆவிக்குரியவை' },
-          { key: 'Ministry', labelEn: 'Ministry', labelTa: 'ஊழியம்' },
-          { key: 'Personal', labelEn: 'Life', labelTa: 'தனிப்பட்டவை' },
-        ].map((tab) => {
-          const isSelected = activeFilter === tab.key;
-          return (
-            <TouchableOpacity
-              key={tab.key}
-              style={[styles.filterTab, { borderRadius: borderRadius.pill }, isSelected && { backgroundColor: theme.pillActiveBg }]}
-              onPress={() => setActiveFilter(tab.key as any)}
-            >
-              <Text
-                style={[
-                  styles.filterTabText,
-                  { color: isSelected ? theme.pillActiveText : theme.textMuted },
-                ]}
+        <TouchableOpacity
+          style={[styles.fullModalBtn, { backgroundColor: theme.primary }]}
+          onPress={() => {
+            setEditingTodo(null);
+            setShowAddModal(true);
+          }}
+          activeOpacity={0.85}
+        >
+          <ListPlus size={17} color="#090A0E" />
+        </TouchableOpacity>
+      </View>
+
+      {/* Category Filter Tabs + Search Toggle */}
+      <View style={styles.filterHeaderRow}>
+        <View style={[styles.filterBar, { flex: 1, backgroundColor: theme.glassSurface, borderColor: theme.glassBorder, borderWidth: 1, borderRadius: borderRadius.pill }]}>
+          {[
+            { key: 'All', labelEn: 'All', labelTa: 'அனைத்தும்' },
+            { key: 'Spiritual', labelEn: 'Spiritual', labelTa: 'ஆவிக்குரிய' },
+            { key: 'Ministry', labelEn: 'Ministry', labelTa: 'ஊழியம்' },
+            { key: 'Personal', labelEn: 'Life', labelTa: 'வாழ்வு' },
+          ].map((tab) => {
+            const isSelected = activeFilter === tab.key;
+            return (
+              <TouchableOpacity
+                key={tab.key}
+                style={[styles.filterTab, { borderRadius: borderRadius.pill }, isSelected && { backgroundColor: theme.pillActiveBg }]}
+                onPress={() => setActiveFilter(tab.key as any)}
               >
-                {isTamil ? tab.labelTa : tab.labelEn}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
+                <Text
+                  style={[
+                    styles.filterTabText,
+                    { color: isSelected ? theme.pillActiveText : theme.textMuted },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {isTamil ? tab.labelTa : tab.labelEn}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        <TouchableOpacity
+          style={[
+            styles.searchToggleBtn,
+            {
+              backgroundColor: showSearch ? theme.pillActiveBg : theme.glassSurface,
+              borderColor: showSearch ? theme.pillActiveBg : theme.glassBorder,
+            },
+          ]}
+          onPress={() => {
+            setShowSearch((prev) => !prev);
+            if (showSearch) setSearchQuery('');
+          }}
+        >
+          {showSearch ? (
+            <X size={14} color={theme.pillActiveText} />
+          ) : (
+            <Search size={14} color={theme.textLight} />
+          )}
+        </TouchableOpacity>
       </View>
 
-      {/* Search Bar */}
-      <View style={[styles.searchBar, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }, theme.cardShadow]}>
-        <Search size={15} color={theme.textMuted} />
-        <TextInput
-          style={[styles.searchInput, { color: theme.text }]}
-          placeholder={isTamil ? 'பணிகளைத் தேடுக...' : 'Search tasks...'}
-          placeholderTextColor={theme.textMuted}
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-        />
-      </View>
+      {showSearch && (
+        <View style={[styles.searchBar, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}>
+          <Search size={14} color={theme.textMuted} />
+          <TextInput
+            style={[styles.searchInput, { color: theme.text }]}
+            placeholder={isTamil ? 'பணிகள் & படிகளைத் தேடுக...' : 'Search tasks & checklist items...'}
+            placeholderTextColor={theme.textMuted}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            autoFocus
+          />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity onPress={() => setSearchQuery('')}>
+              <X size={13} color={theme.textMuted} />
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
 
       {/* PENDING TASKS SECTION */}
       <View style={styles.sectionHeader}>
@@ -173,9 +297,9 @@ export const TodoSection: React.FC = React.memo(() => {
           pendingTodos.map((todo) => renderTodoCard(todo, false))
         ) : (
           <View style={styles.emptyCard}>
-            <CheckSquare size={30} color={theme.textMuted} />
+            <CheckSquare size={28} color={theme.textMuted} />
             <Text style={[styles.emptyText, { color: theme.textMuted }]}>
-              {isTamil ? 'நிலுவையில் உள்ள பணிகள் இல்லை!' : 'No pending tasks.'}
+              {isTamil ? 'நிலுவையில் உள்ள பணிகள் இல்லை!' : 'All caught up! Add a task above.'}
             </Text>
           </View>
         )}
@@ -188,6 +312,13 @@ export const TodoSection: React.FC = React.memo(() => {
             <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>
               {isTamil ? 'முடிக்கப்பட்டவை' : 'Completed'} ({completedTodos.length})
             </Text>
+            {completedTodos.some((t) => !t.isDailyRoutine && t.id !== 'todo-daily-bible' && t.id !== 'todo-daily-prayer') && (
+              <TouchableOpacity onPress={handleClearCompleted}>
+                <Text style={{ fontSize: 11.5, fontWeight: '700', color: theme.primary }}>
+                  {isTamil ? 'நீக்கு' : 'Clear done'}
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
 
           <View style={styles.tasksList}>
@@ -196,8 +327,15 @@ export const TodoSection: React.FC = React.memo(() => {
         </>
       )}
 
-      {/* Add Todo Modal */}
-      <AddTodoModal visible={showAddModal} onClose={() => setShowAddModal(false)} />
+      {/* Add/Edit Todo Modal */}
+      <AddTodoModal
+        visible={showAddModal}
+        onClose={() => {
+          setShowAddModal(false);
+          setEditingTodo(null);
+        }}
+        editingTodo={editingTodo}
+      />
     </View>
   );
 
@@ -205,6 +343,7 @@ export const TodoSection: React.FC = React.memo(() => {
     const isExpanded = expandedTodoIds.has(todo.id);
     const subtasks = todo.subTasks || [];
     const completedSubs = subtasks.filter((s) => s.isDone).length;
+    const subRatio = subtasks.length > 0 ? Math.round((completedSubs / subtasks.length) * 100) : 0;
 
     const priorityColor =
       todo.priority === 'urgent'
@@ -219,6 +358,7 @@ export const TodoSection: React.FC = React.memo(() => {
       <GlassCard
         key={todo.id}
         radius={16}
+        accentColor={isExpanded ? theme.primary : undefined}
         style={{ opacity: isDone ? 0.72 : 1 }}
         contentStyle={{ paddingHorizontal: 14, paddingVertical: 11 }}
       >
@@ -241,8 +381,8 @@ export const TodoSection: React.FC = React.memo(() => {
             {isDone && <Check size={12} strokeWidth={3} color="#090A0E" />}
           </TouchableOpacity>
 
-          {/* Details */}
-          <View style={{ flex: 1 }}>
+          {/* Details (Tap to expand checklist & inline add-step) */}
+          <TouchableOpacity style={{ flex: 1 }} activeOpacity={0.75} onPress={() => toggleExpand(todo.id)}>
             <Text
               style={[
                 styles.todoTitle,
@@ -260,7 +400,7 @@ export const TodoSection: React.FC = React.memo(() => {
             </Text>
 
             {todo.description ? (
-              <Text style={[styles.todoDesc, { color: theme.textMuted }]}>
+              <Text style={[styles.todoDesc, { color: theme.textMuted }]} numberOfLines={isExpanded ? 4 : 1}>
                 {isTamil && todo.id === 'todo-daily-bible'
                   ? 'தினசரி வேதாகம அதிகாரங்களை வாசித்து தியானிக்கவும்.'
                   : isTamil && todo.id === 'todo-daily-prayer'
@@ -291,60 +431,109 @@ export const TodoSection: React.FC = React.memo(() => {
                 </View>
               )}
 
-              {subtasks.length > 0 && (
-                <TouchableOpacity onPress={() => toggleExpand(todo.id)} style={styles.subtaskCounter}>
-                  <Text style={[styles.subtaskCounterText, { color: theme.accentSage }]}>
-                    {completedSubs}/{subtasks.length}
-                  </Text>
-                  {isExpanded ? (
-                    <ChevronUp size={13} color={theme.accentSage} />
-                  ) : (
-                    <ChevronDown size={13} color={theme.accentSage} />
-                  )}
-                </TouchableOpacity>
-              )}
+              <View style={styles.subtaskCounter}>
+                <Text style={[styles.subtaskCounterText, { color: subtasks.length > 0 ? theme.accentSage : theme.textMuted }]}>
+                  {subtasks.length > 0
+                    ? `${completedSubs}/${subtasks.length} ${isTamil ? 'படிகள்' : 'steps'}`
+                    : isTamil ? '+ படிகள்' : '+ Steps'}
+                </Text>
+                {isExpanded ? (
+                  <ChevronUp size={13} color={theme.primary} />
+                ) : (
+                  <ChevronDown size={13} color={theme.textMuted} />
+                )}
+              </View>
             </View>
-          </View>
 
-          {/* Delete Action */}
-          <TouchableOpacity onPress={() => deleteTodo(todo.id)} style={styles.deleteBtn}>
-            <Trash2 size={14} color={theme.textMuted} />
+            {subtasks.length > 0 && (
+              <View style={[styles.miniChecklistTrack, { backgroundColor: theme.glassInner }]}>
+                <View style={[styles.miniChecklistFill, { width: `${subRatio}%`, backgroundColor: theme.primary }]} />
+              </View>
+            )}
           </TouchableOpacity>
+
+          {/* Edit & Delete Actions */}
+          <View style={styles.cardActionsCol}>
+            <TouchableOpacity
+              onPress={() => {
+                setEditingTodo(todo);
+                setShowAddModal(true);
+              }}
+              style={styles.deleteBtn}
+              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+            >
+              <Edit2 size={13} color={theme.textLight} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => deleteTodo(todo.id)}
+              style={styles.deleteBtn}
+              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+            >
+              <Trash2 size={13} color={theme.textMuted} />
+            </TouchableOpacity>
+          </View>
         </View>
 
-        {/* Subtasks Accordion */}
-        {isExpanded && subtasks.length > 0 && (
-          <View style={[styles.subtasksContainer, { borderTopColor: theme.cardBorder }]}>
+        {/* Expandable Inline Checklist + Direct Add Step Input */}
+        {isExpanded && (
+          <View style={[styles.subtasksContainer, { borderTopColor: theme.glassBorder }]}>
             {subtasks.map((st) => (
-              <TouchableOpacity
-                key={st.id}
-                style={styles.subtaskRow}
-                onPress={() => toggleSubtask(todo.id, st.id)}
-              >
-                <View
-                  style={[
-                    styles.subCheckbox,
-                    {
-                      borderColor: st.isDone ? theme.success : theme.textMuted,
-                      backgroundColor: st.isDone ? theme.success : 'transparent',
-                    },
-                  ]}
+              <View key={st.id} style={styles.subtaskRow}>
+                <TouchableOpacity
+                  style={styles.subtaskCheckWrap}
+                  onPress={() => toggleSubtask(todo.id, st.id)}
                 >
-                  {st.isDone && <Check size={9} color="#FFF" />}
-                </View>
-                <Text
-                  style={[
-                    styles.subtaskText,
-                    {
-                      color: st.isDone ? theme.textMuted : theme.text,
-                      textDecorationLine: st.isDone ? 'line-through' : 'none',
-                    },
-                  ]}
+                  <View
+                    style={[
+                      styles.subCheckbox,
+                      {
+                        borderColor: st.isDone ? theme.primary : theme.textMuted,
+                        backgroundColor: st.isDone ? theme.primary : 'transparent',
+                      },
+                    ]}
+                  >
+                    {st.isDone && <Check size={9} strokeWidth={3} color="#090A0E" />}
+                  </View>
+                  <Text
+                    style={[
+                      styles.subtaskText,
+                      {
+                        color: st.isDone ? theme.textMuted : theme.text,
+                        textDecorationLine: st.isDone ? 'line-through' : 'none',
+                      },
+                    ]}
+                  >
+                    {st.title}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={() => handleRemoveInlineStep(todo, st.id)}
+                  hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                 >
-                  {st.title}
-                </Text>
-              </TouchableOpacity>
+                  <X size={12} color={theme.textMuted} />
+                </TouchableOpacity>
+              </View>
             ))}
+
+            {/* Inline Add Step Input directly inside this To-Do card */}
+            <View style={[styles.inlineStepRow, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder }]}>
+              <TextInput
+                style={[styles.inlineStepInput, { color: theme.text }]}
+                placeholder={isTamil ? 'இந்தப் பணியில் புதிய படி சேர்க்க...' : 'Add item to this list...'}
+                placeholderTextColor={theme.textMuted}
+                value={inlineStepDrafts[todo.id] || ''}
+                onChangeText={(txt) => setInlineStepDrafts((prev) => ({ ...prev, [todo.id]: txt }))}
+                onSubmitEditing={() => handleAddInlineStep(todo)}
+                returnKeyType="done"
+              />
+              <TouchableOpacity
+                onPress={() => handleAddInlineStep(todo)}
+                style={[styles.inlineStepBtn, { backgroundColor: theme.primary }]}
+              >
+                <Plus size={13} color="#090A0E" />
+              </TouchableOpacity>
+            </View>
           </View>
         )}
       </GlassCard>
@@ -355,15 +544,6 @@ export const TodoSection: React.FC = React.memo(() => {
 const styles = StyleSheet.create({
   container: {
     paddingBottom: spacing.hero,
-  },
-  heroCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: spacing.md,
-    borderRadius: borderRadius.lg,
-    borderWidth: 1,
-    marginBottom: spacing.md,
   },
   heroLeft: {
     flex: 1,
@@ -378,30 +558,56 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   scriptureQuote: {
-    fontSize: 10,
-    fontStyle: 'italic',
-    marginTop: 6,
+    fontSize: 10.5,
+    marginTop: 5,
     lineHeight: 14,
   },
-  addCta: {
+  quickAddRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 12,
-    borderRadius: borderRadius.md,
-    marginBottom: spacing.md,
+    gap: 8,
+    marginBottom: 10,
   },
-  addCtaText: {
-    color: '#000',
+  quickInputBox: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 44,
+    borderRadius: borderRadius.pill,
+    borderWidth: 1,
+    paddingLeft: 14,
+    paddingRight: 5,
+    gap: 6,
+  },
+  quickInputText: {
+    flex: 1,
     fontSize: 13,
-    fontWeight: '800',
+    padding: 0,
+  },
+  quickPlusBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fullModalBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  filterHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: spacing.sm,
   },
   filterBar: {
     flexDirection: 'row',
     borderRadius: borderRadius.md,
     padding: 3,
-    marginBottom: spacing.sm,
   },
   filterTab: {
     flex: 1,
@@ -413,23 +619,35 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
   },
+  searchToggleBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     paddingHorizontal: spacing.md,
     paddingVertical: 8,
-    borderRadius: borderRadius.md,
+    borderRadius: 12,
     borderWidth: 1,
-    marginBottom: spacing.md,
+    marginBottom: spacing.sm,
   },
   searchInput: {
     flex: 1,
-    fontSize: 12,
+    fontSize: 12.5,
     padding: 0,
   },
   sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: spacing.xs,
+    marginTop: 2,
   },
   sectionTitle: {
     fontSize: 13,
@@ -438,27 +656,22 @@ const styles = StyleSheet.create({
   tasksList: {
     gap: spacing.sm,
   },
-  todoCard: {
-    padding: spacing.md,
-    borderRadius: borderRadius.lg,
-    borderWidth: 1,
-  },
   todoMainRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
   },
   todoCheckbox: {
-    width: 22,
-    height: 22,
-    borderRadius: 6,
-    borderWidth: 2,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1.8,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
   },
   todoTitle: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '700',
   },
   todoDesc: {
@@ -476,10 +689,10 @@ const styles = StyleSheet.create({
   categoryBadge: {
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 4,
+    borderRadius: 5,
   },
   categoryBadgeText: {
-    fontSize: 9,
+    fontSize: 9.5,
     fontWeight: '700',
   },
   priorityBadge: {
@@ -489,7 +702,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   priorityBadgeText: {
-    fontSize: 8,
+    fontSize: 8.5,
     fontWeight: '900',
   },
   routineBadge: {
@@ -498,50 +711,96 @@ const styles = StyleSheet.create({
     gap: 3,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 4,
+    borderRadius: 5,
   },
   routineBadgeText: {
-    fontSize: 9,
+    fontSize: 9.5,
     fontWeight: '800',
   },
   subtaskCounter: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
-    paddingHorizontal: 5,
+    gap: 3,
+    paddingHorizontal: 4,
     paddingVertical: 2,
   },
   subtaskCounterText: {
     fontSize: 10,
     fontWeight: '800',
   },
+  miniChecklistTrack: {
+    height: 3,
+    borderRadius: 1.5,
+    overflow: 'hidden',
+    marginTop: 6,
+  },
+  miniChecklistFill: {
+    height: '100%',
+    borderRadius: 1.5,
+  },
+  cardActionsCol: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingTop: 2,
+  },
   deleteBtn: {
     padding: 4,
-    marginTop: 2,
   },
   subtasksContainer: {
     marginTop: spacing.sm,
-    paddingTop: spacing.xs,
+    paddingTop: spacing.xs + 2,
     borderTopWidth: 1,
     gap: 6,
   },
   subtaskRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 8,
-    paddingVertical: 3,
+    paddingVertical: 2,
+  },
+  subtaskCheckWrap: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   subCheckbox: {
-    width: 16,
-    height: 16,
-    borderRadius: 4,
+    width: 17,
+    height: 17,
+    borderRadius: 5,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
   subtaskText: {
-    fontSize: 11,
+    flex: 1,
+    fontSize: 12,
     fontWeight: '600',
+  },
+  inlineStepRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingLeft: 10,
+    paddingRight: 4,
+    height: 34,
+    marginTop: 4,
+    gap: 6,
+  },
+  inlineStepInput: {
+    flex: 1,
+    fontSize: 12,
+    padding: 0,
+  },
+  inlineStepBtn: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   emptyCard: {
     alignItems: 'center',
@@ -550,6 +809,6 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   emptyText: {
-    fontSize: 12,
+    fontSize: 12.5,
   },
 });

@@ -1,6 +1,89 @@
 import { ReadingPlan } from '../types/spiritual';
+import { ALL_BIBLE_BOOKS } from './bibleBooks';
+
+interface ChapterSlot {
+  bookEn: string;
+  bookTa: string;
+  ch: number;
+}
+
+const ALL_CHAPTER_SLOTS: ChapterSlot[] = (() => {
+  const slots: ChapterSlot[] = [];
+  for (const book of ALL_BIBLE_BOOKS) {
+    for (let ch = 1; ch <= book.totalChapters; ch++) {
+      slots.push({ bookEn: book.nameEn, bookTa: book.nameTa, ch });
+    }
+  }
+  return slots;
+})();
+
+const formatChapterSpan = (slice: ChapterSlot[], useTamil: boolean): string => {
+  if (slice.length === 0) return '';
+  const groups: { book: string; start: number; end: number }[] = [];
+
+  for (const item of slice) {
+    const book = useTamil ? item.bookTa : item.bookEn;
+    const last = groups[groups.length - 1];
+    if (last && last.book === book && item.ch === last.end + 1) {
+      last.end = item.ch;
+    } else {
+      groups.push({ book, start: item.ch, end: item.ch });
+    }
+  }
+
+  return groups
+    .map((g) => (g.start === g.end ? `${g.book} ${g.start}` : `${g.book} ${g.start}-${g.end}`))
+    .join(' · ');
+};
+
+/**
+ * Evenly distributes all 1,189 Bible chapters (Genesis 1 to Revelation 22)
+ * across `totalDays` (e.g. 365 days for 1 Year, 180 days for 6 Months).
+ */
+const buildFullBibleReadings = (totalDays: number) => {
+  const totalChapters = ALL_CHAPTER_SLOTS.length; // 1189
+  return Array.from({ length: totalDays }, (_, idx) => {
+    const day = idx + 1;
+    const startIdx = Math.floor((idx * totalChapters) / totalDays);
+    const endIdx = Math.floor(((idx + 1) * totalChapters) / totalDays);
+    const slice = ALL_CHAPTER_SLOTS.slice(startIdx, endIdx);
+    const first = slice[0];
+
+    return {
+      day,
+      passageEn: formatChapterSpan(slice, false),
+      passageTa: formatChapterSpan(slice, true),
+      focusVerseEn: first ? `${first.bookEn} ${first.ch}:1` : undefined,
+      focusVerseTa: first ? `${first.bookTa} ${first.ch}:1` : undefined,
+    };
+  });
+};
 
 export const READING_PLANS: ReadingPlan[] = [
+  {
+    id: 'plan-1year-full',
+    titleEn: '1 Year Full Bible Plan (365 Days)',
+    titleTa: '1 வருட முழு வேதாகமத் திட்டம் (365 நாட்கள்)',
+    descriptionEn: 'Read all 66 books & 1,189 chapters from Genesis to Revelation in 1 year (~3-4 chapters daily).',
+    descriptionTa: 'ஆதியாகமம் முதல் வெளிப்படுத்தல் வரை 66 புத்தகங்களையும் (1,189 அதிகாரங்கள்) 1 வருடத்தில் முழுமையாக வாசிக்கும் திட்டம்.',
+    daysTotal: 365,
+    currentDay: 1,
+    completedDays: [],
+    category: 'Annual',
+    dailyReadings: buildFullBibleReadings(365),
+  },
+  {
+    id: 'plan-6month-full',
+    titleEn: '6 Months Full Bible Plan (180 Days)',
+    titleTa: '6 மாத முழு வேதாகமத் திட்டம் (180 நாட்கள்)',
+    descriptionEn: 'Complete the entire 1,189 chapters of Scripture in 6 months (~6-7 chapters daily).',
+    descriptionTa: 'முழு வேதாகமத்தின் 1,189 அதிகாரங்களையும் 6 மாதங்களில் (நாளொன்றுக்கு 6-7 அதிகாரங்கள்) வாசித்து முடிக்கும் தீவிர திட்டம்.',
+    daysTotal: 180,
+    currentDay: 1,
+    completedDays: [],
+    category: 'Annual',
+    dailyReadings: buildFullBibleReadings(180),
+  },
   {
     id: 'plan-john',
     titleEn: 'Gospel of John (21 Days)',
@@ -78,4 +161,30 @@ export const getCleanReadingPlans = (): ReadingPlan[] => {
     ...p,
     completedDays: [],
   }));
+};
+
+/**
+ * Ensures newly added plans (such as the 1-Year & 6-Month full Bible plans)
+ * appear for existing users while preserving completed days on saved plans.
+ */
+export const mergeWithDefaultPlans = (savedPlans?: ReadingPlan[] | null): ReadingPlan[] => {
+  if (!savedPlans || savedPlans.length === 0) {
+    return getCleanReadingPlans();
+  }
+  const byId = new Map(savedPlans.map((p) => [p.id, p]));
+  const merged = READING_PLANS.map((defPlan) => {
+    const existing = byId.get(defPlan.id);
+    if (!existing) return { ...defPlan, completedDays: [] };
+    return {
+      ...defPlan,
+      completedDays: Array.isArray(existing.completedDays) ? existing.completedDays : [],
+      currentDay: existing.currentDay || 1,
+    };
+  });
+  for (const extra of savedPlans) {
+    if (!READING_PLANS.some((d) => d.id === extra.id)) {
+      merged.push(extra);
+    }
+  }
+  return merged;
 };

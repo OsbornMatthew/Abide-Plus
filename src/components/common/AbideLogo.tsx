@@ -22,11 +22,26 @@ export const AbideLogo: React.FC<AbideLogoProps> = ({
   return (
     <View style={styles.container}>
       {showIconImage && (
-        <Image
-          source={require('../../../assets/icon.png')}
-          style={{ width: iconSize, height: iconSize, borderRadius: iconSize * 0.22 }}
-          resizeMode="cover"
-        />
+        <View
+          style={{
+            width: iconSize,
+            height: iconSize,
+            borderRadius: iconSize * 0.24,
+            overflow: 'hidden',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Image
+            source={require('../../../assets/icon.png')}
+            style={{
+              width: iconSize,
+              height: iconSize,
+              transform: [{ scale: 1.32 }],
+            }}
+            resizeMode="cover"
+          />
+        </View>
       )}
 
       <View style={styles.textContainer}>

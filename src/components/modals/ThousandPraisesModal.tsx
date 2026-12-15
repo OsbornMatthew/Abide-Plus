@@ -105,107 +105,107 @@ const ThousandPraisesContent: React.FC<{ onClose: () => void }> = ({ onClose }) 
   }, [theme]);
 
   return (
-      <GlassBackdrop>
-        {/* TOP HEADER */}
-        <View style={[styles.headerBar, { borderBottomColor: theme.glassBorder, backgroundColor: theme.glassTabBar }]}>
-          <View style={styles.headerTitleCol}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Flame size={20} color="#F59E0B" />
-              <Text style={[styles.modalTitle, { color: theme.text }]}>
-                {isTamil ? '1000 ஸ்தோத்திர பலிகள்' : '1000 Praises (Tamil)'}
-              </Text>
-            </View>
-            <Text style={[styles.modalSubtitle, { color: theme.textMuted }]}>
-              {isTamil ? 'துதிகளின் மத்தியில் வாசம் செய்யும் தேவனைத் துதிப்போம்' : 'Praising God who inhabits the praises of His people'}
+    <GlassBackdrop>
+      {/* TOP HEADER */}
+      <View style={[styles.headerBar, { borderBottomColor: theme.glassBorder, backgroundColor: theme.glassTabBar }]}>
+        <View style={styles.headerTitleCol}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Flame size={20} color="#F59E0B" />
+            <Text style={[styles.modalTitle, { color: theme.text }]}>
+              {isTamil ? '1000 ஸ்தோத்திர பலிகள்' : '1000 Praises (Tamil)'}
             </Text>
           </View>
-
-          <TouchableOpacity
-            style={[styles.closeBtn, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder }]}
-            onPress={onClose}
-            activeOpacity={0.7}
-          >
-            <X size={18} color={theme.text} />
-          </TouchableOpacity>
+          <Text style={[styles.modalSubtitle, { color: theme.textMuted }]}>
+            {isTamil ? 'துதிகளின் மத்தியில் வாசம் செய்யும் தேவனைத் துதிப்போம்' : 'Praising God who inhabits the praises of His people'}
+          </Text>
         </View>
 
-        {/* SEARCH BAR */}
-        <View style={styles.searchSection}>
-          <View style={[styles.searchBox, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
-            <Search size={16} color={theme.textMuted} />
-            <TextInput
-              style={[styles.searchInput, { color: theme.text }]}
-              placeholder={isTamil ? 'எண் அல்லது வார்த்தை கொண்டு தேடுக (#25, பிதா...)' : 'Search by number or keyword (#45, Father...)'}
-              placeholderTextColor={theme.textMuted}
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-            />
-            {searchQuery.length > 0 && (
-              <TouchableOpacity onPress={() => setSearchQuery('')}>
-                <X size={14} color={theme.textMuted} />
-              </TouchableOpacity>
-            )}
-          </View>
-        </View>
+        <TouchableOpacity
+          style={[styles.closeBtn, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder }]}
+          onPress={onClose}
+          activeOpacity={0.7}
+        >
+          <X size={18} color={theme.text} />
+        </TouchableOpacity>
+      </View>
 
-        {/* NUMBER RANGE PILLS */}
-        <View style={styles.rangePillsSection}>
-          <FlatList
-            horizontal
-            data={PRAISE_RANGES}
-            keyExtractor={(item) => item.label}
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.rangePillsList}
-            renderItem={({ item, index }) => {
-              const isSelected = selectedRangeIndex === index && !searchQuery.trim();
-              return (
-                <TouchableOpacity
-                  style={[
-                    styles.rangePill,
-                    {
-                      backgroundColor: isSelected ? theme.primary : theme.card,
-                      borderColor: isSelected ? theme.primary : theme.cardBorder,
-                    },
-                  ]}
-                  onPress={() => {
-                    setSelectedRangeIndex(index);
-                    setSearchQuery('');
-                  }}
-                  activeOpacity={0.7}
-                >
-                  <Text
-                    style={[
-                      styles.rangePillText,
-                      { color: isSelected ? '#000' : theme.textMuted, fontWeight: isSelected ? '800' : '600' },
-                    ]}
-                  >
-                    {item.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            }}
+      {/* SEARCH BAR */}
+      <View style={styles.searchSection}>
+        <View style={[styles.searchBox, { backgroundColor: theme.card, borderColor: theme.cardBorder }, theme.cardShadow]}>
+          <Search size={16} color={theme.textMuted} />
+          <TextInput
+            style={[styles.searchInput, { color: theme.text }]}
+            placeholder={isTamil ? 'எண் அல்லது வார்த்தை கொண்டு தேடுக (#25, பிதா...)' : 'Search by number or keyword (#45, Father...)'}
+            placeholderTextColor={theme.textMuted}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
           />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity onPress={() => setSearchQuery('')}>
+              <X size={14} color={theme.textMuted} />
+            </TouchableOpacity>
+          )}
         </View>
+      </View>
 
-        {/* PRAISES LIST */}
+      {/* NUMBER RANGE PILLS */}
+      <View style={styles.rangePillsSection}>
         <FlatList
-          data={filteredPraises}
-          keyExtractor={(item) => item.id.toString()}
-          renderItem={renderItem}
-          contentContainerStyle={styles.listContent}
-          initialNumToRender={16}
-          maxToRenderPerBatch={16}
-          windowSize={6}
-          removeClippedSubviews={Platform.OS === 'android'}
-          ListEmptyComponent={
-            <View style={styles.emptyState}>
-              <Text style={[styles.emptyStateText, { color: theme.textMuted }]}>
-                {isTamil ? 'பொருத்தமான ஸ்தோத்திரங்கள் எதுவும் இல்லை.' : 'No praises found matching your search.'}
-              </Text>
-            </View>
-          }
+          horizontal
+          data={PRAISE_RANGES}
+          keyExtractor={(item) => item.label}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.rangePillsList}
+          renderItem={({ item, index }) => {
+            const isSelected = selectedRangeIndex === index && !searchQuery.trim();
+            return (
+              <TouchableOpacity
+                style={[
+                  styles.rangePill,
+                  {
+                    backgroundColor: isSelected ? theme.primary : theme.card,
+                    borderColor: isSelected ? theme.primary : theme.cardBorder,
+                  },
+                ]}
+                onPress={() => {
+                  setSelectedRangeIndex(index);
+                  setSearchQuery('');
+                }}
+                activeOpacity={0.7}
+              >
+                <Text
+                  style={[
+                    styles.rangePillText,
+                    { color: isSelected ? '#000' : theme.textMuted, fontWeight: isSelected ? '800' : '600' },
+                  ]}
+                >
+                  {item.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          }}
         />
-      </GlassBackdrop>
+      </View>
+
+      {/* PRAISES LIST */}
+      <FlatList
+        data={filteredPraises}
+        keyExtractor={(item) => item.id.toString()}
+        renderItem={renderItem}
+        contentContainerStyle={styles.listContent}
+        initialNumToRender={16}
+        maxToRenderPerBatch={16}
+        windowSize={6}
+        removeClippedSubviews={Platform.OS === 'android'}
+        ListEmptyComponent={
+          <View style={styles.emptyState}>
+            <Text style={[styles.emptyStateText, { color: theme.textMuted }]}>
+              {isTamil ? 'பொருத்தமான ஸ்தோத்திரங்கள் எதுவும் இல்லை.' : 'No praises found matching your search.'}
+            </Text>
+          </View>
+        }
+      />
+    </GlassBackdrop>
   );
 };
 

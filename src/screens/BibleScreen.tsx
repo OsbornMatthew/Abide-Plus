@@ -515,191 +515,191 @@ export const BibleScreen: React.FC = React.memo(() => {
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
 
-        {/* GUIDED READING PLANS */}
-        {activeTab === 'Plans' && (
-          <View style={styles.plansContainer}>
-            {readingPlans.map((plan) => {
-              const completedCount = plan.completedDays?.length || 0;
-              const planPercent = Math.round((completedCount / plan.daysTotal) * 100);
+          {/* GUIDED READING PLANS */}
+          {activeTab === 'Plans' && (
+            <View style={styles.plansContainer}>
+              {readingPlans.map((plan) => {
+                const completedCount = plan.completedDays?.length || 0;
+                const planPercent = Math.round((completedCount / plan.daysTotal) * 100);
 
-              return (
-                <GlassCard key={plan.id} radius={18} contentStyle={{ padding: 14 }}>
-                  <View style={styles.planHeader}>
-                    <View style={{ flex: 1, paddingRight: 10 }}>
-                      <Text style={[styles.planTitle, { color: theme.text }]}>
-                        {isTamil ? plan.titleTa : plan.titleEn}
-                      </Text>
-                      <Text style={[styles.planDesc, { color: theme.textMuted }]}>
-                        {isTamil ? plan.descriptionTa : plan.descriptionEn}
-                      </Text>
-                    </View>
-                    <Text style={[styles.planPercentBig, { color: theme.primary }]}>{planPercent}%</Text>
-                  </View>
-
-                  <View style={styles.planReadingsList}>
-                    {plan.dailyReadings.slice(0, 6).map((reading) => {
-                      const isDone = plan.completedDays?.includes(reading.day);
-                      return (
-                        <TouchableOpacity
-                          key={reading.day}
-                          style={[
-                            styles.planDayRow,
-                            {
-                              backgroundColor: theme.glassInner,
-                              borderColor: isDone ? theme.primary + '55' : 'transparent',
-                            },
-                          ]}
-                          onPress={() => togglePlanDay(plan.id, reading.day)}
-                        >
-                          <View
-                            style={[
-                              styles.planDayCircle,
-                              {
-                                backgroundColor: isDone ? theme.primary : 'transparent',
-                                borderColor: isDone ? theme.primary : theme.glassBorder,
-                              },
-                            ]}
-                          >
-                            <Text style={[styles.planDayNumber, { color: isDone ? '#090A0E' : theme.text }]}>
-                              {reading.day}
-                            </Text>
-                          </View>
-
-                          <Text
-                            style={[
-                              styles.planPassageText,
-                              {
-                                flex: 1,
-                                color: isDone ? theme.textMuted : theme.text,
-                                textDecorationLine: isDone ? 'line-through' : 'none',
-                              },
-                            ]}
-                          >
-                            {isTamil ? reading.passageTa : reading.passageEn}
-                          </Text>
-
-                          <View
-                            style={[
-                              styles.smallTickCircle,
-                              {
-                                borderColor: theme.primary,
-                                backgroundColor: isDone ? theme.primary : 'transparent',
-                              },
-                            ]}
-                          >
-                            {isDone && <Check size={12} strokeWidth={3} color="#090A0E" />}
-                          </View>
-                        </TouchableOpacity>
-                      );
-                    })}
-                  </View>
-                </GlassCard>
-              );
-            })}
-          </View>
-        )}
-
-        {/* MODERN STRUCTURED NOTES TABLE UI */}
-        {activeTab === 'Notes' && (
-          <View style={styles.notesContainer}>
-            <TouchableOpacity
-              style={[styles.amberPillCta, { backgroundColor: theme.primary }]}
-              onPress={handleOpenNewNote}
-              activeOpacity={0.85}
-            >
-              <Plus size={15} color="#090A0E" />
-              <Text style={styles.amberPillCtaText}>
-                {isTamil ? 'வசனக் குறிப்பு எழுதுக' : 'Add scripture note'}
-              </Text>
-            </TouchableOpacity>
-
-            {filteredNotes.length > 0 ? (
-              <GlassCard radius={18} noPadding>
-                {/* Table Header */}
-                <View style={[styles.notesTableHeader, { borderBottomColor: theme.glassBorder, backgroundColor: theme.glassInner }]}>
-                  <Text style={[styles.tableColHead, { flex: 1.1, color: theme.textMuted }]}>
-                    {isTamil ? 'வசனம்' : 'VERSE'}
-                  </Text>
-                  <Text style={[styles.tableColHead, { flex: 2.1, color: theme.textMuted }]}>
-                    {isTamil ? 'குறிப்பு' : 'REFLECTION'}
-                  </Text>
-                  <Text style={[styles.tableColHead, { width: 48, textAlign: 'right', color: theme.textMuted }]}>
-                    {isTamil ? 'செயல்' : 'ACT'}
-                  </Text>
-                </View>
-
-                {filteredNotes.map((note, index) => {
-                  const targetBook = bibleBooks.find((b) => b.id === note.bookId);
-                  const isLast = index === filteredNotes.length - 1;
-                  return (
-                    <View
-                      key={note.id}
-                      style={[
-                        styles.notesTableRow,
-                        !isLast && { borderBottomWidth: 1, borderBottomColor: theme.glassBorder },
-                      ]}
-                    >
-                      <TouchableOpacity
-                        style={styles.tableRefCol}
-                        onPress={() => {
-                          if (targetBook) openBookReader(targetBook, note.chapter);
-                        }}
-                      >
-                        <View
-                          style={[
-                            styles.tableAccentDot,
-                            { backgroundColor: note.colorHighlight || theme.primary },
-                          ]}
-                        />
-                        <Text style={[styles.tableRefText, { color: theme.primary }]} numberOfLines={2}>
-                          {note.verseRefEn || note.verseRefTa}
+                return (
+                  <GlassCard key={plan.id} radius={18} contentStyle={{ padding: 14 }}>
+                    <View style={styles.planHeader}>
+                      <View style={{ flex: 1, paddingRight: 10 }}>
+                        <Text style={[styles.planTitle, { color: theme.text }]}>
+                          {isTamil ? plan.titleTa : plan.titleEn}
                         </Text>
-                      </TouchableOpacity>
-
-                      <View style={styles.tableContentCol}>
-                        {note.verseText ? (
-                          <Text style={[styles.tableVerseSnippet, { color: theme.text }]} numberOfLines={2}>
-                            "{note.verseText}"
-                          </Text>
-                        ) : null}
-                        {note.noteText ? (
-                          <Text style={[styles.tableNoteText, { color: theme.textMuted }]} numberOfLines={3}>
-                            {note.noteText}
-                          </Text>
-                        ) : null}
+                        <Text style={[styles.planDesc, { color: theme.textMuted }]}>
+                          {isTamil ? plan.descriptionTa : plan.descriptionEn}
+                        </Text>
                       </View>
-
-                      <View style={styles.tableActionsCol}>
-                        <TouchableOpacity
-                          onPress={() => handleOpenEditNote(note)}
-                          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                        >
-                          <Edit3 size={13} color={theme.textLight} />
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          onPress={() => deleteVerseNote(note.id)}
-                          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                        >
-                          <Trash2 size={13} color={theme.textMuted} />
-                        </TouchableOpacity>
-                      </View>
+                      <Text style={[styles.planPercentBig, { color: theme.primary }]}>{planPercent}%</Text>
                     </View>
-                  );
-                })}
-              </GlassCard>
-            ) : (
-              <GlassCard radius={18} contentStyle={{ padding: spacing.lg, alignItems: 'center', gap: 8 }}>
-                <StickyNote size={24} color={theme.primary} />
-                <Text style={[styles.emptyText, { color: theme.textMuted }]}>
-                  {isTamil
-                    ? 'குறிப்புகள் எதுவும் இல்லை.'
-                    : 'No verse notes yet. Tap above to add your first study note.'}
+
+                    <View style={styles.planReadingsList}>
+                      {plan.dailyReadings.slice(0, 6).map((reading) => {
+                        const isDone = plan.completedDays?.includes(reading.day);
+                        return (
+                          <TouchableOpacity
+                            key={reading.day}
+                            style={[
+                              styles.planDayRow,
+                              {
+                                backgroundColor: theme.glassInner,
+                                borderColor: isDone ? theme.primary + '55' : 'transparent',
+                              },
+                            ]}
+                            onPress={() => togglePlanDay(plan.id, reading.day)}
+                          >
+                            <View
+                              style={[
+                                styles.planDayCircle,
+                                {
+                                  backgroundColor: isDone ? theme.primary : 'transparent',
+                                  borderColor: isDone ? theme.primary : theme.glassBorder,
+                                },
+                              ]}
+                            >
+                              <Text style={[styles.planDayNumber, { color: isDone ? '#090A0E' : theme.text }]}>
+                                {reading.day}
+                              </Text>
+                            </View>
+
+                            <Text
+                              style={[
+                                styles.planPassageText,
+                                {
+                                  flex: 1,
+                                  color: isDone ? theme.textMuted : theme.text,
+                                  textDecorationLine: isDone ? 'line-through' : 'none',
+                                },
+                              ]}
+                            >
+                              {isTamil ? reading.passageTa : reading.passageEn}
+                            </Text>
+
+                            <View
+                              style={[
+                                styles.smallTickCircle,
+                                {
+                                  borderColor: theme.primary,
+                                  backgroundColor: isDone ? theme.primary : 'transparent',
+                                },
+                              ]}
+                            >
+                              {isDone && <Check size={12} strokeWidth={3} color="#090A0E" />}
+                            </View>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                  </GlassCard>
+                );
+              })}
+            </View>
+          )}
+
+          {/* MODERN STRUCTURED NOTES TABLE UI */}
+          {activeTab === 'Notes' && (
+            <View style={styles.notesContainer}>
+              <TouchableOpacity
+                style={[styles.amberPillCta, { backgroundColor: theme.primary }]}
+                onPress={handleOpenNewNote}
+                activeOpacity={0.85}
+              >
+                <Plus size={15} color="#090A0E" />
+                <Text style={styles.amberPillCtaText}>
+                  {isTamil ? 'வசனக் குறிப்பு எழுதுக' : 'Add scripture note'}
                 </Text>
-              </GlassCard>
-            )}
-          </View>
-        )}
-      </ScrollView>
+              </TouchableOpacity>
+
+              {filteredNotes.length > 0 ? (
+                <GlassCard radius={18} noPadding>
+                  {/* Table Header */}
+                  <View style={[styles.notesTableHeader, { borderBottomColor: theme.glassBorder, backgroundColor: theme.glassInner }]}>
+                    <Text style={[styles.tableColHead, { flex: 1.1, color: theme.textMuted }]}>
+                      {isTamil ? 'வசனம்' : 'VERSE'}
+                    </Text>
+                    <Text style={[styles.tableColHead, { flex: 2.1, color: theme.textMuted }]}>
+                      {isTamil ? 'குறிப்பு' : 'REFLECTION'}
+                    </Text>
+                    <Text style={[styles.tableColHead, { width: 48, textAlign: 'right', color: theme.textMuted }]}>
+                      {isTamil ? 'செயல்' : 'ACT'}
+                    </Text>
+                  </View>
+
+                  {filteredNotes.map((note, index) => {
+                    const targetBook = bibleBooks.find((b) => b.id === note.bookId);
+                    const isLast = index === filteredNotes.length - 1;
+                    return (
+                      <View
+                        key={note.id}
+                        style={[
+                          styles.notesTableRow,
+                          !isLast && { borderBottomWidth: 1, borderBottomColor: theme.glassBorder },
+                        ]}
+                      >
+                        <TouchableOpacity
+                          style={styles.tableRefCol}
+                          onPress={() => {
+                            if (targetBook) openBookReader(targetBook, note.chapter);
+                          }}
+                        >
+                          <View
+                            style={[
+                              styles.tableAccentDot,
+                              { backgroundColor: note.colorHighlight || theme.primary },
+                            ]}
+                          />
+                          <Text style={[styles.tableRefText, { color: theme.primary }]} numberOfLines={2}>
+                            {note.verseRefEn || note.verseRefTa}
+                          </Text>
+                        </TouchableOpacity>
+
+                        <View style={styles.tableContentCol}>
+                          {note.verseText ? (
+                            <Text style={[styles.tableVerseSnippet, { color: theme.text }]} numberOfLines={2}>
+                              "{note.verseText}"
+                            </Text>
+                          ) : null}
+                          {note.noteText ? (
+                            <Text style={[styles.tableNoteText, { color: theme.textMuted }]} numberOfLines={3}>
+                              {note.noteText}
+                            </Text>
+                          ) : null}
+                        </View>
+
+                        <View style={styles.tableActionsCol}>
+                          <TouchableOpacity
+                            onPress={() => handleOpenEditNote(note)}
+                            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                          >
+                            <Edit3 size={13} color={theme.textLight} />
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            onPress={() => deleteVerseNote(note.id)}
+                            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                          >
+                            <Trash2 size={13} color={theme.textMuted} />
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    );
+                  })}
+                </GlassCard>
+              ) : (
+                <GlassCard radius={18} contentStyle={{ padding: spacing.lg, alignItems: 'center', gap: 8 }}>
+                  <StickyNote size={24} color={theme.primary} />
+                  <Text style={[styles.emptyText, { color: theme.textMuted }]}>
+                    {isTamil
+                      ? 'குறிப்புகள் எதுவும் இல்லை.'
+                      : 'No verse notes yet. Tap above to add your first study note.'}
+                  </Text>
+                </GlassCard>
+              )}
+            </View>
+          )}
+        </ScrollView>
       )}
 
       {/* GLOBAL ADD/EDIT VERSE NOTE MODAL */}

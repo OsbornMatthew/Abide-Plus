@@ -22,7 +22,7 @@ export interface VerseOfTheDay {
   reflectionTa: string;
   theme: string;
   themeTa: string;
-  category: 'Faith' | 'Peace' | 'Provision' | 'Strength' | 'Wisdom' | 'Grace' | 'Love';
+  category: 'Faith' | 'Peace' | 'Provision' | 'Strength' | 'Wisdom' | 'Grace' | 'Love' | (string & {});
 }
 
 export interface BibleChapterVerse {

@@ -22,11 +22,7 @@ import { GlassCard } from '../components/common/GlassCard';
 import { AuthScreen } from './AuthScreen';
 import { TodoSection } from '../components/todo/TodoSection';
 import { FastingRecord, SermonNote, ScriptureMemoryCard } from '../types/spiritual';
-import { DecisionWheel } from '../types/decision';
 import { SUPPORTED_CURRENCIES } from '../types/finance';
-import { DecisionWheelView } from '../components/decision/DecisionWheelView';
-import { EditWheelModal } from '../components/modals/EditWheelModal';
-import { DecisionHistoryModal } from '../components/modals/DecisionHistoryModal';
 import { AccountDetailsModal } from '../components/modals/AccountDetailsModal';
 import { AbideLogo } from '../components/common/AbideLogo';
 import {
@@ -50,7 +46,6 @@ import {
   Edit2,
   Zap,
   CheckSquare,
-  Disc,
   Shield,
   User,
   Heart,
@@ -99,10 +94,10 @@ export const MoreScreen: React.FC = React.memo(() => {
 
   const isTamil = settings.displayLanguage === 'ta';
 
-  const [activeSection, setActiveSection] = useState<'tasks' | 'fasting' | 'decision' | 'sermons' | 'memory' | 'settings'>('tasks');
-  const sectionHistoryRef = useRef<Array<'tasks' | 'fasting' | 'decision' | 'sermons' | 'memory' | 'settings'>>(['tasks']);
+  const [activeSection, setActiveSection] = useState<'tasks' | 'fasting' | 'sermons' | 'memory' | 'settings'>('tasks');
+  const sectionHistoryRef = useRef<Array<'tasks' | 'fasting' | 'sermons' | 'memory' | 'settings'>>(['tasks']);
 
-  const switchSection = useCallback((nextSec: 'tasks' | 'fasting' | 'decision' | 'sermons' | 'memory' | 'settings') => {
+  const switchSection = useCallback((nextSec: 'tasks' | 'fasting' | 'sermons' | 'memory' | 'settings') => {
     setActiveSection((prev) => {
       if (prev === nextSec) return prev;
       const hist = sectionHistoryRef.current;
@@ -112,11 +107,6 @@ export const MoreScreen: React.FC = React.memo(() => {
       return nextSec;
     });
   }, []);
-
-  // Decision Wheel Modals
-  const [showEditWheelModal, setShowEditWheelModal] = useState(false);
-  const [wheelToEdit, setWheelToEdit] = useState<DecisionWheel | null>(null);
-  const [showHistoryModal, setShowHistoryModal] = useState(false);
 
   // Account Details Modal
   const [showAccountDetailsModal, setShowAccountDetailsModal] = useState(false);
@@ -182,14 +172,6 @@ export const MoreScreen: React.FC = React.memo(() => {
         setShowStartFastModal(false);
         return true;
       }
-      if (showHistoryModal) {
-        setShowHistoryModal(false);
-        return true;
-      }
-      if (showEditWheelModal) {
-        setShowEditWheelModal(false);
-        return true;
-      }
       if (sectionHistoryRef.current.length > 1) {
         const nextHist = sectionHistoryRef.current.slice(0, -1);
         const prevSection = nextHist[nextHist.length - 1] || 'tasks';
@@ -208,8 +190,6 @@ export const MoreScreen: React.FC = React.memo(() => {
     showAddMemoryModal,
     showAddSermonModal,
     showStartFastModal,
-    showHistoryModal,
-    showEditWheelModal,
   ]);
 
   const PRESET_REMINDER_TIMES = ['05:30', '06:00', '06:30', '07:00', '08:00', '20:00', '21:00'];
@@ -538,8 +518,8 @@ export const MoreScreen: React.FC = React.memo(() => {
         title={isTamil ? 'கருவிகள்' : 'Tools'}
         subtitle={
           isTamil
-            ? 'பணிகள் · உபவாசம் · சக்கரம் · பிரசங்கம் · மனனம் · அமைப்புகள்'
-            : 'Tasks · Fasting · Wheel · Sermons · Memory · Settings'
+            ? 'பணிகள் · உபவாசம் · பிரசங்கம் · மனனம் · அமைப்புகள்'
+            : 'Tasks · Fasting · Sermons · Memory · Settings'
         }
       />
 
@@ -553,7 +533,6 @@ export const MoreScreen: React.FC = React.memo(() => {
           {[
             { key: 'tasks', icon: CheckSquare, labelEn: 'To-Do', labelTa: 'பணிகள்' },
             { key: 'fasting', icon: Flame, labelEn: 'Fasting', labelTa: 'உபவாசம்' },
-            { key: 'decision', icon: Disc, labelEn: 'Decision Wheel', labelTa: 'சக்கரம்' },
             { key: 'sermons', icon: BookMarked, labelEn: 'Sermons', labelTa: 'பிரசங்கம்' },
             { key: 'memory', icon: Brain, labelEn: 'Memory Cards', labelTa: 'மனனம்' },
             { key: 'settings', icon: Settings, labelEn: 'Settings & Cloud', labelTa: 'அமைப்புகள்' },
@@ -746,23 +725,6 @@ export const MoreScreen: React.FC = React.memo(() => {
                 </Text>
               )}
             </View>
-          </View>
-        )}
-
-        {/* DECISION MAKER WHEEL */}
-        {activeSection === 'decision' && (
-          <View style={styles.sectionContainer}>
-            <DecisionWheelView
-              onOpenCreateWheel={() => {
-                setWheelToEdit(null);
-                setShowEditWheelModal(true);
-              }}
-              onOpenEditWheel={(w) => {
-                setWheelToEdit(w);
-                setShowEditWheelModal(true);
-              }}
-              onOpenHistory={() => setShowHistoryModal(true)}
-            />
           </View>
         )}
 
@@ -1026,14 +988,38 @@ export const MoreScreen: React.FC = React.memo(() => {
                     </View>
 
                     <View style={[styles.notifSubRow, { borderTopColor: theme.glassBorder }]}>
-                      <Text style={[styles.notifSubLabel, { color: theme.text }]}>
-                        {isTamil ? 'காலை பணிகள்' : 'Morning Tasks'}
-                      </Text>
+                      <View style={{ flex: 1, paddingRight: 8 }}>
+                        <Text style={[styles.notifSubLabel, { color: theme.text }]}>
+                          {isTamil ? 'இன்றைய பணிகள்' : 'Today’s Tasks'}
+                        </Text>
+                        <Text style={{ fontSize: 10, color: theme.textMuted }}>
+                          {isTamil ? 'காலை +45 நிமிடத்தில்' : '+45m after morning verse'}
+                        </Text>
+                      </View>
                       <Switch
                         value={settings.taskReminderEnabled !== false}
                         onValueChange={(v) => updateSettings({ taskReminderEnabled: v })}
                         trackColor={{ false: theme.glassSurface, true: theme.primary + '70' }}
                         thumbColor={settings.taskReminderEnabled !== false ? theme.primary : theme.textMuted}
+                      />
+                    </View>
+
+                    <View style={[styles.notifSubRow, { borderTopColor: theme.glassBorder }]}>
+                      <View style={{ flex: 1, paddingRight: 8 }}>
+                        <Text style={[styles.notifSubLabel, { color: theme.text }]}>
+                          {isTamil ? 'வேதாகம பயணம் (3 மணி நேர நினைவூட்டல்)' : 'Bible Journey & 3h Smart Nudge'}
+                        </Text>
+                        <Text style={{ fontSize: 10, color: theme.textMuted }}>
+                          {isTamil
+                            ? 'நீங்கள் செயலிக்கு வராதபோது 3 மணிக்கு ஒருமுறை நினைவூட்டும்'
+                            : 'Only notifies every 3h if you have not opened Abide+ yet'}
+                        </Text>
+                      </View>
+                      <Switch
+                        value={settings.journeyReminderEnabled !== false}
+                        onValueChange={(v) => updateSettings({ journeyReminderEnabled: v })}
+                        trackColor={{ false: theme.glassSurface, true: theme.primary + '70' }}
+                        thumbColor={settings.journeyReminderEnabled !== false ? theme.primary : theme.textMuted}
                       />
                     </View>
                   </View>
@@ -1623,22 +1609,6 @@ export const MoreScreen: React.FC = React.memo(() => {
           </View>
         </View>
       </Modal>
-
-      {/* Edit Decision Wheel Modal */}
-      <EditWheelModal
-        visible={showEditWheelModal}
-        onClose={() => {
-          setShowEditWheelModal(false);
-          setWheelToEdit(null);
-        }}
-        wheelToEdit={wheelToEdit}
-      />
-
-      {/* Decision History Modal */}
-      <DecisionHistoryModal
-        visible={showHistoryModal}
-        onClose={() => setShowHistoryModal(false)}
-      />
 
       {/* Account Details & Security Modal */}
       <AccountDetailsModal

@@ -67,7 +67,7 @@ export const RootNavigator: React.FC = () => {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       try {
         window.history.pushState({ tab: 'Home' }, '', window.location.href);
-      } catch {}
+      } catch { }
 
       const onPopState = () => {
         handleBackAction();
@@ -95,9 +95,9 @@ export const RootNavigator: React.FC = () => {
   const webGlassTabStyle: any =
     Platform.OS === 'web'
       ? {
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-        }
+        backdropFilter: 'blur(20px)',
+        WebkitBackdropFilter: 'blur(20px)',
+      }
       : {};
 
   const bottomPadding = Math.max(insets.bottom, 6);

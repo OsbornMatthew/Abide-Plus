@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -11,13 +11,15 @@ import {
   Platform,
 } from 'react-native';
 import { useApp } from '../../context/AppContext';
-import { TaskCategory, TaskPriority, SubTask } from '../../types/todo';
-import { X, Check, Plus, Trash2, CheckSquare, Calendar, Sparkles } from 'lucide-react-native';
+import { TaskCategory, TaskPriority, SubTask, TodoTask } from '../../types/todo';
+import { SwipeBackView } from '../common/SwipeBackView';
+import { X, Check, Plus, Trash2, CheckSquare, Sparkles } from 'lucide-react-native';
 import { spacing, borderRadius } from '../../theme/spacing';
 
 interface AddTodoModalProps {
   visible: boolean;
   onClose: () => void;
+  editingTodo?: TodoTask | null;
 }
 
 const TODO_CATEGORIES: { key: TaskCategory; labelEn: string; labelTa: string }[] = [
@@ -31,58 +33,87 @@ const TODO_CATEGORIES: { key: TaskCategory; labelEn: string; labelTa: string }[]
   { key: 'Family', labelEn: 'Family & Home', labelTa: 'குடும்பம் & இல்லம்' },
 ];
 
-export const AddTodoModal: React.FC<AddTodoModalProps> = ({ visible, onClose }) => {
-  const { theme, settings, addTodo } = useApp();
+export const AddTodoModal: React.FC<AddTodoModalProps> = ({ visible, onClose, editingTodo }) => {
+  if (!visible) return null;
+  return (
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+      <SwipeBackView onSwipeBack={onClose}>
+        <AddTodoModalContent onClose={onClose} editingTodo={editingTodo} />
+      </SwipeBackView>
+    </Modal>
+  );
+};
+
+const AddTodoModalContent: React.FC<Omit<AddTodoModalProps, 'visible'>> = ({ onClose, editingTodo }) => {
+  const { theme, settings, addTodo, updateTodo } = useApp();
   const isTamil = settings.displayLanguage === 'ta';
 
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [category, setCategory] = useState<TaskCategory>('Spiritual');
-  const [priority, setPriority] = useState<TaskPriority>('medium');
-  const [isDailyRoutine, setIsDailyRoutine] = useState(false);
-  const [subtasks, setSubtasks] = useState<string[]>([]);
+  const [title, setTitle] = useState(editingTodo?.title || '');
+  const [description, setDescription] = useState(editingTodo?.description || '');
+  const [category, setCategory] = useState<TaskCategory>(editingTodo?.category || 'Spiritual');
+  const [priority, setPriority] = useState<TaskPriority>(editingTodo?.priority || 'medium');
+  const [isDailyRoutine, setIsDailyRoutine] = useState(Boolean(editingTodo?.isDailyRoutine));
+  const [subtasks, setSubtasks] = useState<SubTask[]>(editingTodo?.subTasks || []);
   const [currentSubtask, setCurrentSubtask] = useState('');
+
+  useEffect(() => {
+    setTitle(editingTodo?.title || '');
+    setDescription(editingTodo?.description || '');
+    setCategory(editingTodo?.category || 'Spiritual');
+    setPriority(editingTodo?.priority || 'medium');
+    setIsDailyRoutine(Boolean(editingTodo?.isDailyRoutine));
+    setSubtasks(editingTodo?.subTasks || []);
+    setCurrentSubtask('');
+  }, [editingTodo]);
 
   const addSubtaskItem = () => {
     if (currentSubtask.trim()) {
-      setSubtasks([...subtasks, currentSubtask.trim()]);
+      setSubtasks((prev) => [
+        ...prev,
+        { id: `sub-${Date.now()}-${prev.length}`, title: currentSubtask.trim(), isDone: false },
+      ]);
       setCurrentSubtask('');
     }
   };
 
   const removeSubtaskItem = (index: number) => {
-    setSubtasks(subtasks.filter((_, i) => i !== index));
+    setSubtasks((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async () => {
     if (!title.trim()) return;
 
-    const formattedSubtasks: SubTask[] = subtasks.map((text, idx) => ({
-      id: `sub-${Date.now()}-${idx}`,
-      title: text,
-      isDone: false,
-    }));
+    const pendingTyped = currentSubtask.trim();
+    const finalSubtasks = pendingTyped
+      ? [...subtasks, { id: `sub-${Date.now()}-${subtasks.length}`, title: pendingTyped, isDone: false }]
+      : subtasks;
 
-    await addTodo({
-      title: title.trim(),
-      description: description.trim() || undefined,
-      category,
-      priority,
-      dueDate: new Date().toISOString().split('T')[0],
-      isCompleted: false,
-      isDailyRoutine,
-      subTasks: formattedSubtasks,
-    });
+    if (editingTodo) {
+      await updateTodo(editingTodo.id, {
+        title: title.trim(),
+        description: description.trim() || undefined,
+        category,
+        priority,
+        isDailyRoutine,
+        subTasks: finalSubtasks,
+      });
+    } else {
+      await addTodo({
+        title: title.trim(),
+        description: description.trim() || undefined,
+        category,
+        priority,
+        dueDate: new Date().toISOString().split('T')[0],
+        isCompleted: false,
+        isDailyRoutine,
+        subTasks: finalSubtasks,
+      });
+    }
 
-    setTitle('');
-    setDescription('');
-    setSubtasks([]);
-    setIsDailyRoutine(false);
     onClose();
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={[styles.backdrop, { backgroundColor: theme.modalBackdrop }]}
@@ -99,7 +130,9 @@ export const AddTodoModal: React.FC<AddTodoModalProps> = ({ visible, onClose }) 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <CheckSquare size={20} color={theme.primary} />
               <Text style={[styles.modalTitle, { color: theme.text }]}>
-                {isTamil ? 'புதிய பணி / காரியம் சேர்த்தல்' : 'New Task / To-Do'}
+                {editingTodo
+                  ? isTamil ? 'பணியைத் திருத்துக' : 'Edit Task'
+                  : isTamil ? 'புதிய பணி / காரியம் சேர்த்தல்' : 'New Task / Checklist'}
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={[styles.closeBtn, { backgroundColor: theme.cardAlt }]}>
@@ -230,8 +263,8 @@ export const AddTodoModal: React.FC<AddTodoModalProps> = ({ visible, onClose }) 
               </View>
 
               {subtasks.map((st, idx) => (
-                <View key={idx} style={[styles.subtaskItem, { backgroundColor: theme.cardAlt }]}>
-                  <Text style={[styles.subtaskItemText, { color: theme.text }]}>• {st}</Text>
+                <View key={st.id || idx} style={[styles.subtaskItem, { backgroundColor: theme.cardAlt }]}>
+                  <Text style={[styles.subtaskItemText, { color: theme.text }]}>• {st.title}</Text>
                   <TouchableOpacity onPress={() => removeSubtaskItem(idx)}>
                     <Trash2 size={14} color={theme.danger} />
                   </TouchableOpacity>
@@ -280,13 +313,14 @@ export const AddTodoModal: React.FC<AddTodoModalProps> = ({ visible, onClose }) 
             >
               <Check size={16} color="#090A0E" />
               <Text style={[styles.submitBtnText, { color: '#090A0E' }]}>
-                {isTamil ? 'பணியைச் சேமிக்கவும்' : 'Save Task'}
+                {editingTodo
+                  ? isTamil ? 'மாற்றங்களைச் சேமிக்க' : 'Update Task'
+                  : isTamil ? 'பணியைச் சேமிக்கவும்' : 'Save Task'}
               </Text>
             </TouchableOpacity>
           </ScrollView>
         </View>
       </KeyboardAvoidingView>
-    </Modal>
   );
 };
 

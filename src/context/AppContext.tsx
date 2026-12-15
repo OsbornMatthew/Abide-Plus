@@ -21,15 +21,13 @@ import {
 import { TodoTask } from '../types/todo';
 import { UserProfile } from '../types/auth';
 import { Habit, DEFAULT_HABITS } from '../types/habit';
-import { DecisionWheel, DecisionResult } from '../types/decision';
-import { DEFAULT_DECISION_WHEELS } from '../data/defaultWheels';
 import { ALL_BIBLE_BOOKS, getCleanBibleBooks } from '../data/bibleBooks';
-import { READING_PLANS, getCleanReadingPlans } from '../data/readingPlans';
+import { READING_PLANS, getCleanReadingPlans, mergeWithDefaultPlans } from '../data/readingPlans';
 import { AppSettings, DEFAULT_SETTINGS, StorageService, SEED_TODOS } from '../services/storage';
 import { AuthService } from '../services/authStorage';
 import { FirebaseSyncService, UserCloudData } from '../services/firebase';
 import { darkTheme, lightTheme, ColorPalette } from '../theme/colors';
-import { DAILY_VERSES } from '../data/dailyVerses';
+import { DAILY_VERSES, getVerseIndexForDate } from '../data/dailyVerses';
 import { getLocalDateString, getYesterdayLocalDateString, calculateHabitStreak, calculateBestHabitStreak } from '../utils/dateUtils';
 import {
   getAndroidNotificationPermissionStatus,
@@ -156,17 +154,6 @@ interface AppContextType {
     overallBestStreak: number;
   };
 
-  // Decision Maker Wheel & History
-  decisionWheels: DecisionWheel[];
-  decisionResults: DecisionResult[];
-  activeWheelId: string;
-  setActiveWheelId: (id: string) => void;
-  addDecisionWheel: (wheel: Omit<DecisionWheel, 'id' | 'createdAt'>) => Promise<void>;
-  updateDecisionWheel: (id: string, updates: Partial<DecisionWheel>) => Promise<void>;
-  deleteDecisionWheel: (id: string) => Promise<void>;
-  recordDecisionResult: (result: Omit<DecisionResult, 'id' | 'timestamp'>) => Promise<void>;
-  clearDecisionHistory: () => Promise<void>;
-
   // Backup & Restore
   exportBackupData: () => Promise<string>;
   importBackupData: (jsonStr: string) => Promise<boolean>;
@@ -193,19 +180,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [memoryVerses, setMemoryVerses] = useState<ScriptureMemoryCard[]>([]);
   const [fastingRecords, setFastingRecords] = useState<FastingRecord[]>([]);
   const [habits, setHabits] = useState<Habit[]>([]);
-  const [decisionWheels, setDecisionWheels] = useState<DecisionWheel[]>([]);
-  const [decisionResults, setDecisionResults] = useState<DecisionResult[]>([]);
-  const [activeWheelId, setActiveWheelId] = useState<string>('');
 
-  // Deterministic 1 Verse per day based on calendar day-of-year
-  const todayVerseIndex = useMemo(() => {
-    const now = new Date();
-    const start = new Date(now.getFullYear(), 0, 0);
-    const diff = now.getTime() - start.getTime();
-    const oneDay = 1000 * 60 * 60 * 24;
-    const dayOfYear = Math.floor(diff / oneDay);
-    return Math.abs(dayOfYear) % DAILY_VERSES.length;
-  }, []);
+  // Deterministic 1 Verse per day synced identically with Archive & Notifications
+  const todayVerseIndex = useMemo(() => getVerseIndexForDate(new Date()), []);
 
   const [activeVerseIndex, setActiveVerseIndex] = useState<number>(todayVerseIndex);
   const [isLoading, setIsLoading] = useState(true);
@@ -284,8 +261,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           loadedMemoryVerses,
           loadedFasts,
           loadedHabits,
-          loadedWheels,
-          loadedResults,
         ] = await Promise.all([
           StorageService.getSettings(),
           StorageService.getBibleBooks(uid),
@@ -298,15 +273,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           StorageService.getMemoryVerses(uid),
           StorageService.getFastingRecords(uid),
           StorageService.getHabits(uid),
-          StorageService.getDecisionWheels(uid),
-          StorageService.getDecisionResults(uid),
         ]);
 
         setUser(activeUser);
         setSavedUsers(usersList);
         setSettings(loadedSettings);
         setBibleBooks(uid && loadedBooks && loadedBooks.length > 0 ? loadedBooks : getCleanBibleBooks());
-        setReadingPlans(uid && loadedPlans && loadedPlans.length > 0 ? loadedPlans : getCleanReadingPlans());
+        setReadingPlans(uid && loadedPlans && loadedPlans.length > 0 ? mergeWithDefaultPlans(loadedPlans) : getCleanReadingPlans());
 
         // Clean out default seed habits so users start with their own, and compute accurate streaks
         const defaultHabitIds = new Set([
@@ -331,22 +304,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
             };
           });
         setHabits(userHabits);
-
-        // Clean out default seed wheels so users start with their own
-        const defaultWheelIds = new Set([
-          'wheel-scripture-study',
-          'wheel-prayer-intercession',
-          'wheel-kindness-mission',
-          'wheel-daily-focus',
-        ]);
-        const userWheels = (loadedWheels || []).filter((w: any) => w && w.id && !defaultWheelIds.has(w.id));
-        setDecisionWheels(userWheels);
-        if (userWheels.length > 0) {
-          setActiveWheelId(userWheels[0].id);
-        } else {
-          setActiveWheelId('');
-        }
-        setDecisionResults(loadedResults || []);
 
         // Filter out any old pre-loaded seed notes so user starts with a completely clean slate
         const cleanNotes = (loadedVerseNotes || []).filter(
@@ -425,17 +382,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         setSermons(loadedSermons);
         setMemoryVerses(loadedMemoryVerses);
         setFastingRecords(loadedFasts);
-        if (loadedWheels && loadedWheels.length > 0) {
-          setDecisionWheels(loadedWheels);
-          setActiveWheelId(loadedWheels[0].id);
-        }
-        if (loadedResults) {
-          setDecisionResults(loadedResults);
-        }
 
-        // Day of year based index
-        const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 1000 / 60 / 60 / 24);
-        setActiveVerseIndex(dayOfYear % DAILY_VERSES.length);
+        setActiveVerseIndex(getVerseIndexForDate(new Date()));
       } catch (e) {
         console.error('Error loading initial data', e);
       } finally {
@@ -515,7 +463,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       setBibleBooks(cloud.bibleBooks);
     }
     if (cloud.readingPlans && Array.isArray(cloud.readingPlans) && cloud.readingPlans.length > 0) {
-      setReadingPlans(cloud.readingPlans);
+      setReadingPlans(mergeWithDefaultPlans(cloud.readingPlans));
     }
     if (cloud.habits && Array.isArray(cloud.habits)) {
       const sanitizedHabits = cloud.habits.map((h: any) => {
@@ -530,15 +478,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         };
       });
       setHabits(sanitizedHabits);
-    }
-    if (cloud.decisionWheels && Array.isArray(cloud.decisionWheels)) {
-      setDecisionWheels(cloud.decisionWheels);
-      if (cloud.decisionWheels.length > 0) {
-        setActiveWheelId(cloud.decisionWheels[0].id);
-      }
-    }
-    if (cloud.decisionResults && Array.isArray(cloud.decisionResults)) {
-      setDecisionResults(cloud.decisionResults);
     }
     if (cloud.settings && typeof cloud.settings === 'object') {
       setSettings((prev) => ({ ...prev, ...cloud.settings }));
@@ -635,8 +574,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     setPrayers([]);
     setTransactions([]);
     setHabits([]);
-    setDecisionWheels([]);
-    setDecisionResults([]);
     setVerseNotes([]);
     setSermons([]);
     setMemoryVerses([]);
@@ -644,12 +581,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     setTodos(SEED_TODOS);
     setBibleBooks(cleanBooks);
     setReadingPlans(cleanPlans);
-    setActiveWheelId('');
     await StorageService.savePrayers([]);
     await StorageService.saveTransactions([]);
     await StorageService.saveHabits([]);
-    await StorageService.saveDecisionWheels([]);
-    await StorageService.saveDecisionResults([]);
     await StorageService.saveVerseNotes([]);
     await StorageService.saveSermons([]);
     await StorageService.saveMemoryVerses([]);
@@ -673,21 +607,17 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       const loadedPrayers = await StorageService.getPrayers(targetUser.id);
       const loadedTxs = await StorageService.getTransactions(targetUser.id);
       const loadedTodos = await StorageService.getTodos(targetUser.id);
-      const loadedWheels = await StorageService.getDecisionWheels(targetUser.id);
-      const loadedResults = await StorageService.getDecisionResults(targetUser.id);
       const loadedNotes = await StorageService.getVerseNotes(targetUser.id);
       const loadedSermons = await StorageService.getSermons(targetUser.id);
       const loadedMems = await StorageService.getMemoryVerses(targetUser.id);
       const loadedFasts = await StorageService.getFastingRecords(targetUser.id);
 
       setBibleBooks(cleanBooks || getCleanBibleBooks());
-      setReadingPlans(cleanPlans || getCleanReadingPlans());
+      setReadingPlans(mergeWithDefaultPlans(cleanPlans));
       setHabits(loadedHabits || []);
       setPrayers(loadedPrayers || []);
       setTransactions(loadedTxs || []);
       setTodos(loadedTodos || SEED_TODOS);
-      setDecisionWheels(loadedWheels || []);
-      setDecisionResults(loadedResults || []);
       setVerseNotes(loadedNotes || []);
       setSermons(loadedSermons || []);
       setMemoryVerses(loadedMems || []);
@@ -742,8 +672,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           cloud.bibleBooks ? StorageService.saveBibleBooks(cloud.bibleBooks, targetUid) : Promise.resolve(),
           cloud.readingPlans ? StorageService.saveReadingPlans(cloud.readingPlans, targetUid) : Promise.resolve(),
           cloud.habits ? StorageService.saveHabits(cloud.habits, targetUid) : Promise.resolve(),
-          cloud.decisionWheels ? StorageService.saveDecisionWheels(cloud.decisionWheels, targetUid) : Promise.resolve(),
-          cloud.decisionResults ? StorageService.saveDecisionResults(cloud.decisionResults, targetUid) : Promise.resolve(),
           cloud.settings ? StorageService.saveSettings(cloud.settings) : Promise.resolve(),
         ]);
       }
@@ -816,53 +744,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const setCurrency = async (curr: CurrencySetting) => {
     await updateSettings({ currency: curr });
   };
-
-  // Sync Android native daily local notifications whenever settings or app foreground state changes
-  useEffect(() => {
-    if (isLoading || Platform.OS !== 'android') return;
-
-    let cancelled = false;
-    const syncSchedule = async () => {
-      const verseOn = settings.verseReminderEnabled !== false;
-      const bibleOn = settings.bibleReminderEnabled !== false;
-      const taskOn = settings.taskReminderEnabled !== false;
-      const shouldAsk = settings.dailyReminderEnabled && (verseOn || bibleOn || taskOn);
-      const result = await syncDailyQuietTimeNotification({
-        enabled: settings.dailyReminderEnabled,
-        time: settings.dailyReminderTime,
-        language: settings.displayLanguage,
-        verseEnabled: verseOn,
-        bibleEnabled: bibleOn,
-        taskEnabled: taskOn,
-        askPermissionIfNeeded: shouldAsk,
-      });
-      if (!cancelled) {
-        const status = await getAndroidNotificationPermissionStatus();
-        setNotificationPermission(result.permissionGranted ? 'granted' : status);
-      }
-    };
-
-    syncSchedule();
-
-    const appStateSub = AppState.addEventListener('change', (nextState) => {
-      if (nextState === 'active') {
-        syncSchedule();
-      }
-    });
-
-    return () => {
-      cancelled = true;
-      appStateSub.remove();
-    };
-  }, [
-    isLoading,
-    settings.dailyReminderEnabled,
-    settings.dailyReminderTime,
-    settings.verseReminderEnabled,
-    settings.bibleReminderEnabled,
-    settings.taskReminderEnabled,
-    settings.displayLanguage,
-  ]);
 
   const enableDailyNotification = async (enabled: boolean): Promise<boolean> => {
     if (Platform.OS !== 'android') {
@@ -1209,6 +1090,66 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     };
   }, [todos]);
 
+  // Sync Android native daily local notifications whenever settings, progress, or foreground state changes
+  useEffect(() => {
+    if (isLoading || Platform.OS !== 'android') return;
+
+    let cancelled = false;
+    const syncSchedule = async () => {
+      const verseOn = settings.verseReminderEnabled !== false;
+      const bibleOn = settings.bibleReminderEnabled !== false;
+      const taskOn = settings.taskReminderEnabled !== false;
+      const journeyOn = settings.journeyReminderEnabled !== false;
+      const shouldAsk = settings.dailyReminderEnabled && (verseOn || bibleOn || taskOn || journeyOn);
+      const pendingTasksCount = Math.max(0, dailyTaskStats.totalToday - dailyTaskStats.completedToday);
+      const result = await syncDailyQuietTimeNotification({
+        enabled: settings.dailyReminderEnabled,
+        time: settings.dailyReminderTime,
+        language: settings.displayLanguage,
+        verseEnabled: verseOn,
+        bibleEnabled: bibleOn,
+        taskEnabled: taskOn,
+        journeyEnabled: journeyOn,
+        biblePercentage: bibleProgress.totalPercentage,
+        readChaptersCount: bibleProgress.readChaptersCount,
+        totalChapters: bibleProgress.totalChapters,
+        pendingTasksCount,
+        askPermissionIfNeeded: shouldAsk,
+      });
+      if (!cancelled) {
+        const status = await getAndroidNotificationPermissionStatus();
+        setNotificationPermission(result.permissionGranted ? 'granted' : status);
+      }
+    };
+
+    syncSchedule();
+
+    const appStateSub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        syncSchedule();
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      appStateSub.remove();
+    };
+  }, [
+    isLoading,
+    settings.dailyReminderEnabled,
+    settings.dailyReminderTime,
+    settings.verseReminderEnabled,
+    settings.bibleReminderEnabled,
+    settings.taskReminderEnabled,
+    settings.journeyReminderEnabled,
+    settings.displayLanguage,
+    bibleProgress.totalPercentage,
+    bibleProgress.readChaptersCount,
+    bibleProgress.totalChapters,
+    dailyTaskStats.totalToday,
+    dailyTaskStats.completedToday,
+  ]);
+
   // Sermons & Memory Verses
   const addSermon = async (sermon: Omit<SermonNote, 'id'>) => {
     const newSermon: SermonNote = { ...sermon, id: 'sermon-' + Date.now() };
@@ -1396,55 +1337,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     };
   }, [habits]);
 
-  // Decision Maker Wheel Functions
-  const addDecisionWheel = async (wheel: Omit<DecisionWheel, 'id' | 'createdAt'>) => {
-    const newWheel: DecisionWheel = {
-      ...wheel,
-      id: 'wheel-' + Date.now(),
-      createdAt: new Date().toISOString(),
-    };
-    const updated = [newWheel, ...decisionWheels];
-    setDecisionWheels(updated);
-    setActiveWheelId(newWheel.id);
-    await StorageService.saveDecisionWheels(updated, user?.id);
-    syncUserCloud({ decisionWheels: updated } as any);
-  };
-
-  const updateDecisionWheel = async (id: string, updates: Partial<DecisionWheel>) => {
-    const updated = decisionWheels.map((w) => (w.id === id ? { ...w, ...updates } : w));
-    setDecisionWheels(updated);
-    await StorageService.saveDecisionWheels(updated, user?.id);
-    syncUserCloud({ decisionWheels: updated } as any);
-  };
-
-  const deleteDecisionWheel = async (id: string) => {
-    const updated = decisionWheels.filter((w) => w.id !== id);
-    setDecisionWheels(updated);
-    if (activeWheelId === id) {
-      setActiveWheelId(updated[0]?.id || '');
-    }
-    await StorageService.saveDecisionWheels(updated, user?.id);
-    syncUserCloud({ decisionWheels: updated } as any);
-  };
-
-  const recordDecisionResult = async (result: Omit<DecisionResult, 'id' | 'timestamp'>) => {
-    const newResult: DecisionResult = {
-      ...result,
-      id: 'res-' + Date.now(),
-      timestamp: new Date().toISOString(),
-    };
-    const updated = [newResult, ...decisionResults];
-    setDecisionResults(updated);
-    await StorageService.saveDecisionResults(updated, user?.id);
-    syncUserCloud({ decisionResults: updated } as any);
-  };
-
-  const clearDecisionHistory = async () => {
-    setDecisionResults([]);
-    await StorageService.saveDecisionResults([], user?.id);
-    syncUserCloud({ decisionResults: [] } as any);
-  };
-
   // Backup & Restore
   const exportBackupData = async () => {
     return await StorageService.exportFullBackup(user?.id);
@@ -1466,8 +1358,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         loadedMemoryVerses,
         loadedFasts,
         loadedHabits,
-        loadedWheels,
-        loadedResults,
       ] = await Promise.all([
         StorageService.getSettings(),
         StorageService.getBibleBooks(uid),
@@ -1480,12 +1370,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         StorageService.getMemoryVerses(uid),
         StorageService.getFastingRecords(uid),
         StorageService.getHabits(uid),
-        StorageService.getDecisionWheels(uid),
-        StorageService.getDecisionResults(uid),
       ]);
       setSettings(loadedSettings || DEFAULT_SETTINGS);
       setBibleBooks(loadedBooks || getCleanBibleBooks());
-      setReadingPlans(loadedPlans || getCleanReadingPlans());
+      setReadingPlans(mergeWithDefaultPlans(loadedPlans));
       setVerseNotes(loadedVerseNotes || []);
       setPrayers(loadedPrayers || []);
       setTransactions(loadedTxs || []);
@@ -1494,13 +1382,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       setMemoryVerses(loadedMemoryVerses || []);
       setFastingRecords(loadedFasts || []);
       setHabits(loadedHabits || []);
-      if (loadedWheels && loadedWheels.length > 0) {
-        setDecisionWheels(loadedWheels);
-        setActiveWheelId(loadedWheels[0].id);
-      }
-      if (loadedResults) {
-        setDecisionResults(loadedResults);
-      }
     }
     return success;
   };
@@ -1577,15 +1458,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     updateHabit,
     deleteHabit,
     habitStats,
-    decisionWheels,
-    decisionResults,
-    activeWheelId,
-    setActiveWheelId,
-    addDecisionWheel,
-    updateDecisionWheel,
-    deleteDecisionWheel,
-    recordDecisionResult,
-    clearDecisionHistory,
     exportBackupData,
     importBackupData,
     deleteAccount,
@@ -1612,9 +1484,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     fastingRecords,
     habits,
     habitStats,
-    decisionWheels,
-    decisionResults,
-    activeWheelId,
     notificationPermission,
     isLoading,
   ]);

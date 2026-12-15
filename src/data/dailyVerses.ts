@@ -1,6 +1,7 @@
 import { VerseOfTheDay } from '../types/spiritual';
+import { YOUTH_MOTIVATIONAL_VERSES } from './youthVerses';
 
-export const DAILY_VERSES: VerseOfTheDay[] = [
+const BASE_VERSES: VerseOfTheDay[] = [
   {
     id: 'vod-1',
     referenceEn: 'Jeremiah 29:11',
@@ -84,5 +85,22 @@ export const DAILY_VERSES: VerseOfTheDay[] = [
     theme: 'Kingdom Priority',
     themeTa: 'ராஜ்யத்திற்கு முதலிடம்',
     category: 'Wisdom',
-  }
+  },
 ];
+
+export const DAILY_VERSES: VerseOfTheDay[] = [...BASE_VERSES, ...YOUTH_MOTIVATIONAL_VERSES];
+
+/**
+ * Deterministic calendar-day index shared across HomeScreen, the 365-day
+ * Archive modal, and daily notifications so "Today" always shows the exact same verse.
+ */
+export const getVerseIndexForDate = (date: Date = new Date()): number => {
+  const utcMidnight = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  const dayNumber = Math.floor(utcMidnight / 86400000);
+  const len = DAILY_VERSES.length;
+  return ((dayNumber % len) + len) % len;
+};
+
+export const getVerseForDate = (date: Date = new Date()): VerseOfTheDay => {
+  return DAILY_VERSES[getVerseIndexForDate(date)] || DAILY_VERSES[0];
+};

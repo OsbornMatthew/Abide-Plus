@@ -50,8 +50,6 @@ export interface UserCloudData {
   memoryVerses?: any[];
   fastingRecords?: any[];
   habits?: any[];
-  decisionWheels?: any[];
-  decisionResults?: any[];
   lastSyncedAt?: string;
   userProfile?: UserProfile;
 }
@@ -67,7 +65,7 @@ export const FirebaseSyncService = {
       if (!userId) return false;
       const cleanUserId = userId.replace(/[^a-zA-Z0-9_-]/g, "_");
       const userDocRef = doc(db, "users", cleanUserId);
-      
+
       // Strip undefined values which cause Firestore setDoc to fail
       const cleanPayload = JSON.parse(JSON.stringify(data));
       await setDoc(

@@ -327,305 +327,305 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onClose, isMa
     <SwipeBackView onSwipeBack={handleAuthBack} enabled={!isMandatory || showAuthForm}>
       <GlassBackdrop>
         <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.container}
-      >
-        <View
-          style={[
-            styles.topCloseBar,
-            {
-              paddingTop: Math.max(insets.top, 14) + 6,
-            },
-          ]}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={styles.container}
         >
-          {isMandatory ? (
-            <TouchableOpacity
-              style={[styles.closePillBtn, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
-              onPress={() => setShowAuthForm(false)}
-              activeOpacity={0.75}
-            >
-              <ArrowLeft size={14} color={theme.text} />
-              <Text style={[styles.closePillText, { color: theme.text }]}>
-                {isTamil ? 'பின்செல்' : 'Back'}
+          <View
+            style={[
+              styles.topCloseBar,
+              {
+                paddingTop: Math.max(insets.top, 14) + 6,
+              },
+            ]}
+          >
+            {isMandatory ? (
+              <TouchableOpacity
+                style={[styles.closePillBtn, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
+                onPress={() => setShowAuthForm(false)}
+                activeOpacity={0.75}
+              >
+                <ArrowLeft size={14} color={theme.text} />
+                <Text style={[styles.closePillText, { color: theme.text }]}>
+                  {isTamil ? 'பின்செல்' : 'Back'}
+                </Text>
+              </TouchableOpacity>
+            ) : (
+              <Text style={[styles.topBarTitle, { color: theme.textMuted }]}>
+                {user ? (isTamil ? 'பயனர் கணக்கு' : 'Account') : isTamil ? 'உள்நுழைக' : 'Sign In'}
               </Text>
-            </TouchableOpacity>
-          ) : (
-            <Text style={[styles.topBarTitle, { color: theme.textMuted }]}>
-              {user ? (isTamil ? 'பயனர் கணக்கு' : 'Account') : isTamil ? 'உள்நுழைக' : 'Sign In'}
-            </Text>
-          )}
+            )}
 
-          {!isMandatory && (
-            <TouchableOpacity
-              style={[styles.closePillBtn, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
-              onPress={handleDismiss}
-              activeOpacity={0.75}
-            >
-              <X size={14} color={theme.text} />
-              <Text style={[styles.closePillText, { color: theme.text }]}>
-                {isTamil ? 'மூடு' : 'Close'}
-              </Text>
-            </TouchableOpacity>
-          )}
-        </View>
-
-        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          <View style={styles.logoHeader}>
-            <AbideLogo fontSize={34} />
-            <Text style={[styles.tagline, { color: theme.textMuted }]}>
-              {isTamil
-                ? 'கிறிஸ்தவ ஆவிக்குரிய & காரியஸ்த தோழன்'
-                : 'Read, pray and give with purpose, one day at a time.'}
-            </Text>
+            {!isMandatory && (
+              <TouchableOpacity
+                style={[styles.closePillBtn, { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}
+                onPress={handleDismiss}
+                activeOpacity={0.75}
+              >
+                <X size={14} color={theme.text} />
+                <Text style={[styles.closePillText, { color: theme.text }]}>
+                  {isTamil ? 'மூடு' : 'Close'}
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
 
-          {!isMandatory && !user && (
-            <GlassCard radius={18} style={styles.authCard} contentStyle={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <View
-                style={[
-                  styles.avatarCircle,
-                  {
-                    width: 40,
-                    height: 40,
-                    borderRadius: 20,
-                    backgroundColor: settings.profilePhotoUri ? 'transparent' : theme.primary,
-                    borderWidth: settings.profilePhotoUri ? 1.5 : 0,
-                    borderColor: theme.primary,
-                  },
-                ]}
-              >
-                {settings.profilePhotoUri ? (
-                  <Image source={{ uri: settings.profilePhotoUri }} style={{ width: 40, height: 40, borderRadius: 20 }} />
-                ) : (
-                  <User size={18} color="#090A0E" />
-                )}
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.userDisplayName, { color: theme.text }]}>
-                  {isTamil ? 'சுயவிவரப் படம்' : 'Profile Photo'}
+          <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+            <View style={styles.logoHeader}>
+              <AbideLogo fontSize={34} />
+              <Text style={[styles.tagline, { color: theme.textMuted }]}>
+                {isTamil
+                  ? 'கிறிஸ்தவ ஆவிக்குரிய & காரியஸ்த தோழன்'
+                  : 'Read, pray and give with purpose, one day at a time.'}
+              </Text>
+            </View>
+
+            {!isMandatory && !user && (
+              <GlassCard radius={18} style={styles.authCard} contentStyle={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <View
+                  style={[
+                    styles.avatarCircle,
+                    {
+                      width: 40,
+                      height: 40,
+                      borderRadius: 20,
+                      backgroundColor: settings.profilePhotoUri ? 'transparent' : theme.primary,
+                      borderWidth: settings.profilePhotoUri ? 1.5 : 0,
+                      borderColor: theme.primary,
+                    },
+                  ]}
+                >
+                  {settings.profilePhotoUri ? (
+                    <Image source={{ uri: settings.profilePhotoUri }} style={{ width: 40, height: 40, borderRadius: 20 }} />
+                  ) : (
+                    <User size={18} color="#090A0E" />
+                  )}
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.userDisplayName, { color: theme.text }]}>
+                    {isTamil ? 'சுயவிவரப் படம்' : 'Profile Photo'}
+                  </Text>
+                  <Text style={[styles.userEmail, { color: theme.textMuted }]}>
+                    {settings.profilePhotoUri
+                      ? isTamil ? 'மேல் வலது மூலையில் காட்டப்படுகிறது' : 'Displayed in top corner'
+                      : isTamil ? 'உள்நுழையாமல் படம் சேர்க்கலாம்' : 'Set your top-corner photo'}
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  onPress={async () => {
+                    const res = await pickProfilePhoto(isTamil);
+                    if (res.uri) await updateProfilePhoto(res.uri);
+                  }}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 5,
+                    paddingHorizontal: 11,
+                    paddingVertical: 7,
+                    borderRadius: borderRadius.pill,
+                    backgroundColor: theme.glassInner,
+                    borderWidth: 1,
+                    borderColor: theme.glassBorder,
+                  }}
+                >
+                  <Camera size={12} color={theme.primary} />
+                  <Text style={{ fontSize: 11.5, fontWeight: '700', color: theme.text }}>
+                    {settings.profilePhotoUri ? (isTamil ? 'மாற்று' : 'Change') : (isTamil ? 'தேர்வு' : 'Choose')}
+                  </Text>
+                </TouchableOpacity>
+              </GlassCard>
+            )}
+
+            <GlassCard
+              elevated
+              accentColor={theme.primary}
+              radius={22}
+              style={styles.authCard}
+              contentStyle={{ padding: spacing.lg + 2 }}
+            >
+              <Text style={[styles.authTitle, { color: theme.text }]}>
+                {isRegisterMode
+                  ? isTamil
+                    ? 'புதிய கணக்கை உருவாக்கவும்'
+                    : 'Create Abide+ Account'
+                  : isTamil
+                    ? 'மின்னஞ்சல் மூலம் உள்நுழைக'
+                    : 'Sign in to Abide+'}
+              </Text>
+
+              {isRegisterMode && (
+                <View style={styles.inputGroup}>
+                  <Text style={[styles.inputLabel, { color: theme.textMuted }]}>
+                    {isTamil ? 'பெயர்' : 'Your Name'}
+                  </Text>
+                  <TextInput
+                    style={[
+                      styles.inputField,
+                      { backgroundColor: theme.glassInner, borderColor: theme.glassBorder, color: theme.text },
+                    ]}
+                    placeholder={isTamil ? 'எ.கா. டேவிட்' : 'e.g. David Solomon'}
+                    placeholderTextColor={theme.textMuted}
+                    value={displayName}
+                    onChangeText={setDisplayName}
+                  />
+                </View>
+              )}
+
+              <View style={styles.inputGroup}>
+                <Text style={[styles.inputLabel, { color: theme.textMuted }]}>
+                  {isTamil ? 'மின்னஞ்சல் முகவரி' : 'Email Address'}
                 </Text>
-                <Text style={[styles.userEmail, { color: theme.textMuted }]}>
-                  {settings.profilePhotoUri
-                    ? isTamil ? 'மேல் வலது மூலையில் காட்டப்படுகிறது' : 'Displayed in top corner'
-                    : isTamil ? 'உள்நுழையாமல் படம் சேர்க்கலாம்' : 'Set your top-corner photo'}
-                </Text>
+                <View
+                  style={[
+                    styles.inputFieldWithIcon,
+                    { backgroundColor: theme.glassInner, borderColor: theme.glassBorder },
+                  ]}
+                >
+                  <Mail size={15} color={theme.textMuted} />
+                  <TextInput
+                    style={[styles.inputInner, { color: theme.text }]}
+                    placeholder="servant@abide.plus"
+                    placeholderTextColor={theme.textMuted}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    value={email}
+                    onChangeText={setEmail}
+                  />
+                </View>
               </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={[styles.inputLabel, { color: theme.textMuted }]}>
+                  {isTamil ? 'கடவுச்சொல்' : 'Password'}
+                </Text>
+                <View
+                  style={[
+                    styles.inputFieldWithIcon,
+                    { backgroundColor: theme.glassInner, borderColor: theme.glassBorder },
+                  ]}
+                >
+                  <Lock size={15} color={theme.textMuted} />
+                  <TextInput
+                    style={[styles.inputInner, { color: theme.text }]}
+                    placeholder="••••••••"
+                    placeholderTextColor={theme.textMuted}
+                    secureTextEntry
+                    value={password}
+                    onChangeText={setPassword}
+                  />
+                </View>
+              </View>
+
               <TouchableOpacity
-                onPress={async () => {
-                  const res = await pickProfilePhoto(isTamil);
-                  if (res.uri) await updateProfilePhoto(res.uri);
-                }}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 5,
-                  paddingHorizontal: 11,
-                  paddingVertical: 7,
-                  borderRadius: borderRadius.pill,
-                  backgroundColor: theme.glassInner,
-                  borderWidth: 1,
-                  borderColor: theme.glassBorder,
-                }}
+                style={[styles.submitAuthBtn, { backgroundColor: theme.primary }]}
+                onPress={handleAuthSubmit}
+                disabled={loading}
               >
-                <Camera size={12} color={theme.primary} />
-                <Text style={{ fontSize: 11.5, fontWeight: '700', color: theme.text }}>
-                  {settings.profilePhotoUri ? (isTamil ? 'மாற்று' : 'Change') : (isTamil ? 'தேர்வு' : 'Choose')}
+                {loading ? (
+                  <ActivityIndicator size="small" color="#090A0E" />
+                ) : isRegisterMode ? (
+                  <UserPlus size={15} color="#090A0E" />
+                ) : (
+                  <LogIn size={15} color="#090A0E" />
+                )}
+                <Text style={styles.submitAuthBtnText}>
+                  {loading
+                    ? isTamil
+                      ? 'காத்திருக்கவும்...'
+                      : 'Please wait...'
+                    : isRegisterMode
+                      ? isTamil
+                        ? 'கணக்கு உருவாக்கவும்'
+                        : 'Create Account'
+                      : isTamil
+                        ? 'உள்நுழைக'
+                        : 'Sign In'}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity style={styles.switchModeRow} onPress={() => setIsRegisterMode(!isRegisterMode)}>
+                <Text style={[styles.switchModeText, { color: theme.textMuted }]}>
+                  {isRegisterMode
+                    ? isTamil
+                      ? 'ஏற்கனவே கணக்கு உள்ளதா? '
+                      : 'Already have an account? '
+                    : isTamil
+                      ? 'புதிய பயனரா? '
+                      : "Don't have an account? "}
+                  <Text style={{ color: theme.primary, fontWeight: '700' }}>
+                    {isRegisterMode
+                      ? isTamil
+                        ? 'உள்நுழைக'
+                        : 'Sign In'
+                      : isTamil
+                        ? 'பதிவு செய்க'
+                        : 'Create Account'}
+                  </Text>
                 </Text>
               </TouchableOpacity>
             </GlassCard>
-          )}
 
-          <GlassCard
-            elevated
-            accentColor={theme.primary}
-            radius={22}
-            style={styles.authCard}
-            contentStyle={{ padding: spacing.lg + 2 }}
-          >
-            <Text style={[styles.authTitle, { color: theme.text }]}>
-              {isRegisterMode
-                ? isTamil
-                  ? 'புதிய கணக்கை உருவாக்கவும்'
-                  : 'Create Abide+ Account'
-                : isTamil
-                  ? 'மின்னஞ்சல் மூலம் உள்நுழைக'
-                  : 'Sign in to Abide+'}
-            </Text>
+            {savedUsers.length > 0 && (
+              <View style={styles.savedUsersSection}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+                  <Users size={13} color={theme.primary} />
+                  <Text style={[styles.savedUsersTitle, { color: theme.text }]}>
+                    {isTamil ? 'சேமிக்கப்பட்ட பயனர்கள்' : 'Saved Accounts'}
+                  </Text>
+                </View>
 
-            {isRegisterMode && (
-              <View style={styles.inputGroup}>
-                <Text style={[styles.inputLabel, { color: theme.textMuted }]}>
-                  {isTamil ? 'பெயர்' : 'Your Name'}
-                </Text>
-                <TextInput
-                  style={[
-                    styles.inputField,
-                    { backgroundColor: theme.glassInner, borderColor: theme.glassBorder, color: theme.text },
-                  ]}
-                  placeholder={isTamil ? 'எ.கா. டேவிட்' : 'e.g. David Solomon'}
-                  placeholderTextColor={theme.textMuted}
-                  value={displayName}
-                  onChangeText={setDisplayName}
-                />
+                <View style={styles.usersList}>
+                  {savedUsers.map((u) => {
+                    const isActive = user?.id === u.id;
+                    return (
+                      <GlassCard
+                        key={u.id}
+                        radius={16}
+                        accentColor={isActive ? theme.primary : undefined}
+                        contentStyle={styles.userCardRow}
+                      >
+                        <TouchableOpacity
+                          style={{ flexDirection: 'row', alignItems: 'center', flex: 1, gap: 10 }}
+                          onPress={() => handleQuickSwitch(u)}
+                        >
+                          <View
+                            style={[
+                              styles.avatarCircle,
+                              { backgroundColor: u.avatarColor || theme.primary },
+                            ]}
+                          >
+                            {u.photoURL ? (
+                              <Image source={{ uri: u.photoURL }} style={styles.avatarImage} />
+                            ) : (
+                              <Text style={styles.avatarInitial}>{u.displayName.charAt(0).toUpperCase()}</Text>
+                            )}
+                          </View>
+                          <View style={{ flex: 1 }}>
+                            <Text style={[styles.userDisplayName, { color: theme.text }]}>{u.displayName}</Text>
+                            <Text style={[styles.userEmail, { color: theme.textMuted }]}>{u.email}</Text>
+                          </View>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                          style={styles.removeUserBtn}
+                          onPress={() => handleRemoveSavedUser(u.id, u.displayName)}
+                        >
+                          <Trash2 size={14} color={theme.textMuted} />
+                        </TouchableOpacity>
+                      </GlassCard>
+                    );
+                  })}
+                </View>
               </View>
             )}
 
-            <View style={styles.inputGroup}>
-              <Text style={[styles.inputLabel, { color: theme.textMuted }]}>
-                {isTamil ? 'மின்னஞ்சல் முகவரி' : 'Email Address'}
+            <View style={styles.creditFooter}>
+              <Text style={[styles.creditFooterText, { color: theme.textMuted }]}>
+                {isTamil ? 'உருவாக்கியவர்' : 'Made by'}{' '}
+                <Text style={{ fontWeight: '700', color: theme.text }}>Osborn Matthew | JoyfulTurn</Text>
               </Text>
-              <View
-                style={[
-                  styles.inputFieldWithIcon,
-                  { backgroundColor: theme.glassInner, borderColor: theme.glassBorder },
-                ]}
-              >
-                <Mail size={15} color={theme.textMuted} />
-                <TextInput
-                  style={[styles.inputInner, { color: theme.text }]}
-                  placeholder="servant@abide.plus"
-                  placeholderTextColor={theme.textMuted}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  value={email}
-                  onChangeText={setEmail}
-                />
-              </View>
             </View>
-
-            <View style={styles.inputGroup}>
-              <Text style={[styles.inputLabel, { color: theme.textMuted }]}>
-                {isTamil ? 'கடவுச்சொல்' : 'Password'}
-              </Text>
-              <View
-                style={[
-                  styles.inputFieldWithIcon,
-                  { backgroundColor: theme.glassInner, borderColor: theme.glassBorder },
-                ]}
-              >
-                <Lock size={15} color={theme.textMuted} />
-                <TextInput
-                  style={[styles.inputInner, { color: theme.text }]}
-                  placeholder="••••••••"
-                  placeholderTextColor={theme.textMuted}
-                  secureTextEntry
-                  value={password}
-                  onChangeText={setPassword}
-                />
-              </View>
-            </View>
-
-            <TouchableOpacity
-              style={[styles.submitAuthBtn, { backgroundColor: theme.primary }]}
-              onPress={handleAuthSubmit}
-              disabled={loading}
-            >
-              {loading ? (
-                <ActivityIndicator size="small" color="#090A0E" />
-              ) : isRegisterMode ? (
-                <UserPlus size={15} color="#090A0E" />
-              ) : (
-                <LogIn size={15} color="#090A0E" />
-              )}
-              <Text style={styles.submitAuthBtnText}>
-                {loading
-                  ? isTamil
-                    ? 'காத்திருக்கவும்...'
-                    : 'Please wait...'
-                  : isRegisterMode
-                    ? isTamil
-                      ? 'கணக்கு உருவாக்கவும்'
-                      : 'Create Account'
-                    : isTamil
-                      ? 'உள்நுழைக'
-                      : 'Sign In'}
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.switchModeRow} onPress={() => setIsRegisterMode(!isRegisterMode)}>
-              <Text style={[styles.switchModeText, { color: theme.textMuted }]}>
-                {isRegisterMode
-                  ? isTamil
-                    ? 'ஏற்கனவே கணக்கு உள்ளதா? '
-                    : 'Already have an account? '
-                  : isTamil
-                    ? 'புதிய பயனரா? '
-                    : "Don't have an account? "}
-                <Text style={{ color: theme.primary, fontWeight: '700' }}>
-                  {isRegisterMode
-                    ? isTamil
-                      ? 'உள்நுழைக'
-                      : 'Sign In'
-                    : isTamil
-                      ? 'பதிவு செய்க'
-                      : 'Create Account'}
-                </Text>
-              </Text>
-            </TouchableOpacity>
-          </GlassCard>
-
-          {savedUsers.length > 0 && (
-            <View style={styles.savedUsersSection}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                <Users size={13} color={theme.primary} />
-                <Text style={[styles.savedUsersTitle, { color: theme.text }]}>
-                  {isTamil ? 'சேமிக்கப்பட்ட பயனர்கள்' : 'Saved Accounts'}
-                </Text>
-              </View>
-
-              <View style={styles.usersList}>
-                {savedUsers.map((u) => {
-                  const isActive = user?.id === u.id;
-                  return (
-                    <GlassCard
-                      key={u.id}
-                      radius={16}
-                      accentColor={isActive ? theme.primary : undefined}
-                      contentStyle={styles.userCardRow}
-                    >
-                      <TouchableOpacity
-                        style={{ flexDirection: 'row', alignItems: 'center', flex: 1, gap: 10 }}
-                        onPress={() => handleQuickSwitch(u)}
-                      >
-                        <View
-                          style={[
-                            styles.avatarCircle,
-                            { backgroundColor: u.avatarColor || theme.primary },
-                          ]}
-                        >
-                          {u.photoURL ? (
-                            <Image source={{ uri: u.photoURL }} style={styles.avatarImage} />
-                          ) : (
-                            <Text style={styles.avatarInitial}>{u.displayName.charAt(0).toUpperCase()}</Text>
-                          )}
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={[styles.userDisplayName, { color: theme.text }]}>{u.displayName}</Text>
-                          <Text style={[styles.userEmail, { color: theme.textMuted }]}>{u.email}</Text>
-                        </View>
-                      </TouchableOpacity>
-
-                      <TouchableOpacity
-                        style={styles.removeUserBtn}
-                        onPress={() => handleRemoveSavedUser(u.id, u.displayName)}
-                      >
-                        <Trash2 size={14} color={theme.textMuted} />
-                      </TouchableOpacity>
-                    </GlassCard>
-                  );
-                })}
-              </View>
-            </View>
-          )}
-
-          <View style={styles.creditFooter}>
-            <Text style={[styles.creditFooterText, { color: theme.textMuted }]}>
-              {isTamil ? 'உருவாக்கியவர்' : 'Made by'}{' '}
-              <Text style={{ fontWeight: '700', color: theme.text }}>Osborn Matthew | JoyfulTurn</Text>
-            </Text>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </GlassBackdrop>
     </SwipeBackView>
   );

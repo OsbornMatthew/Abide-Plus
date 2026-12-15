@@ -68,7 +68,6 @@ const AccountDetailsContent: React.FC<Omit<AccountDetailsModalProps, 'visible'>>
     habits,
     todos,
     sermons,
-    decisionWheels,
   } = useApp();
 
   const isTamil = settings.displayLanguage === 'ta';
