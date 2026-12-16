@@ -32,10 +32,10 @@ export const CreatorSupportButtons: React.FC<CreatorSupportButtonsProps> = ({
         activeOpacity={0.82}
       >
         <View style={styles.leftGroup}>
-          <Instagram size={16} color="#FFFFFF" />
-          <Text style={[styles.rowText, { color: '#FFFFFF' }]}>@osbornmatthewai</Text>
+          <Instagram size={16} color="#090A0E" />
+          <Text style={[styles.rowText, { color: '#090A0E' }]}>@osbornmatthewai</Text>
         </View>
-        <ChevronRight size={14} color="rgba(255,255,255,0.85)" />
+        <ChevronRight size={14} color="rgba(9, 10, 14, 0.7)" />
       </TouchableOpacity>
 
       {/* Buy Creator a Coffee */}
@@ -51,12 +51,12 @@ export const CreatorSupportButtons: React.FC<CreatorSupportButtonsProps> = ({
         activeOpacity={0.82}
       >
         <View style={styles.leftGroup}>
-          <Coffee size={16} color="#FFFFFF" />
-          <Text style={[styles.rowText, { color: '#FFFFFF' }]}>
+          <Coffee size={16} color="#090A0E" />
+          <Text style={[styles.rowText, { color: '#090A0E' }]}>
             {isTamil ? 'உருவாக்குநருக்கு ஒரு காபி வாங்க' : 'Buy Creator a Coffee'}
           </Text>
         </View>
-        <ChevronRight size={14} color="rgba(255,255,255,0.85)" />
+        <ChevronRight size={14} color="rgba(9, 10, 14, 0.7)" />
       </TouchableOpacity>
 
       <BuyCoffeeModal

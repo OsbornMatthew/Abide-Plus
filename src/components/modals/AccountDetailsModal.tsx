@@ -296,18 +296,6 @@ const AccountDetailsContent: React.FC<Omit<AccountDetailsModalProps, 'visible'>>
               <CreatorSupportButtons variant="modal" />
             </View>
 
-            {/* Compact Delete Account Row */}
-            <TouchableOpacity
-              style={styles.compactDeleteRow}
-              onPress={handleDeleteAccountFinal}
-              activeOpacity={0.8}
-            >
-              <Trash2 size={13} color="#EA4335" />
-              <Text style={styles.compactDeleteText}>
-                {isTamil ? 'கணக்கை நிரந்தரமாக நீக்குக' : 'Permanently Delete Account'}
-              </Text>
-            </TouchableOpacity>
-
             {/* App Attribution */}
             <View style={styles.creditFooter}>
               <Text style={[styles.creditFooterText, { color: theme.textMuted }]}>
@@ -317,6 +305,46 @@ const AccountDetailsContent: React.FC<Omit<AccountDetailsModalProps, 'visible'>>
                 </Text>
               </Text>
             </View>
+
+            {/* Discreet 2-Step Protected Delete Account Control at Bottom */}
+            {!showDeleteConfirm ? (
+              <TouchableOpacity
+                style={styles.discreetDeleteLink}
+                onPress={() => setShowDeleteConfirm(true)}
+                activeOpacity={0.7}
+              >
+                <Text style={[styles.discreetDeleteText, { color: theme.textMuted }]}>
+                  {isTamil ? 'கணக்கை நீக்க வேண்டுமா?' : 'Need to delete account?'}
+                </Text>
+              </TouchableOpacity>
+            ) : (
+              <View style={[styles.deleteGuardBox, { backgroundColor: theme.cardAlt, borderColor: '#EA433535' }]}>
+                <Text style={[styles.deleteGuardPrompt, { color: theme.textMuted }]}>
+                  {isTamil
+                    ? 'இது உங்கள் அனைத்து தகவல்களையும் நிரந்தரமாக அழிக்கும்.'
+                    : 'This will permanently erase all your local & cloud data.'}
+                </Text>
+                <View style={styles.deleteGuardActions}>
+                  <TouchableOpacity
+                    style={[styles.deleteGuardBtn, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder, borderWidth: 1 }]}
+                    onPress={() => setShowDeleteConfirm(false)}
+                  >
+                    <Text style={{ fontSize: 11, fontWeight: '700', color: theme.text }}>
+                      {isTamil ? 'ரத்து' : 'Cancel'}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.deleteGuardBtn, { backgroundColor: '#EA433520', borderColor: '#EA433555', borderWidth: 1 }]}
+                    onPress={handleDeleteAccountFinal}
+                  >
+                    <Trash2 size={11} color="#EA4335" />
+                    <Text style={{ fontSize: 11, fontWeight: '700', color: '#EA4335' }}>
+                      {isTamil ? 'நிரந்தரமாக நீக்கு' : 'Delete Account'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            )}
           </ScrollView>
         </View>
       </View>
@@ -547,24 +575,39 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     fontWeight: '700',
   },
-  compactDeleteRow: {
+  discreetDeleteLink: {
+    alignSelf: 'center',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    opacity: 0.45,
+  },
+  discreetDeleteText: {
+    fontSize: 10.5,
+    fontWeight: '600',
+    textDecorationLine: 'underline',
+  },
+  deleteGuardBox: {
+    padding: 10,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    gap: 8,
+  },
+  deleteGuardPrompt: {
+    fontSize: 11,
+    textAlign: 'center',
+  },
+  deleteGuardActions: {
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'center',
+  },
+  deleteGuardBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderRadius: borderRadius.pill,
-    backgroundColor: '#EA433512',
-    borderWidth: 1,
-    borderColor: '#EA433538',
-    marginTop: spacing.xs,
-  },
-  compactDeleteText: {
-    color: '#EA4335',
-    fontSize: 11.5,
-    fontWeight: '700',
   },
   creditFooter: {
     alignItems: 'center',
