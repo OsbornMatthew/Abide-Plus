@@ -9,6 +9,7 @@ import {
   TextInput,
   Modal,
   Platform,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
@@ -17,6 +18,7 @@ import { Header } from '../components/common/Header';
 import { GlassBackdrop } from '../components/common/GlassBackdrop';
 import { GlassCard } from '../components/common/GlassCard';
 import { BibleReaderModal } from '../components/modals/BibleReaderModal';
+import { PlanDetailsModal } from '../components/modals/PlanDetailsModal';
 import { BibleBook, VerseNote } from '../types/spiritual';
 import { ColorPalette } from '../theme/colors';
 import {
@@ -192,6 +194,10 @@ export const BibleScreen: React.FC = React.memo(() => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const [expandedBookId, setExpandedBookId] = useState<string>('GEN');
+  const [expandedPlanId, setExpandedPlanId] = useState<string>('');
+  const [planDayRangeIdx, setPlanDayRangeIdx] = useState<number>(0);
+  const [focusedPlanDay, setFocusedPlanDay] = useState<Record<string, number>>({});
+  const [selectedPlanModalId, setSelectedPlanModalId] = useState<string | null>(null);
 
   const switchSubTab = useCallback((nextTab: 'OT' | 'NT' | 'Plans' | 'Notes') => {
     setActiveTab((prev) => {
@@ -225,8 +231,16 @@ export const BibleScreen: React.FC = React.memo(() => {
         setEditingNote(null);
         return true;
       }
+      if (selectedPlanModalId) {
+        setSelectedPlanModalId(null);
+        return true;
+      }
       if (readerVisible) {
         setReaderVisible(false);
+        return true;
+      }
+      if (activeTab === 'Plans' && expandedPlanId) {
+        setExpandedPlanId('');
         return true;
       }
       if (showSearch) {
@@ -245,7 +259,7 @@ export const BibleScreen: React.FC = React.memo(() => {
       }
       return false;
     });
-  }, [isFocused, registerBackHandler, showSearch, showGlobalNoteModal, readerVisible]);
+  }, [isFocused, registerBackHandler, showSearch, showGlobalNoteModal, selectedPlanModalId, readerVisible, activeTab, expandedPlanId]);
 
   const handleOpenEditNote = (note: VerseNote) => {
     setEditingNote(note);
@@ -515,80 +529,246 @@ export const BibleScreen: React.FC = React.memo(() => {
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
 
-          {/* GUIDED READING PLANS */}
+          {/* GUIDED READING PLANS (CHAPTER-BOX STYLE EXPANDABLE 365 / 180 DAYS WITH CHECKMARKS) */}
           {activeTab === 'Plans' && (
             <View style={styles.plansContainer}>
               {readingPlans.map((plan) => {
-                const completedCount = plan.completedDays?.length || 0;
+                const completedArr = plan.completedDays || [];
+                const completedSet = new Set(completedArr);
+                const completedCount = completedArr.length;
                 const planPercent = Math.round((completedCount / plan.daysTotal) * 100);
+                const isExpanded = expandedPlanId === plan.id;
+
+                if (!isExpanded) {
+                  const nextUnread = plan.dailyReadings.find((r) => !completedSet.has(r.day)) || plan.dailyReadings[0];
+                  return (
+                    <GlassCard
+                      key={plan.id}
+                      radius={16}
+                      accentColor={plan.daysTotal >= 180 ? theme.primary : undefined}
+                      onPress={() => {
+                        setExpandedPlanId(plan.id);
+                        setPlanDayRangeIdx(0);
+                      }}
+                      activeOpacity={0.8}
+                      contentStyle={styles.collapsedBookContent}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <View style={styles.collapsedTopLine}>
+                          <View style={{ flex: 1, paddingRight: 10 }}>
+                            <Text style={[styles.collapsedBookTamil, { color: theme.text }]} numberOfLines={1}>
+                              {isTamil ? plan.titleTa : plan.titleEn}
+                            </Text>
+                            <Text style={[styles.collapsedBookEn, { color: theme.textMuted }]} numberOfLines={1}>
+                              {nextUnread
+                                ? `${isTamil ? 'நாள்' : 'Day'} ${nextUnread.day} · ${isTamil ? nextUnread.passageTa : nextUnread.passageEn}`
+                                : isTamil ? plan.descriptionTa : plan.descriptionEn}
+                            </Text>
+                          </View>
+
+                          <View style={styles.collapsedRightMeta}>
+                            <View
+                              style={[
+                                styles.bookCountPill,
+                                {
+                                  backgroundColor:
+                                    completedCount === plan.daysTotal && plan.daysTotal > 0
+                                      ? theme.primary + '25'
+                                      : theme.glassInner,
+                                },
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  styles.collapsedBookCount,
+                                  {
+                                    color:
+                                      completedCount === plan.daysTotal && plan.daysTotal > 0
+                                        ? theme.primary
+                                        : theme.textLight,
+                                  },
+                                ]}
+                              >
+                                {completedCount}/{plan.daysTotal}
+                              </Text>
+                            </View>
+                            <ChevronRight size={14} color={theme.textMuted} />
+                          </View>
+                        </View>
+
+                        <View style={[styles.miniBookTrack, { backgroundColor: theme.glassInner }]}>
+                          <View style={[styles.miniBookFill, { width: `${planPercent}%`, backgroundColor: theme.primary }]} />
+                        </View>
+                      </View>
+                    </GlassCard>
+                  );
+                }
+
+                const dayRanges =
+                  plan.daysTotal === 365
+                    ? [
+                        { labelEn: 'All (365)', labelTa: 'அனைத்து (365)', min: 1, max: 365 },
+                        { labelEn: '1-90', labelTa: '1-90', min: 1, max: 90 },
+                        { labelEn: '91-180', labelTa: '91-180', min: 91, max: 180 },
+                        { labelEn: '181-270', labelTa: '181-270', min: 181, max: 270 },
+                        { labelEn: '271-365', labelTa: '271-365', min: 271, max: 365 },
+                      ]
+                    : plan.daysTotal === 180
+                      ? [
+                          { labelEn: 'All (180)', labelTa: 'அனைத்து (180)', min: 1, max: 180 },
+                          { labelEn: '1-60', labelTa: '1-60', min: 1, max: 60 },
+                          { labelEn: '61-120', labelTa: '61-120', min: 61, max: 120 },
+                          { labelEn: '121-180', labelTa: '121-180', min: 121, max: 180 },
+                        ]
+                      : null;
+
+                const activeRange = dayRanges ? dayRanges[planDayRangeIdx] || dayRanges[0] : null;
+                const visibleDays = activeRange
+                  ? plan.dailyReadings.filter((r) => r.day >= activeRange.min && r.day <= activeRange.max)
+                  : plan.dailyReadings;
+
+                const defaultNextDay =
+                  plan.dailyReadings.find((r) => !completedSet.has(r.day))?.day || plan.daysTotal;
+                const activeDayNum = focusedPlanDay[plan.id] || defaultNextDay;
+                const activeReading =
+                  plan.dailyReadings.find((r) => r.day === activeDayNum) || plan.dailyReadings[0];
+                const isActiveDayDone = activeReading ? completedSet.has(activeReading.day) : false;
 
                 return (
-                  <GlassCard key={plan.id} radius={18} contentStyle={{ padding: 14 }}>
-                    <View style={styles.planHeader}>
-                      <View style={{ flex: 1, paddingRight: 10 }}>
-                        <Text style={[styles.planTitle, { color: theme.text }]}>
-                          {isTamil ? plan.titleTa : plan.titleEn}
-                        </Text>
-                        <Text style={[styles.planDesc, { color: theme.textMuted }]}>
-                          {isTamil ? plan.descriptionTa : plan.descriptionEn}
+                  <GlassCard key={plan.id} elevated accentColor={theme.primary} radius={18} contentStyle={{ padding: 14 }}>
+                    <TouchableOpacity
+                      style={styles.expandedBookHeader}
+                      onPress={() => setExpandedPlanId('')}
+                      activeOpacity={0.8}
+                    >
+                      <View style={{ flex: 1, paddingRight: 8 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          <Text style={[styles.expandedBookTamil, { color: theme.text }]} numberOfLines={1}>
+                            {isTamil ? plan.titleTa : plan.titleEn}
+                          </Text>
+                          <ChevronDown size={14} color={theme.textMuted} />
+                        </View>
+                        <Text style={[styles.expandedBookMeta, { color: theme.textMuted }]}>
+                          {completedCount}/{plan.daysTotal} {isTamil ? 'நாட்கள்' : 'days'} ({planPercent}%)
                         </Text>
                       </View>
-                      <Text style={[styles.planPercentBig, { color: theme.primary }]}>{planPercent}%</Text>
-                    </View>
 
-                    <View style={styles.planReadingsList}>
-                      {plan.dailyReadings.slice(0, 6).map((reading) => {
-                        const isDone = plan.completedDays?.includes(reading.day);
+                      <TouchableOpacity
+                        style={[styles.miniActionPill, { backgroundColor: theme.glassInner, borderColor: theme.glassBorder }]}
+                        onPress={() => setSelectedPlanModalId(plan.id)}
+                      >
+                        <BookOpen size={11} color={theme.primary} />
+                        <Text style={[styles.miniActionText, { color: theme.primary }]}>
+                          {isTamil ? 'பட்டியல்' : 'List'}
+                        </Text>
+                      </TouchableOpacity>
+                    </TouchableOpacity>
+
+                    {/* Active / Selected Day Reading Banner with Checkmark */}
+                    {activeReading && (
+                      <TouchableOpacity
+                        style={[
+                          styles.planActiveBanner,
+                          {
+                            backgroundColor: theme.glassInner,
+                            borderColor: isActiveDayDone ? theme.primary : theme.glassBorder,
+                          },
+                        ]}
+                        onPress={() => togglePlanDay(plan.id, activeReading.day)}
+                        activeOpacity={0.8}
+                      >
+                        <View style={{ flex: 1, paddingRight: 8 }}>
+                          <Text style={{ fontSize: 10.5, fontWeight: '800', color: theme.primary }}>
+                            {isTamil ? `நாள் ${activeReading.day} வாசிப்பு` : `Day ${activeReading.day} Reading`}
+                          </Text>
+                          <Text style={{ fontSize: 13, fontWeight: '700', color: theme.text, marginTop: 1 }}>
+                            {isTamil ? activeReading.passageTa : activeReading.passageEn}
+                          </Text>
+                        </View>
+
+                        <View
+                          style={[
+                            styles.smallTickCircle,
+                            {
+                              borderColor: theme.primary,
+                              backgroundColor: isActiveDayDone ? theme.primary : 'transparent',
+                            },
+                          ]}
+                        >
+                          {isActiveDayDone && <Check size={12} strokeWidth={3} color="#090A0E" />}
+                        </View>
+                      </TouchableOpacity>
+                    )}
+
+                    {/* Optional Range Pills for 365 / 180 Day Plans */}
+                    {dayRanges && (
+                      <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={styles.planRangeRow}
+                      >
+                        {dayRanges.map((rng, idx) => {
+                          const sel = planDayRangeIdx === idx;
+                          return (
+                            <TouchableOpacity
+                              key={rng.labelEn}
+                              style={[
+                                styles.planRangePill,
+                                {
+                                  backgroundColor: sel ? theme.pillActiveBg : theme.glassInner,
+                                  borderColor: sel ? theme.pillActiveBg : theme.glassBorder,
+                                },
+                              ]}
+                              onPress={() => setPlanDayRangeIdx(idx)}
+                            >
+                              <Text
+                                style={[
+                                  styles.planRangePillText,
+                                  { color: sel ? theme.pillActiveText : theme.textMuted },
+                                ]}
+                              >
+                                {isTamil ? rng.labelTa : rng.labelEn}
+                              </Text>
+                            </TouchableOpacity>
+                          );
+                        })}
+                      </ScrollView>
+                    )}
+
+                    {/* Numbered Day Tiles Grid with Check Marks (like Bible chapters) */}
+                    <View style={styles.planDayGrid}>
+                      {visibleDays.map((reading) => {
+                        const isDone = completedSet.has(reading.day);
+                        const isFocusedDay = activeDayNum === reading.day;
                         return (
                           <TouchableOpacity
                             key={reading.day}
+                            activeOpacity={0.75}
                             style={[
-                              styles.planDayRow,
+                              styles.planDayTile,
                               {
-                                backgroundColor: theme.glassInner,
-                                borderColor: isDone ? theme.primary + '55' : 'transparent',
+                                backgroundColor: isDone ? theme.primary : theme.glassInner,
+                                borderColor: isFocusedDay && !isDone ? theme.primary : 'transparent',
+                                borderWidth: isFocusedDay && !isDone ? 1.5 : 0,
                               },
                             ]}
-                            onPress={() => togglePlanDay(plan.id, reading.day)}
+                            onPress={() => {
+                              setFocusedPlanDay((prev) => ({ ...prev, [plan.id]: reading.day }));
+                              togglePlanDay(plan.id, reading.day);
+                            }}
                           >
-                            <View
-                              style={[
-                                styles.planDayCircle,
-                                {
-                                  backgroundColor: isDone ? theme.primary : 'transparent',
-                                  borderColor: isDone ? theme.primary : theme.glassBorder,
-                                },
-                              ]}
-                            >
-                              <Text style={[styles.planDayNumber, { color: isDone ? '#090A0E' : theme.text }]}>
-                                {reading.day}
-                              </Text>
-                            </View>
-
                             <Text
                               style={[
-                                styles.planPassageText,
-                                {
-                                  flex: 1,
-                                  color: isDone ? theme.textMuted : theme.text,
-                                  textDecorationLine: isDone ? 'line-through' : 'none',
-                                },
+                                styles.planDayTileText,
+                                { color: isDone ? '#090A0E' : theme.textLight },
                               ]}
+                              numberOfLines={1}
                             >
-                              {isTamil ? reading.passageTa : reading.passageEn}
+                              {reading.day}
                             </Text>
-
-                            <View
-                              style={[
-                                styles.smallTickCircle,
-                                {
-                                  borderColor: theme.primary,
-                                  backgroundColor: isDone ? theme.primary : 'transparent',
-                                },
-                              ]}
-                            >
-                              {isDone && <Check size={12} strokeWidth={3} color="#090A0E" />}
-                            </View>
+                            {isDone && (
+                              <Check size={8.5} strokeWidth={3.2} color="#090A0E" />
+                            )}
                           </TouchableOpacity>
                         );
                       })}
@@ -702,7 +882,7 @@ export const BibleScreen: React.FC = React.memo(() => {
         </ScrollView>
       )}
 
-      {/* GLOBAL ADD/EDIT VERSE NOTE MODAL */}
+      {/* GLOBAL ADD/EDIT VERSE NOTE MODAL (ALL FIELDS + SAVE FIT TOGETHER WITHOUT SCROLLING) */}
       <Modal
         visible={showGlobalNoteModal}
         animationType="slide"
@@ -712,7 +892,10 @@ export const BibleScreen: React.FC = React.memo(() => {
           setEditingNote(null);
         }}
       >
-        <View style={[styles.chapterModalBackdrop, { backgroundColor: theme.modalBackdrop }]}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={[styles.chapterModalBackdrop, { backgroundColor: theme.modalBackdrop }]}
+        >
           <View
             style={[
               styles.chapterModalCard,
@@ -739,24 +922,46 @@ export const BibleScreen: React.FC = React.memo(() => {
               </TouchableOpacity>
             </View>
 
-            <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: '85%' }}>
-              <Text style={[styles.pickerLabel, { color: theme.textMuted }]}>
-                {isTamil ? 'வேத வசனக் குறிப்பு:' : 'Scripture Reference:'}
-              </Text>
-              <TextInput
-                style={[
-                  styles.referenceTextInput,
-                  { backgroundColor: theme.glassInner, borderColor: theme.glassBorder, color: theme.text },
-                ]}
-                value={manualReferenceInput}
-                onChangeText={setManualReferenceInput}
-                placeholder="e.g. Genesis 1:1"
-                placeholderTextColor={theme.textMuted}
-                autoFocus={!editingNote}
-              />
+            <View style={styles.noteCompactForm}>
+              <View style={styles.refColorInlineRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.pickerLabel, { color: theme.textMuted }]}>
+                    {isTamil ? 'வேத வசனம்:' : 'Reference:'}
+                  </Text>
+                  <TextInput
+                    style={[
+                      styles.referenceTextInput,
+                      { backgroundColor: theme.glassInner, borderColor: theme.glassBorder, color: theme.text },
+                    ]}
+                    value={manualReferenceInput}
+                    onChangeText={setManualReferenceInput}
+                    placeholder="e.g. Genesis 1:1"
+                    placeholderTextColor={theme.textMuted}
+                  />
+                </View>
+
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text style={[styles.pickerLabel, { color: theme.textMuted }]}>
+                    {isTamil ? 'நிறம்:' : 'Tag:'}
+                  </Text>
+                  <View style={styles.colorPickerRow}>
+                    {['#D4823A', '#2EA87E', '#5EB6D9', '#9F86E0', '#F06A7E'].map((c) => (
+                      <TouchableOpacity
+                        key={c}
+                        style={[
+                          styles.colorDot,
+                          { backgroundColor: c },
+                          noteHighlightColor === c && styles.colorDotSelected,
+                        ]}
+                        onPress={() => setNoteHighlightColor(c)}
+                      />
+                    ))}
+                  </View>
+                </View>
+              </View>
 
               <Text style={[styles.pickerLabel, { color: theme.textMuted }]}>
-                {isTamil ? 'வேத வசனம் (விருப்பமானது):' : 'Scripture Verse Text (Optional):'}
+                {isTamil ? 'வசனம் (விருப்பமானது):' : 'Verse Text (Optional):'}
               </Text>
               <TextInput
                 style={[
@@ -772,23 +977,6 @@ export const BibleScreen: React.FC = React.memo(() => {
               />
 
               <Text style={[styles.pickerLabel, { color: theme.textMuted }]}>
-                {isTamil ? 'வண்ணக் குறிப்பான்:' : 'Highlight Color:'}
-              </Text>
-              <View style={styles.colorPickerRow}>
-                {['#D4823A', '#2EA87E', '#5EB6D9', '#9F86E0', '#F06A7E'].map((c) => (
-                  <TouchableOpacity
-                    key={c}
-                    style={[
-                      styles.colorDot,
-                      { backgroundColor: c },
-                      noteHighlightColor === c && styles.colorDotSelected,
-                    ]}
-                    onPress={() => setNoteHighlightColor(c)}
-                  />
-                ))}
-              </View>
-
-              <Text style={[styles.pickerLabel, { color: theme.textMuted }]}>
                 {isTamil ? 'தியானக் குறிப்பு:' : 'Study Note / Reflection:'}
               </Text>
               <TextInput
@@ -799,13 +987,13 @@ export const BibleScreen: React.FC = React.memo(() => {
                 placeholder={isTamil ? 'தியானக் குறிப்பை எழுதவும்...' : 'Type your personal notes...'}
                 placeholderTextColor={theme.textMuted}
                 multiline
-                numberOfLines={4}
+                numberOfLines={3}
                 value={noteBody}
                 onChangeText={setNoteBody}
               />
 
               <TouchableOpacity
-                style={[styles.amberPillCta, { backgroundColor: theme.primary, marginTop: 4 }]}
+                style={[styles.amberPillCta, { backgroundColor: theme.primary }]}
                 onPress={handleGlobalNoteSubmit}
               >
                 <Check size={15} color="#090A0E" />
@@ -813,10 +1001,16 @@ export const BibleScreen: React.FC = React.memo(() => {
                   {editingNote ? (isTamil ? 'மாற்றங்களைச் சேமிக்க' : 'Update Note') : isTamil ? 'சேமிக்க' : 'Save Note'}
                 </Text>
               </TouchableOpacity>
-            </ScrollView>
+            </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
+
+      <PlanDetailsModal
+        visible={!!selectedPlanModalId}
+        planId={selectedPlanModalId}
+        onClose={() => setSelectedPlanModalId(null)}
+      />
 
       <BibleReaderModal
         visible={readerVisible}
@@ -1047,6 +1241,52 @@ const styles = StyleSheet.create({
   planReadingsList: {
     gap: 6,
   },
+  planActiveBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 11,
+    paddingVertical: 9,
+    borderRadius: 12,
+    borderWidth: 1,
+    marginBottom: 10,
+  },
+  planRangeRow: {
+    gap: 6,
+    marginBottom: 10,
+  },
+  planRangePill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: borderRadius.pill,
+    borderWidth: 1,
+  },
+  planRangePillText: {
+    fontSize: 10.5,
+    fontWeight: '700',
+  },
+  planDayGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 5,
+  },
+  planDayTile: {
+    width: '12.9%',
+    minWidth: 36,
+    height: 29,
+    borderRadius: 7,
+    flexDirection: 'row',
+    gap: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  planDayTileText: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    lineHeight: 13,
+    textAlign: 'center',
+    includeFontPadding: false,
+  },
   planDayRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1165,52 +1405,59 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderWidth: 1,
-    padding: spacing.lg,
-    maxHeight: '85%',
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
   },
   chapterModalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing.md,
+    marginBottom: 8,
   },
   chapterModalBookName: {
-    fontSize: 16,
+    fontSize: 15.5,
     fontWeight: '800',
   },
+  noteCompactForm: {
+    gap: 6,
+  },
+  refColorInlineRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 10,
+  },
   pickerLabel: {
-    fontSize: 11,
+    fontSize: 10.5,
     fontWeight: '600',
-    marginBottom: 5,
-    marginTop: 5,
+    marginBottom: 3,
   },
   referenceTextInput: {
     borderWidth: 1,
     borderRadius: borderRadius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 9,
-    fontSize: 13,
-    marginBottom: 5,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    fontSize: 12.5,
   },
   verseTextInputArea: {
     borderWidth: 1,
     borderRadius: borderRadius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 9,
-    fontSize: 13,
-    minHeight: 52,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    fontSize: 12.5,
+    minHeight: 44,
+    maxHeight: 62,
     textAlignVertical: 'top',
-    marginBottom: 5,
   },
   colorPickerRow: {
     flexDirection: 'row',
-    gap: 10,
-    marginBottom: 8,
+    gap: 7,
+    paddingVertical: 6,
   },
   colorDot: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 21,
+    height: 21,
+    borderRadius: 10.5,
   },
   colorDotSelected: {
     borderWidth: 2.5,
@@ -1219,11 +1466,12 @@ const styles = StyleSheet.create({
   globalNoteArea: {
     borderWidth: 1,
     borderRadius: borderRadius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 9,
-    fontSize: 13,
-    minHeight: 80,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    fontSize: 12.5,
+    minHeight: 62,
+    maxHeight: 84,
     textAlignVertical: 'top',
-    marginBottom: spacing.md,
+    marginBottom: 4,
   },
 });
