@@ -25,6 +25,7 @@ import { FastingRecord, SermonNote, ScriptureMemoryCard } from '../types/spiritu
 import { SUPPORTED_CURRENCIES } from '../types/finance';
 import { AccountDetailsModal } from '../components/modals/AccountDetailsModal';
 import { AbideLogo } from '../components/common/AbideLogo';
+import { CreatorSupportButtons } from '../components/common/CreatorSupportButtons';
 import {
   Flame,
   BookMarked,
@@ -1322,6 +1323,11 @@ export const MoreScreen: React.FC = React.memo(() => {
                   </Text>
                 </TouchableOpacity>
               </View>
+            </GlassCard>
+
+            {/* Creator Instagram & Buy Creator a Coffee */}
+            <GlassCard radius={18} contentStyle={{ padding: 14 }}>
+              <CreatorSupportButtons variant="settings" />
             </GlassCard>
 
             {/* Modern Developer Attribution Card */}

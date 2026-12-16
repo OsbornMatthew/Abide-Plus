@@ -15,11 +15,11 @@ import { useApp } from '../../context/AppContext';
 import { UserProfile } from '../../types/auth';
 import { pickProfilePhoto } from '../../utils/profilePhoto';
 import { SwipeBackView } from '../common/SwipeBackView';
+import { CreatorSupportButtons } from '../common/CreatorSupportButtons';
 import {
   User,
   Mail,
   Shield,
-  Cloud,
   Trash2,
   X,
   Users,
@@ -160,8 +160,10 @@ const AccountDetailsContent: React.FC<Omit<AccountDetailsModalProps, 'visible'>>
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-            {/* User Profile Card */}
+            {/* User Profile Card with top-right live sync green dot */}
             <View style={[styles.profileCard, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder }]}>
+              <View style={[styles.profileCornerGreenDot, { backgroundColor: theme.success }]} />
+
               <TouchableOpacity
                 onPress={handlePickPhoto}
                 activeOpacity={0.8}
@@ -236,22 +238,6 @@ const AccountDetailsContent: React.FC<Omit<AccountDetailsModalProps, 'visible'>>
               </View>
             </View>
 
-            {/* Cloud Sync Status */}
-            <View style={[styles.statRowBlock, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder }]}>
-              <View style={styles.statRowLeft}>
-                <Cloud size={16} color={theme.success} />
-                <Text style={[styles.statLabel, { color: theme.text }]}>
-                  {isTamil ? 'கிளவுட் ஒத்திசைவு நிலை' : 'Cloud Sync Status'}
-                </Text>
-              </View>
-              <View style={[styles.syncStatusPill, { backgroundColor: theme.success + '20' }]}>
-                <View style={[styles.greenDot, { backgroundColor: theme.success }]} />
-                <Text style={[styles.syncStatusText, { color: theme.success }]}>
-                  {isTamil ? 'இணைக்கப்பட்டுள்ளது' : 'Realtime Active'}
-                </Text>
-              </View>
-            </View>
-
             {/* Synchronized Data Summary */}
             <View style={[styles.dataSummaryCard, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder }]}>
               <Text style={[styles.summaryTitle, { color: theme.textMuted }]}>
@@ -304,6 +290,9 @@ const AccountDetailsContent: React.FC<Omit<AccountDetailsModalProps, 'visible'>>
                   {isTamil ? 'வெளியேறுக (Log Out)' : 'Log Out of this Device'}
                 </Text>
               </TouchableOpacity>
+
+              {/* Creator Instagram & Buy Creator a Coffee */}
+              <CreatorSupportButtons variant="modal" />
             </View>
 
             {/* DANGER ZONE: Collapsible Delete Account Safeguard */}
@@ -406,6 +395,15 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     borderRadius: borderRadius.lg,
     borderWidth: 1,
+    position: 'relative',
+  },
+  profileCornerGreenDot: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    width: 9,
+    height: 9,
+    borderRadius: 4.5,
   },
   avatarWrap: {
     position: 'relative',
