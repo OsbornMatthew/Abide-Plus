@@ -63,7 +63,7 @@ export const BibleReaderModal: React.FC<BibleReaderModalProps> = ({
   const [manualReferenceInput, setManualReferenceInput] = useState('');
   const [manualVerseTextInput, setManualVerseTextInput] = useState('');
   const [manualNoteInput, setManualNoteInput] = useState('');
-  const [selectedHighlightColor, setSelectedHighlightColor] = useState<string>('#F59E0B');
+  const [selectedHighlightColor, setSelectedHighlightColor] = useState<string>('#D8863B');
 
   const isTamil = settings.displayLanguage === 'ta';
 
@@ -110,7 +110,7 @@ export const BibleReaderModal: React.FC<BibleReaderModalProps> = ({
     setManualReferenceInput(defaultRef);
     setManualVerseTextInput('');
     setManualNoteInput('');
-    setSelectedHighlightColor('#F59E0B');
+    setSelectedHighlightColor('#D8863B');
     setShowNoteEditor(true);
   };
 
@@ -119,7 +119,7 @@ export const BibleReaderModal: React.FC<BibleReaderModalProps> = ({
     setManualReferenceInput(note.verseRefEn || `${liveBook.nameEn} ${currentChapter}:1`);
     setManualVerseTextInput(note.verseText || '');
     setManualNoteInput(note.noteText || '');
-    setSelectedHighlightColor(note.colorHighlight || '#F59E0B');
+    setSelectedHighlightColor(note.colorHighlight || '#D8863B');
     setShowNoteEditor(true);
   };
 
@@ -443,7 +443,7 @@ export const BibleReaderModal: React.FC<BibleReaderModalProps> = ({
                     {isTamil ? 'வண்ணக் குறிப்பான்:' : 'Highlight Color:'}
                   </Text>
                   <View style={styles.colorPickerRow}>
-                    {['#F59E0B', '#10B981', '#38BDF8', '#8B5CF6', '#EC4899'].map((c) => (
+                    {['#D8863B', '#10B981', '#38BDF8', '#8B5CF6', '#EC4899'].map((c) => (
                       <TouchableOpacity
                         key={c}
                         style={[

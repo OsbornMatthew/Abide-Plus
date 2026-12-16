@@ -134,8 +134,8 @@ export const HabitHistoryModal: React.FC<HabitHistoryModalProps> = ({ habit, vis
             <View style={[styles.statsGrid, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder }]}>
               <View style={styles.statItem}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <Flame size={15} color="#F59E0B" />
-                  <Text style={[styles.statNumber, { color: '#F59E0B' }]}>
+                  <Flame size={15} color={theme.primary} />
+                  <Text style={[styles.statNumber, { color: theme.primary }]}>
                     {liveHabit.currentStreak || 0}
                   </Text>
                 </View>
@@ -268,7 +268,7 @@ export const HabitHistoryModal: React.FC<HabitHistoryModalProps> = ({ habit, vis
             <TouchableOpacity
               style={[
                 styles.privacyRow,
-                { backgroundColor: theme.cardAlt, borderColor: liveHabit.isPrivate ? '#F59E0B' : theme.cardBorder },
+                { backgroundColor: theme.cardAlt, borderColor: liveHabit.isPrivate ? theme.primary : theme.cardBorder },
               ]}
               onPress={handleTogglePrivacy}
               activeOpacity={0.8}
@@ -277,10 +277,10 @@ export const HabitHistoryModal: React.FC<HabitHistoryModalProps> = ({ habit, vis
                 <View
                   style={[
                     styles.privacyIconCircle,
-                    { backgroundColor: liveHabit.isPrivate ? '#F59E0B20' : theme.card },
+                    { backgroundColor: liveHabit.isPrivate ? theme.primary + '20' : theme.card },
                   ]}
                 >
-                  {liveHabit.isPrivate ? <Lock size={16} color="#F59E0B" /> : <Unlock size={16} color={theme.textMuted} />}
+                  {liveHabit.isPrivate ? <Lock size={16} color={theme.primary} /> : <Unlock size={16} color={theme.textMuted} />}
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.privacyTitle, { color: theme.text }]}>

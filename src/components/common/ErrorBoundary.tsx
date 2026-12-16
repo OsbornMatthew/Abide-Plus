@@ -60,7 +60,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <View style={styles.container}>
           <View style={styles.card}>
             <View style={styles.iconCircle}>
-              <AlertTriangle size={32} color="#F59E0B" />
+              <AlertTriangle size={32} color="#D8863B" />
             </View>
 
             <Text style={styles.title}>Abide+ Recovery</Text>
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    backgroundColor: 'rgba(216, 134, 59, 0.15)',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#F59E0B',
+    backgroundColor: '#D8863B',
     paddingVertical: 12,
     borderRadius: 12,
   },

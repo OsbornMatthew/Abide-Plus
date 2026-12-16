@@ -25,7 +25,7 @@ export const CreatorSupportButtons: React.FC<CreatorSupportButtonsProps> = ({
           styles.rowBtn,
           {
             backgroundColor: theme.primary,
-            borderColor: theme.primaryLight,
+            borderColor: theme.primary,
           },
         ]}
         onPress={() => Linking.openURL(CREATOR_INSTAGRAM_URL)}
@@ -44,7 +44,7 @@ export const CreatorSupportButtons: React.FC<CreatorSupportButtonsProps> = ({
           styles.rowBtn,
           {
             backgroundColor: theme.primary,
-            borderColor: theme.primaryLight,
+            borderColor: theme.primary,
           },
         ]}
         onPress={() => setShowCoffeeModal(true)}

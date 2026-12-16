@@ -73,7 +73,7 @@ export const RootNavigator: React.FC = () => {
         handleBackAction();
         try {
           window.history.pushState({ tab: currentRouteNameRef.current || 'Home' }, '', window.location.href);
-        } catch {}
+        } catch { }
       };
 
       window.addEventListener('popstate', onPopState);
@@ -137,93 +137,93 @@ export const RootNavigator: React.FC = () => {
           if (Platform.OS === 'web' && typeof window !== 'undefined') {
             try {
               window.history.pushState({ tab: routeName }, '', window.location.href);
-            } catch {}
+            } catch { }
           }
         }}
       >
-      <Tab.Navigator
-        id={undefined}
-        screenOptions={{
-          headerShown: false,
-          animation: 'none',
-          lazy: true,
-          freezeOnBlur: true,
-          tabBarHideOnKeyboard: true,
-          tabBarShowLabel: false,
-          sceneStyle: {
-            backgroundColor: theme.background,
-          },
-          tabBarButton: (props: any) => {
-            const { ref, ...rest } = props;
-            return (
-              <Pressable
-                {...rest}
-                android_ripple={null}
-                style={({ pressed }) => [
-                  props.style,
-                  styles.tabButton,
-                  { opacity: pressed ? 0.7 : 1 },
-                ]}
-              />
-            );
-          },
-          tabBarStyle: {
-            backgroundColor: theme.glassTabBar,
-            borderTopWidth: 0,
-            height: 54 + bottomPadding,
-            paddingTop: 6,
-            paddingBottom: bottomPadding,
-            paddingHorizontal: 8,
-            elevation: 0,
-            shadowOpacity: 0,
-            ...webGlassTabStyle,
-          },
-        }}
-      >
-        <Tab.Screen
-          name="Home"
-          component={HomeScreen}
-          options={{
-            tabBarIcon: ({ focused }) => renderTabIcon(Compass, focused),
+        <Tab.Navigator
+          id={undefined}
+          screenOptions={{
+            headerShown: false,
+            animation: 'none',
+            lazy: true,
+            freezeOnBlur: true,
+            tabBarHideOnKeyboard: true,
+            tabBarShowLabel: false,
+            sceneStyle: {
+              backgroundColor: theme.background,
+            },
+            tabBarButton: (props: any) => {
+              const { ref, ...rest } = props;
+              return (
+                <Pressable
+                  {...rest}
+                  android_ripple={null}
+                  style={({ pressed }) => [
+                    props.style,
+                    styles.tabButton,
+                    { opacity: pressed ? 0.7 : 1 },
+                  ]}
+                />
+              );
+            },
+            tabBarStyle: {
+              backgroundColor: theme.glassTabBar,
+              borderTopWidth: 0,
+              height: 54 + bottomPadding,
+              paddingTop: 6,
+              paddingBottom: bottomPadding,
+              paddingHorizontal: 8,
+              elevation: 0,
+              shadowOpacity: 0,
+              ...webGlassTabStyle,
+            },
           }}
-        />
-        <Tab.Screen
-          name="Bible"
-          component={BibleScreen}
-          options={{
-            tabBarIcon: ({ focused }) => renderTabIcon(BookOpen, focused),
-          }}
-        />
-        <Tab.Screen
-          name="Prayer"
-          component={PrayerScreen}
-          options={{
-            tabBarIcon: ({ focused }) => renderTabIcon(Heart, focused),
-          }}
-        />
-        <Tab.Screen
-          name="Finance"
-          component={FinanceScreen}
-          options={{
-            tabBarIcon: ({ focused }) => renderTabIcon(Wallet, focused),
-          }}
-        />
-        <Tab.Screen
-          name="Habits"
-          component={HabitsScreen}
-          options={{
-            tabBarIcon: ({ focused }) => renderTabIcon(Zap, focused),
-          }}
-        />
-        <Tab.Screen
-          name="More"
-          component={MoreScreen}
-          options={{
-            tabBarIcon: ({ focused }) => renderTabIcon(LayoutGrid, focused),
-          }}
-        />
-      </Tab.Navigator>
-    </NavigationContainer>
+        >
+          <Tab.Screen
+            name="Home"
+            component={HomeScreen}
+            options={{
+              tabBarIcon: ({ focused }) => renderTabIcon(Compass, focused),
+            }}
+          />
+          <Tab.Screen
+            name="Bible"
+            component={BibleScreen}
+            options={{
+              tabBarIcon: ({ focused }) => renderTabIcon(BookOpen, focused),
+            }}
+          />
+          <Tab.Screen
+            name="Prayer"
+            component={PrayerScreen}
+            options={{
+              tabBarIcon: ({ focused }) => renderTabIcon(Heart, focused),
+            }}
+          />
+          <Tab.Screen
+            name="Finance"
+            component={FinanceScreen}
+            options={{
+              tabBarIcon: ({ focused }) => renderTabIcon(Wallet, focused),
+            }}
+          />
+          <Tab.Screen
+            name="Habits"
+            component={HabitsScreen}
+            options={{
+              tabBarIcon: ({ focused }) => renderTabIcon(Zap, focused),
+            }}
+          />
+          <Tab.Screen
+            name="More"
+            component={MoreScreen}
+            options={{
+              tabBarIcon: ({ focused }) => renderTabIcon(LayoutGrid, focused),
+            }}
+          />
+        </Tab.Navigator>
+      </NavigationContainer>
     </SwipeBackView>
   );
 };

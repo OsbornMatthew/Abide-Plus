@@ -110,7 +110,7 @@ const ThousandPraisesContent: React.FC<{ onClose: () => void }> = ({ onClose }) 
       <View style={[styles.headerBar, { borderBottomColor: theme.glassBorder, backgroundColor: theme.glassTabBar }]}>
         <View style={styles.headerTitleCol}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Flame size={20} color="#F59E0B" />
+            <Flame size={20} color={theme.primary} />
             <Text style={[styles.modalTitle, { color: theme.text }]}>
               {isTamil ? '1000 ஸ்தோத்திர பலிகள்' : '1000 Praises (Tamil)'}
             </Text>
