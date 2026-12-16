@@ -37,7 +37,7 @@ export const AbideLogo: React.FC<AbideLogoProps> = ({
             style={{
               width: iconSize,
               height: iconSize,
-              transform: [{ scale: 1.32 }],
+              transform: [{ scale: 1.08 }],
             }}
             resizeMode="cover"
           />
@@ -48,22 +48,20 @@ export const AbideLogo: React.FC<AbideLogoProps> = ({
         <Text style={[styles.abideText, { fontSize, color: isDark ? '#FFFFFF' : '#0F172A' }]}>
           Abide
         </Text>
-        {/* Crisp Bold Vibrant Gradient '+' Symbol */}
+        {/* Crisp Bold Burnished Bronze Gradient '+' Symbol matching app icon */}
         <Svg width={Math.round(plusSize * 0.74)} height={plusSize * 1.15} style={styles.svgPlus}>
           <Defs>
-            <SvgGradient id="rainbowPlusGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <Stop offset="0%" stopColor="#FBBF24" />
-              <Stop offset="25%" stopColor="#F97316" />
-              <Stop offset="55%" stopColor="#EC4899" />
-              <Stop offset="80%" stopColor="#8B5CF6" />
-              <Stop offset="100%" stopColor="#06B6D4" />
+            <SvgGradient id="bronzePlusGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <Stop offset="0%" stopColor="#F4B87A" />
+              <Stop offset="50%" stopColor="#DC8539" />
+              <Stop offset="100%" stopColor="#9C4D16" />
             </SvgGradient>
           </Defs>
           <SvgText
-            fill="url(#rainbowPlusGrad)"
+            fill="url(#bronzePlusGrad)"
             fontSize={plusSize}
             fontWeight="900"
-            stroke="url(#rainbowPlusGrad)"
+            stroke="url(#bronzePlusGrad)"
             strokeWidth="0.7"
             x={Math.round(plusSize * 0.37)}
             y={fontSize * 1.02}
