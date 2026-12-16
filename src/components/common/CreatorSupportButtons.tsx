@@ -17,9 +17,6 @@ export const CreatorSupportButtons: React.FC<CreatorSupportButtonsProps> = ({
   const isTamil = settings.displayLanguage === 'ta';
   const [showCoffeeModal, setShowCoffeeModal] = useState(false);
 
-  const rowBg = variant === 'modal' ? theme.cardAlt : theme.glassInner;
-  const rowBorder = variant === 'modal' ? theme.cardBorder : theme.glassBorder;
-
   return (
     <View style={styles.container}>
       {/* Creator Instagram Account */}
@@ -27,18 +24,18 @@ export const CreatorSupportButtons: React.FC<CreatorSupportButtonsProps> = ({
         style={[
           styles.rowBtn,
           {
-            backgroundColor: rowBg,
-            borderColor: rowBorder,
+            backgroundColor: theme.primary,
+            borderColor: theme.primaryLight,
           },
         ]}
         onPress={() => Linking.openURL(CREATOR_INSTAGRAM_URL)}
-        activeOpacity={0.8}
+        activeOpacity={0.82}
       >
         <View style={styles.leftGroup}>
-          <Instagram size={16} color={theme.primary} />
-          <Text style={[styles.rowText, { color: theme.text }]}>@osbornmatthewai</Text>
+          <Instagram size={16} color="#FFFFFF" />
+          <Text style={[styles.rowText, { color: '#FFFFFF' }]}>@osbornmatthewai</Text>
         </View>
-        <ChevronRight size={14} color={theme.textMuted} />
+        <ChevronRight size={14} color="rgba(255,255,255,0.85)" />
       </TouchableOpacity>
 
       {/* Buy Creator a Coffee */}
@@ -46,20 +43,20 @@ export const CreatorSupportButtons: React.FC<CreatorSupportButtonsProps> = ({
         style={[
           styles.rowBtn,
           {
-            backgroundColor: rowBg,
-            borderColor: rowBorder,
+            backgroundColor: theme.primary,
+            borderColor: theme.primaryLight,
           },
         ]}
         onPress={() => setShowCoffeeModal(true)}
-        activeOpacity={0.8}
+        activeOpacity={0.82}
       >
         <View style={styles.leftGroup}>
-          <Coffee size={16} color={theme.primary} />
-          <Text style={[styles.rowText, { color: theme.text }]}>
+          <Coffee size={16} color="#FFFFFF" />
+          <Text style={[styles.rowText, { color: '#FFFFFF' }]}>
             {isTamil ? 'உருவாக்குநருக்கு ஒரு காபி வாங்க' : 'Buy Creator a Coffee'}
           </Text>
         </View>
-        <ChevronRight size={14} color={theme.textMuted} />
+        <ChevronRight size={14} color="rgba(255,255,255,0.85)" />
       </TouchableOpacity>
 
       <BuyCoffeeModal

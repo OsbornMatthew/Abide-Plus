@@ -23,7 +23,6 @@ import {
   Trash2,
   X,
   Users,
-  AlertTriangle,
   LogOut,
   Calendar,
   Camera,
@@ -263,62 +262,51 @@ const AccountDetailsContent: React.FC<Omit<AccountDetailsModalProps, 'visible'>>
               </View>
             </View>
 
-            {/* Action Buttons: Switch Account / Sign Out */}
+            {/* Action Buttons: Switch Account & Log Out on 1 line, then Creator Links */}
             <View style={{ gap: 8, marginTop: spacing.xs }}>
-              <TouchableOpacity
-                style={[styles.accountBtn, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder, borderWidth: 1 }]}
-                onPress={() => {
-                  onClose();
-                  onOpenSwitchAccount();
-                }}
-              >
-                <Users size={16} color={theme.text} />
-                <Text style={[styles.accountBtnText, { color: theme.text }]}>
-                  {isTamil ? 'வேறு கணக்கிற்கு மாறுக' : 'Switch / Add Another Account'}
-                </Text>
-              </TouchableOpacity>
+              <View style={styles.accountRowSplit}>
+                <TouchableOpacity
+                  style={[styles.accountBtnHalf, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder, borderWidth: 1 }]}
+                  onPress={() => {
+                    onClose();
+                    onOpenSwitchAccount();
+                  }}
+                >
+                  <Users size={14} color={theme.text} />
+                  <Text style={[styles.accountBtnText, { color: theme.text }]} numberOfLines={1}>
+                    {isTamil ? 'கணக்கு மாற்று' : 'Switch Account'}
+                  </Text>
+                </TouchableOpacity>
 
-              <TouchableOpacity
-                style={[styles.accountBtn, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder, borderWidth: 1 }]}
-                onPress={async () => {
-                  await logoutUser();
-                  onClose();
-                }}
-              >
-                <LogOut size={16} color={theme.warning} />
-                <Text style={[styles.accountBtnText, { color: theme.warning }]}>
-                  {isTamil ? 'வெளியேறுக (Log Out)' : 'Log Out of this Device'}
-                </Text>
-              </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.accountBtnHalf, { backgroundColor: theme.cardAlt, borderColor: theme.cardBorder, borderWidth: 1 }]}
+                  onPress={async () => {
+                    await logoutUser();
+                    onClose();
+                  }}
+                >
+                  <LogOut size={14} color={theme.warning} />
+                  <Text style={[styles.accountBtnText, { color: theme.warning }]} numberOfLines={1}>
+                    {isTamil ? 'வெளியேறு' : 'Log Out'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
 
               {/* Creator Instagram & Buy Creator a Coffee */}
               <CreatorSupportButtons variant="modal" />
             </View>
 
-            {/* DANGER ZONE: Collapsible Delete Account Safeguard */}
-            <View style={[styles.dangerZoneCard, { backgroundColor: '#EA433510', borderColor: '#EA433540' }]}>
-              <View style={styles.dangerHeaderRow}>
-                <AlertTriangle size={16} color="#EA4335" />
-                <Text style={styles.dangerHeaderTitle}>
-                  {isTamil ? 'ஆபத்து மண்டலம் • கணக்கை நீக்குதல்' : 'Danger Zone • Delete Account'}
-                </Text>
-              </View>
-              <Text style={[styles.dangerDesc, { color: theme.textMuted }]}>
-                {isTamil
-                  ? 'தற்செயலாக நீக்கப்படுவதைத் தவிர்க்க, இங்கே கிளிக் செய்து உறுதிப்படுத்திய பின்னரே கணக்கு அழிக்கப்படும்.'
-                  : 'To protect against accidental taps, deletion requires explicit verification. All local and cloud records will be wiped.'}
+            {/* Compact Delete Account Row */}
+            <TouchableOpacity
+              style={styles.compactDeleteRow}
+              onPress={handleDeleteAccountFinal}
+              activeOpacity={0.8}
+            >
+              <Trash2 size={13} color="#EA4335" />
+              <Text style={styles.compactDeleteText}>
+                {isTamil ? 'கணக்கை நிரந்தரமாக நீக்குக' : 'Permanently Delete Account'}
               </Text>
-
-              <TouchableOpacity
-                style={styles.deleteAccountSecureBtn}
-                onPress={handleDeleteAccountFinal}
-              >
-                <Trash2 size={15} color="#FFF" />
-                <Text style={styles.deleteAccountSecureBtnText}>
-                  {isTamil ? 'கணக்கை நிரந்தரமாக நீக்குக' : 'Permanently Delete Account'}
-                </Text>
-              </TouchableOpacity>
-            </View>
+            </TouchableOpacity>
 
             {/* App Attribution */}
             <View style={styles.creditFooter}>
@@ -540,53 +528,43 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 1,
   },
-  accountBtn: {
+  accountRowSplit: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  accountBtnHalf: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 11,
+    gap: 6,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
     borderRadius: borderRadius.md,
   },
   accountBtnText: {
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: '700',
   },
-  dangerZoneCard: {
-    padding: spacing.md,
-    borderRadius: borderRadius.lg,
-    borderWidth: 1,
-    gap: 8,
-    marginTop: spacing.xs,
-  },
-  dangerHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  dangerHeaderTitle: {
-    color: '#EA4335',
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  dangerDesc: {
-    fontSize: 11,
-    lineHeight: 16,
-  },
-  deleteAccountSecureBtn: {
+  compactDeleteRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    alignSelf: 'center',
     gap: 6,
-    backgroundColor: '#EA4335',
-    paddingVertical: 10,
-    borderRadius: borderRadius.md,
-    marginTop: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: borderRadius.pill,
+    backgroundColor: '#EA433512',
+    borderWidth: 1,
+    borderColor: '#EA433538',
+    marginTop: spacing.xs,
   },
-  deleteAccountSecureBtnText: {
-    color: '#FFF',
-    fontSize: 12.5,
-    fontWeight: '800',
+  compactDeleteText: {
+    color: '#EA4335',
+    fontSize: 11.5,
+    fontWeight: '700',
   },
   creditFooter: {
     alignItems: 'center',
